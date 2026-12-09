@@ -178,7 +178,7 @@ const $=id=>document.getElementById(id);
 const st=$('stage'),dw=$('dwrap'),ind=$('ind'),roll=$('roll'),dig=$('dig');
 const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`};
 addEventListener('resize',fit);fit();
-const clk=()=>{const d=new Date();$('clock').innerHTML=String(d.getHours()).padStart(2,'0')+'<span>:</span>'+String(d.getMinutes()).padStart(2,'0')};
+const clk=()=>{const d=new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000);$('clock').innerHTML=String(d.getHours()).padStart(2,'0')+'<span>:</span>'+String(d.getMinutes()).padStart(2,'0')};
 clk();setInterval(clk,5000);
 // 画像を先読み
 F.forEach(f=>{[`map${f.n}.jpg`,`new${f.n}.jpg`].forEach(u=>{const i=new Image();i.src=u})});
