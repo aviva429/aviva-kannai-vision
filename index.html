@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVIVA KANNAI VISION まとめ再生</title>
+<meta name="claude:search" content="店頭の大型LEDビジョン用のまとめ再生ページ。天気予報・ニュース・週末イベント・血液型占い・ランキング・新台カウントダウンを決めた秒数ずつ自動で切り替え、切り替わりの瞬間に公式キャラクターとブランドロゴが登場する演出を入れる。時間帯で流す順番が変わり、画面下に次のコンテンツを予告する。">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* VOICE: 店頭の“番組”。コンテンツの合間に、ブランドとアビわんが毎回顔を出す
+   IDEA: テレビ番組のアイキャッチ（CM前後の切り替え画面）
+   PICTURE: 赤い斜めのパネル・カテゴリー色の帯・円が画面を覆い、白抜きロゴとアビわんが登場して次の番組名を告げる
+   COLOUR/TYPE: アビバ赤#E60012＋コンテンツ別の色／Noto Sans JP 900・Montserrat 900
+   LAYOUT: 2枚の画面（iframe）を交互に使い、上に1920×1080の演出レイヤーを重ねる */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+.fr{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;visibility:hidden}
+.fr.on{visibility:visible}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:10}
+#stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;transform-origin:center center;font-family:'Noto Sans JP',sans-serif;color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<iframe class="fr" id="fA" title="コンテンツ1"></iframe>
+<iframe class="fr" id="fB" title="コンテンツ2"></iframe>
+<div id="wrap"><div id="stage">
+
+<style>
+#tr{position:absolute;inset:0;visibility:hidden}
+#tr.on{visibility:visible}
+.pn{position:absolute;top:-200px;height:1480px;width:2700px;left:0}
+#pA{background:linear-gradient(115deg,#E60012 0%,#C4000F 100%);transform:translateX(2600px) skewX(-14deg)}
+#pA::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 120px,rgba(255,255,255,.05) 120px 124px)}
+#pS1,#pS2,#pS3{transform:translateX(-2900px) skewX(-14deg)}
+#pS1{background:var(--cat)}#pS2{background:#fff}#pS3{background:linear-gradient(115deg,#E60012,#B0000C)}
+#iris{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,var(--cat) 0 55%,#E60012 55% 100%);clip-path:circle(0% at 50% 50%)}
+#brand{position:absolute;left:0;right:520px;top:250px;display:flex;flex-direction:column;align-items:center;gap:22px;opacity:0}
+#brand img{width:560px;filter:brightness(0) invert(1) drop-shadow(0 10px 30px rgba(0,0,0,.25))}
+#brand .kvt{font:900 46px/1 'Montserrat',sans-serif;letter-spacing:20px;margin-left:20px}
+#nxt{position:absolute;left:40px;right:520px;top:560px;display:flex;flex-direction:column;align-items:center;gap:18px;opacity:0}
+#nxt .lb{display:flex;align-items:center;gap:18px;font:900 34px/1 'Montserrat',sans-serif;letter-spacing:6px}
+#nxt .lb i{font-style:normal;background:#fff;color:var(--cat);padding:10px 24px;border-radius:999px;letter-spacing:4px}
+#nxt .ti{font-size:150px;font-weight:900;line-height:1.1;letter-spacing:4px;white-space:nowrap;text-shadow:0 8px 0 rgba(0,0,0,.18)}
+#ab{position:absolute;width:520px;height:690px;left:1330px;top:420px;opacity:0;transform-origin:50% 100%}
+#ab img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 20px 30px rgba(0,0,0,.35))}
+#sp{position:absolute;inset:0;pointer-events:none}
+.st{position:absolute;width:26px;height:26px;background:#FFD84A;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0}
+/* 画面下：次は◯◯ と進み具合 */
+#hud{position:absolute;left:0;right:0;bottom:0;height:56px;transition:opacity .4s}
+#chip{position:absolute;left:0;bottom:0;height:56px;display:flex;align-items:center;gap:14px;padding:0 28px 0 22px;background:rgba(0,0,0,.28);font-size:24px;font-weight:900;white-space:nowrap}
+#chip b{font:900 22px/1 'Montserrat',sans-serif;letter-spacing:3px;background:#fff;color:#E60012;padding:6px 12px;border-radius:6px}
+#chip .dot{width:14px;height:14px;border-radius:50%;background:var(--ncat,#fff);box-shadow:0 0 0 3px rgba(255,255,255,.8)}
+#bar{position:absolute;left:0;bottom:0;height:5px;width:0;background:rgba(255,255,255,.85)}
+</style>
+<div id="tr">
+ <div class="pn" id="pA"></div>
+ <div class="pn" id="pS1"></div><div class="pn" id="pS2"></div><div class="pn" id="pS3"></div>
+ <div id="iris"></div>
+ <div id="sp"></div>
+ <div id="brand"><img src="logo.png" alt="AVIVA"><div class="kvt">KANNAI VISION</div></div>
+ <div id="nxt"><div class="lb"><i>NEXT</i><span id="nEn"></span></div><div class="ti" id="nTi"></div></div>
+ <div id="ab"><img src="abiwan.png" alt=""></div>
+</div>
+<div id="hud"><div id="chip"><b>NEXT</b><span class="dot"></span><span id="chipT"></span></div><div id="bar"></div></div>
+
+</div></div>
+<script src="playlist.js"></script>
+<script>
+{
+const P = window.KV_PLAYLIST || {items:{},order:[]};
+const $ = id => document.getElementById(id);
+const st = $('stage'), tr = $('tr');
+const frames = [$('fA'), $('fB')];
+let cur = 0, idx = -1, style = 0, curItem = null, barAnim = null;
+
+function fit(){ const s = Math.min(innerWidth/1920, innerHeight/1080); st.style.transform = 'scale('+s+')'; }
+addEventListener('resize', fit); fit();
+
+function jst(){ const p = {}; new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value); return {date:p.year+'-'+p.month+'-'+p.day, h:+p.hour}; }
+function list(){
+  const t = jst(); const h = t.h < 6 ? t.h + 24 : t.h;
+  const o = (P.order||[]).find(o => h >= o.from && h < o.to) || P.order[0];
+  return (o ? o.list : Object.keys(P.items)).filter(id => { const it = P.items[id]; return it && it.on !== false && (!it.until || t.date <= it.until); });
+}
+function pick(){ const L = list(); idx = (idx + 1) % L.length; return {id:L[idx], item:P.items[L[idx]], next:P.items[L[(idx+1)%L.length]]}; }
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const anim = (el, kf, o) => el.animate(kf, Object.assign({fill:'forwards'}, o)).finished;
+const OUT = 'cubic-bezier(.2,.8,.2,1)', INOUT = 'cubic-bezier(.7,0,.3,1)', BACK = 'cubic-bezier(.3,1.6,.5,1)';
+
+function setLabels(it){
+  st.style.setProperty('--cat', it.color || '#E60012');
+  $('nTi').textContent = it.title; $('nEn').textContent = it.en || '';
+  const L = it.title.length; $('nTi').style.fontSize = (L > 9 ? 108 : L > 6 ? 128 : 150) + 'px';
+}
+function sparkle(){
+  const sp = $('sp'); sp.innerHTML = '';
+  for (let i = 0; i < 14; i++){
+    const s = document.createElement('div'); s.className = 'st';
+    s.style.left = (200 + Math.random()*1520) + 'px'; s.style.top = (120 + Math.random()*840) + 'px';
+    const k = .6 + Math.random()*1.4; sp.appendChild(s);
+    s.animate([{opacity:0,transform:'scale(0) rotate(0)'},{opacity:1,transform:`scale(${k}) rotate(90deg)`},{opacity:0,transform:`scale(0) rotate(180deg)`}],{duration:900,delay:200+Math.random()*700,fill:'forwards'});
+  }
+}
+function showContent(abFrom){
+  const ab = $('ab');
+  anim($('brand'), [{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1)'}], {duration:420, easing:BACK});
+  anim($('nxt'), [{opacity:0,transform:'translateY(60px)'},{opacity:1,transform:'none'}], {duration:420, delay:150, easing:OUT});
+  return anim(ab, abFrom, {duration:650, delay:120, easing:BACK});
+}
+function hideContent(){
+  return Promise.all([
+    anim($('brand'), [{opacity:1},{opacity:0,transform:'scale(1.1)'}], {duration:260}),
+    anim($('nxt'), [{opacity:1},{opacity:0}], {duration:220})
+  ]);
+}
+
+/* ===== 切り替え演出 3種類（順番に使う） ===== */
+const STYLES = [
+  { /* A：赤い斜めパネルが右から走り込み、ロゴとアビわん登場 */
+    async cover(){
+      await anim($('pA'), [{transform:'translateX(2600px) skewX(-14deg)'},{transform:'translateX(-390px) skewX(-14deg)'}], {duration:520, easing:INOUT});
+      sparkle();
+      showContent([{opacity:0,transform:'translateY(700px) rotate(8deg)'},{opacity:1,transform:'translateY(0) rotate(-3deg)'}]);
+      await wait(500);
+    },
+    async reveal(){
+      anim($('ab'), [{transform:'translateY(0) rotate(-3deg)',opacity:1},{transform:'translate(-300px,-900px) rotate(-20deg)',opacity:1}], {duration:520, easing:'cubic-bezier(.5,0,.8,.4)'});
+      await hideContent();
+      await anim($('pA'), [{transform:'translateX(-390px) skewX(-14deg)'},{transform:'translateX(-3200px) skewX(-14deg)'}], {duration:520, easing:INOUT});
+    }
+  },
+  { /* B：アビわんが左から駆け抜け、色の帯（コンテンツ色→白→赤）を引っぱって画面を覆う */
+    async cover(){
+      const ab = $('ab');
+      anim(ab, [{opacity:1,transform:'translate(-1700px,0) rotate(-6deg)'},{opacity:1,transform:'translate(-850px,-120px) rotate(6deg)',offset:.5},{opacity:1,transform:'translate(0,0) rotate(-3deg)'}], {duration:900, easing:'ease-out'});
+      anim($('pS1'), [{transform:'translateX(-2900px) skewX(-14deg)'},{transform:'translateX(-390px) skewX(-14deg)'}], {duration:620, easing:INOUT});
+      anim($('pS2'), [{transform:'translateX(-2900px) skewX(-14deg)'},{transform:'translateX(-390px) skewX(-14deg)'}], {duration:620, delay:90, easing:INOUT});
+      await anim($('pS3'), [{transform:'translateX(-2900px) skewX(-14deg)'},{transform:'translateX(-390px) skewX(-14deg)'}], {duration:620, delay:180, easing:INOUT});
+      sparkle();
+      anim($('brand'), [{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1)'}], {duration:420, easing:BACK});
+      anim($('nxt'), [{opacity:0,transform:'translateY(60px)'},{opacity:1,transform:'none'}], {duration:420, delay:150, easing:OUT});
+      await wait(450);
+    },
+    async reveal(){
+      anim($('ab'), [{transform:'translate(0,0) rotate(-3deg)'},{transform:'translate(0,-60px) rotate(3deg)',offset:.3},{transform:'translate(900px,40px) rotate(10deg)'}], {duration:620, easing:'ease-in'});
+      await hideContent();
+      anim($('pS3'), [{transform:'translateX(-390px) skewX(-14deg)'},{transform:'translateX(2700px) skewX(-14deg)'}], {duration:560, easing:INOUT});
+      anim($('pS2'), [{transform:'translateX(-390px) skewX(-14deg)'},{transform:'translateX(2700px) skewX(-14deg)'}], {duration:560, delay:80, easing:INOUT});
+      await anim($('pS1'), [{transform:'translateX(-390px) skewX(-14deg)'},{transform:'translateX(2700px) skewX(-14deg)'}], {duration:560, delay:160, easing:INOUT});
+    }
+  },
+  { /* C：中央から円が広がり（コンテンツ色＋赤い縁）、アビわんが下からジャンプ */
+    async cover(){
+      await anim($('iris'), [{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(75% at 50% 50%)'}], {duration:560, easing:INOUT});
+      sparkle();
+      showContent([{opacity:0,transform:'translateY(800px) scale(.8)'},{opacity:1,transform:'translateY(-80px) scale(1.04)',offset:.7},{opacity:1,transform:'translateY(0) scale(1)'}]);
+      await wait(520);
+    },
+    async reveal(){
+      anim($('ab'), [{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(700px)'}], {duration:420, easing:'ease-in'});
+      await hideContent();
+      await anim($('iris'), [{clipPath:'circle(75% at 50% 50%)'},{clipPath:'circle(0% at 50% 50%)'}], {duration:520, easing:INOUT});
+    }
+  }
+];
+
+function resetLayer(){
+  ['pA','pS1','pS2','pS3','iris','brand','nxt','ab'].forEach(id => { const e = $(id); e.getAnimations().forEach(a => a.cancel()); e.removeAttribute('style'); });
+  $('sp').innerHTML = '';
+}
+
+function load(frame, item){
+  return new Promise(res => {
+    let done = false; const fin = () => { if (!done){ done = true; res(); } };
+    frame.onload = fin; setTimeout(fin, 3500);
+    frame.src = item.path + '?t=' + Date.now();
+  });
+}
+
+/* 中身の量から「全部見られる秒数」を計算する（ページ内の件数を読む） */
+const cache = {};
+function need(id, f){
+  try{
+    const d = f.contentDocument, w = f.contentWindow;
+    if (id === 'news' || id === 'events'){
+      const m = ((d.getElementById('cnum')||{}).textContent||'').match(/\/\s*(\d+)/);
+      if (m) return +m[1] * (id === 'news' ? 10 : 9) + 1.5;
+    }
+    if (w.KV_RANK && Array.isArray(w.KV_RANK.topics)){
+      const t = w.KV_RANK.topics.filter(x => x && x.items && x.items.length);
+      if (t.length) return t.reduce((a,x) => a + 0.6 + Math.min(5, x.items.length)*1.4 + 9, 0) + 1.5;
+    }
+  }catch(e){}
+  return null;
+}
+function fillSec(id, item){
+  const L = list(), cyc = P.cycle || 300;
+  const others = L.filter(x => x !== id).reduce((a,x) => a + (cache[x] || P.items[x].sec), 0);
+  return Math.max(item.min || 15, cyc - others - L.length * 3.5);
+}
+function hud(item, next, sec){
+  $('hud').style.opacity = item === P.items.countdown ? 0 : 1;
+  $('chipT').textContent = next ? next.title : '';
+  st.style.setProperty('--ncat', next ? next.color : '#fff');
+  if (barAnim) barAnim.cancel();
+  barAnim = $('bar').animate([{width:'0%'},{width:'100%'}], {duration:sec*1000, easing:'linear', fill:'forwards'});
+}
+
+async function step(first){
+  const s = pick();
+  const S = STYLES[style++ % STYLES.length];
+  setLabels(s.item);
+  $('hud').style.opacity = 0;
+  resetLayer(); tr.classList.add('on');
+  if (!first) await S.cover(); else { $('iris').style.clipPath='circle(75% at 50% 50%)'; $('brand').style.opacity=1; $('nxt').style.opacity=1; $('ab').style.opacity=1; }
+  const nf = frames[1 - cur];
+  const t0 = performance.now();
+  await load(nf, s.item);
+  const el = performance.now() - t0; if (el < 700) await wait(700 - el);
+  nf.classList.add('on'); frames[cur].classList.remove('on');
+  const old = frames[cur]; setTimeout(() => { old.src = 'about:blank'; }, 600);
+  cur = 1 - cur;
+  let sec = s.item.fill ? fillSec(s.id, s.item) : (need(s.id, nf) || s.item.sec);
+  if (!s.item.fill) cache[s.id] = sec;
+  if (first) await STYLES[2].reveal(); else await S.reveal();
+  tr.classList.remove('on'); resetLayer();
+  hud(s.item, s.next, sec);
+  setTimeout(() => step(false), Math.max(8, sec) * 1000);
+}
+
+/* 毎日 4時台に1回読み込み直して、設定の変更を反映 */
+setInterval(() => { if (jst().h === 4 && performance.now() > 3600e3) location.reload(); }, 600000);
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => step(true));
+}
+</script>
+</body>
+</html>

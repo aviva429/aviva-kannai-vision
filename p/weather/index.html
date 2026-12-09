@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVIVA KANNAI VISION 天気予報</title>
+<meta name="claude:search" content="店頭の大型LEDビジョン用の、横浜の天気予報ページ。きょうとあしたの天気・最高最低気温・時間帯ごとの降水確率を大きく表示し、その先の数日分の週間予報を下に並べ、画面下に天気のひとことがテロップで流れる。白地に赤のロゴのデジタルサイネージで、1日2回データを差し替えて自動更新する。">
+<link rel="stylesheet" href="../../fonts.css">
+<style>
+/* VOICE: 店頭サイネージ。通りすがりに「傘がいるか・寒いか」が一瞬でわかる
+   IDEA: テレビの天気予報のボード
+   PICTURE: 大きな天気マーク（雨は落ちる・太陽はゆっくり回る）、きょう・あしたの2枚と週間の帯
+   COLOUR/TYPE: 白地・アビバ赤#E60012、最高気温は赤・最低気温は青／Noto Sans JP 900・Montserrat
+   LAYOUT: 1920×1080固定のステージを画面いっぱいに拡大縮小 */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box;min-width:0}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;font-family:'Noto Sans JP','Noto Sans CJK JP',sans-serif;color:#1A1D29;display:flex;flex-direction:column}
+.num{font-family:'Montserrat',sans-serif;font-weight:900}
+.hi{color:#E60012}.lo{color:#2F5BEA}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<style>
+#inner{flex:1;padding:34px 56px 20px;display:flex;flex-direction:column;gap:16px;min-height:0}
+#header{display:flex;align-items:center;gap:40px;height:134px}
+.lock{display:flex;flex-direction:column;gap:12px;width:400px}
+.lock img{width:400px;height:90px;object-fit:contain;display:block}
+.kv{font-family:'Montserrat',sans-serif;font-size:28px;font-weight:900;letter-spacing:8px;line-height:1;text-align:center}
+.vbar{width:4px;height:130px;background:#E60012;border-radius:2px}
+h1{margin:0;font-size:80px;font-weight:900;line-height:1.15;letter-spacing:2px}
+h1 span{color:#E60012}
+.sub{margin:0;font-size:32px;font-weight:700;color:#4A4F5C;line-height:1.4}
+.sub b{color:#1A1D29;font-weight:900}
+#rule{height:6px;background:#E60012;border-radius:3px}
+</style>
+<div id="inner">
+ <div id="header">
+  <div class="lock"><img src="logo.png" alt="AVIVA"><div class="kv">KANNAI VISION</div></div>
+  <div class="vbar"></div>
+  <div><h1>横浜の<span>天気予報</span></h1><p class="sub" id="sub"></p></div>
+ </div>
+ <div id="rule"></div>
+
+<style>
+#top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;height:420px}
+.panel{position:relative;border-radius:28px;background:#F3F4F7;padding:22px 36px 22px;row-gap:6px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:28px;overflow:hidden}
+.panel.today{background:#FFF1F1}
+.lab{grid-column:1/-1;display:flex;align-items:baseline;gap:18px}
+.lab b{background:#1A1D29;color:#fff;font-size:34px;font-weight:900;padding:4px 22px;border-radius:999px}
+.today .lab b{background:#E60012}
+.lab span{font-size:32px;font-weight:900}
+.ico{grid-row:2;align-self:center;display:flex;align-items:center;justify-content:center}
+.info{grid-row:2;align-self:center;display:flex;flex-direction:column;gap:12px}
+.wx{font-size:42px;font-weight:900;line-height:1.25}
+.temps{display:flex;gap:30px;align-items:baseline}
+.temps div{display:flex;align-items:baseline;gap:6px;font-size:28px;font-weight:900}
+.temps .num{font-size:96px;line-height:1}
+.temps .num small{font-size:44px}
+.pops{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pop{background:#fff;border-radius:14px;padding:8px 6px;text-align:center}
+.pop i{display:block;font-style:normal;font-size:22px;font-weight:700;color:#4A4F5C}
+.pop .num{font-size:40px}.pop .num small{font-size:22px}
+.pop.past{opacity:.35}
+.pop.rainy .num{color:#2F5BEA}
+.tom .temps .num{font-size:76px}.tom .wx{font-size:38px}
+#week{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;min-height:0}
+.day{border-radius:22px;background:#F3F4F7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;overflow:hidden}
+.day .d{font-size:32px;font-weight:900}.day .d.sat{color:#2F5BEA}.day .d.sun{color:#E60012}
+.day .t{font-size:30px}.day .t .num{font-size:40px}
+.day .p{font-size:24px;font-weight:700;color:#4A4F5C}
+.wi{overflow:visible}
+.spin{transform-origin:50% 50%;animation:spin 24s linear infinite}
+.bob{animation:bob 4s ease-in-out infinite}
+.drop{animation:drop 1.2s linear infinite}
+.flake{animation:flake 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateX(8px)}}
+@keyframes drop{from{transform:translateY(-10px);opacity:0}30%{opacity:1}to{transform:translateY(34px);opacity:0}}
+@keyframes flake{from{transform:translateY(-8px);opacity:0}30%{opacity:1}to{transform:translateY(30px);opacity:0}}
+#empty{display:none;flex:1;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:#4A4F5C}
+</style>
+ <div id="top">
+  <div class="panel today" id="pToday"></div>
+  <div class="panel tom" id="pTom"></div>
+ </div>
+ <div id="week"></div>
+ <div id="empty">天気予報を準備中です</div>
+</div>
+
+<style>
+#ticker{height:76px;background:#1A1D29;color:#fff;display:flex;align-items:center;overflow:hidden}
+#tlab{flex:none;height:100%;display:flex;align-items:center;padding:0 28px;background:#E60012;font-size:30px;font-weight:900;z-index:2}
+#tview{flex:1;overflow:hidden;height:100%;display:flex;align-items:center}
+#ttrack{display:flex;white-space:nowrap;font-size:34px;font-weight:700;will-change:transform}
+#ttrack span{flex:none;padding-right:90px}
+#ttrack em{font-style:normal;color:#FFD84A;font-weight:900;margin-right:16px}
+#footer{height:56px;background:#E60012;display:flex;align-items:center;justify-content:center;position:relative}
+#footer p{margin:0;font-size:24px;font-weight:700;color:#fff}
+#upd{position:absolute;right:28px;font-size:20px;font-weight:700;color:#fff;opacity:.85}
+</style>
+<div id="ticker"><div id="tlab">天気のひとこと</div><div id="tview"><div id="ttrack"></div></div></div>
+<div id="footer"><p id="src">※気象庁（横浜地方気象台）の予報をもとに表示しています。</p><span id="upd"></span></div>
+
+</div></div>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+{
+const D = window.KV_WEATHER || {days:[]};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const WD = ['日','月','火','水','木','金','土'];
+
+/* 天気マーク。main を大きく、sub を右下に小さく重ねる */
+const SUN = (x,y,r,anim)=>`<g transform="translate(${x} ${y})"><g class="${anim?'spin':''}">${[0,45,90,135,180,225,270,315].map(a=>`<rect x="${-r*0.09}" y="${-r*1.55}" width="${r*0.18}" height="${r*0.38}" rx="${r*0.09}" fill="#FFB400" transform="rotate(${a})"/>`).join('')}</g><circle r="${r}" fill="#FFC21A"/><circle r="${r*0.62}" cx="${-r*0.22}" cy="${-r*0.22}" fill="#FFD95A"/></g>`;
+const CLOUD = (x,y,s,col,anim)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${anim?'bob':''}"><path d="M-70 40 a40 40 0 0 1 10-78 a56 56 0 0 1 104 8 a36 36 0 0 1 8 70 Z" fill="${col||'#fff'}" stroke="#AEB6C6" stroke-width="7" stroke-linejoin="round"/><path d="M-62 40 h112" stroke="#AEB6C6" stroke-width="7"/></g></g>`;
+const RAIN = (x,y,s,anim)=>`<g transform="translate(${x} ${y}) scale(${s})">${[-44,-6,32].map((dx,i)=>`<g class="${anim?'drop':''}" style="animation-delay:${i*0.35}s"><path d="M${dx} 0 q-12 22 0 30 q12 -8 0 -30Z" fill="#2F7BEA"/></g>`).join('')}</g>`;
+const SNOW = (x,y,s,anim)=>`<g transform="translate(${x} ${y}) scale(${s})">${[-40,0,40].map((dx,i)=>`<g class="${anim?'flake':''}" style="animation-delay:${i*0.6}s"><circle cx="${dx}" cy="10" r="11" fill="#fff" stroke="#8FB7F0" stroke-width="5"/></g>`).join('')}</g>`;
+function icon(main, sub, size, anim){
+  let g='';
+  if (main==='sun') g = SUN(100,96,52,anim);
+  else if (main==='cloud') g = CLOUD(100,92,1.05,'#fff',anim);
+  else if (main==='rain') g = CLOUD(100,76,1.0,'#E4E8EF',anim) + RAIN(100,140,1,anim);
+  else if (main==='snow') g = CLOUD(100,76,1.0,'#fff',anim) + SNOW(100,138,1,anim);
+  let s='';
+  if (sub==='sun') s = SUN(162,150,22,false);
+  else if (sub==='cloud') s = CLOUD(160,158,0.42,'#fff',false);
+  else if (sub==='rain') s = `<circle cx="162" cy="158" r="34" fill="#E6F0FD"/>`+RAIN(166,140,0.6,false);
+  else if (sub==='snow') s = `<circle cx="162" cy="158" r="34" fill="#EEF4FD"/>`+SNOW(162,140,0.55,false);
+  if (main==='sun' && sub==='cloud') { g = SUN(84,82,46,anim) + CLOUD(120,128,0.8,'#fff',anim); s=''; }
+  if (main==='cloud' && sub==='sun') { g = SUN(136,64,34,anim) + CLOUD(92,106,1.0,'#fff',anim); s=''; }
+  return `<svg class="wi" viewBox="0 0 200 200" width="${size}" height="${size}">${g}${s}</svg>`;
+}
+
+function jstToday(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
+function jstHour(){ return +new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',hour:'2-digit',hour12:false}).format(new Date()) % 24; }
+function md(iso){ const [y,m,d]=iso.split('-').map(Number); const w=new Date(Date.UTC(y,m-1,d)).getUTCDay(); return {m,d,w,txt:m+'/'+d+'（'+WD[w]+'）'}; }
+const T = v => v==null ? '<span class="num">--</span>' : `<span class="num">${esc(v)}<small>℃</small></span>`;
+
+function panel(el, day, label, isToday){
+  const k = md(day.date);
+  const pops = Array.isArray(day.pop) ? day.pop : null;
+  const h = jstHour(), slot = Math.floor(h/6);
+  const sameDay = day.date === jstToday();
+  el.innerHTML = `<div class="lab"><b>${label}</b><span>${k.txt}</span></div>
+   <div class="ico">${icon(day.icon, day.sub, isToday?210:180, true)}</div>
+   <div class="info"><div class="wx">${esc(day.weather)}</div>
+    <div class="temps">${day.high!=null?`<div class="hi">最高 ${T(day.high)}</div>`:''}${day.low!=null?`<div class="lo">最低 ${T(day.low)}</div>`:''}</div></div>
+   <div class="pops">${pops ? ['0-6時','6-12時','12-18時','18-24時'].map((t,i)=>{
+      const v=pops[i], past = v==null || (sameDay && i<slot);
+      return `<div class="pop${past?' past':''}${v!=null&&v>=50?' rainy':''}"><i>${t}</i><span class="num">${v==null?'--':esc(v)+'<small>%</small>'}</span></div>`;}).join('')
+     : `<div class="pop" style="grid-column:1/-1"><i>降水確率</i><span class="num">${day.pop==null?'--':esc(day.pop)+'<small>%</small>'}</span></div>`}</div>`;
+}
+
+let tx=0, raf=null;
+function ticker(items){
+  const one = items.map(s=>'<span>'+s+'</span>').join('');
+  const tr = $('ttrack'); tr.innerHTML = one + one;
+  const tw = tr.scrollWidth / 2; tx = 0; cancelAnimationFrame(raf);
+  let last = performance.now();
+  const step = now => { tx -= (now-last)*0.12; last=now; if (-tx>=tw) tx+=tw; tr.style.transform='translateX('+tx+'px)'; raf=requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+}
+
+function build(){
+  const t = jstToday();
+  const days = (D.days||[]).filter(d => d.date >= t);
+  const has = days.length > 0;
+  $('top').style.display = has ? 'grid' : 'none';
+  $('week').style.display = has ? 'grid' : 'none';
+  $('empty').style.display = has ? 'none' : 'flex';
+  const k = md(t);
+  $('sub').innerHTML = '<b>'+esc(D.area||'横浜')+'</b>　'+k.m+'月'+k.d+'日（'+WD[k.w]+'）';
+  if (D.updated){ const m=D.updated.match(/\d{4}-(\d{2})-(\d{2})\s*(\d{1,2}:\d{2})?/); if(m) $('upd').textContent='更新 '+(+m[1])+'/'+(+m[2])+(m[3]?' '+m[3]:''); }
+  if (!has) { ticker(['AVIVA KANNAI VISION']); return; }
+  const first = days[0], isToday = first.date === t;
+  panel($('pToday'), first, isToday ? 'きょう' : 'あした', true);
+  if (days[1]) panel($('pTom'), days[1], isToday ? 'あした' : 'あさって', false); else $('pTom').style.visibility='hidden';
+  $('week').innerHTML = days.slice(2,7).map(d=>{ const q=md(d.date);
+    const pv = Array.isArray(d.pop) ? Math.max(...d.pop.filter(v=>v!=null)) : d.pop;
+    return `<div class="day"><div class="d ${q.w===6?'sat':q.w===0?'sun':''}">${q.txt}</div>${icon(d.icon,d.sub,100,false)}
+      <div class="t"><span class="hi">${T(d.high)}</span> / <span class="lo">${T(d.low)}</span></div><div class="p">降水確率 ${pv==null?'--':esc(pv)+'%'}</div></div>`; }).join('');
+  const items = [];
+  if (D.comment) items.push('<em>ひとこと</em>'+esc(D.comment));
+  if (first.wind) items.push('<em>風</em>'+esc(first.wind));
+  const wk = days.slice(1,7).map(d=>{const q=md(d.date); return q.m+'/'+q.d+'（'+WD[q.w]+'）'+esc(d.weather.replace(/\s+/g,''))}).join('　');
+  if (wk) items.push('<em>この先の天気</em>'+wk);
+  if (D.issued) items.push('<em>発表</em>'+esc(D.issued));
+  ticker(items);
+}
+
+function fit(){ const s=Math.min(innerWidth/1920, innerHeight/1080); $('stage').style.transform='scale('+s+')'; }
+addEventListener('resize', fit); fit();
+setInterval(()=>{ build(); }, 10*60*1000);          /* 時間帯の表示を10分ごとに更新 */
+setTimeout(()=>location.reload(), 30*60*1000);     /* 新しい予報を30分ごとに読み込み直す */
+build();
+}
+</script>
+<style>/* ==== AVIVA KANNAI VISION 共通パーツ：現在時刻・コンテンツ別カラー・夜用デザイン ==== */
+#kvclock{position:absolute;right:56px;top:34px;height:134px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;z-index:50;pointer-events:none;color:#1A1D29}
+#kvclock .d{font:700 30px/1 'Noto Sans JP','Noto Sans CJK JP',sans-serif;color:#4A4F5C}
+#kvclock .t{font:900 88px/1 'Montserrat',sans-serif;letter-spacing:1px;font-variant-numeric:tabular-nums}
+#kvclock .t span{display:inline-block;margin:0 2px;animation:kvblink 1s steps(1) infinite;color:var(--cat,#E60012)}
+@keyframes kvblink{50%{opacity:0}}
+.vbar,#rule,#tlab{background:var(--cat,#E60012)!important}
+/* 夜（日没後〜日の出前）は黒基調に */
+html.night #stage{background:#0D0F16!important;color:#EEF0F5}
+html.night h1,html.night .kv,html.night #kvclock{color:#fff}
+html.night .sub,html.night #kvclock .d{color:#AEB4C2}
+html.night .sub b{color:#fff}
+html.night #card,html.night .it,html.night .panel,html.night .day,html.night .bar,html.night .back,html.night .front{background:#1A1D29}
+html.night .it.on{background:#242838;box-shadow:0 8px 30px rgba(230,0,18,.25)}
+html.night .it span,html.night #cnote,html.night .day .p,html.night .pop i,html.night #note,html.night .sm,html.night .lab,html.night .lucky,html.night .back .q,html.night #empty{color:#AEB4C2}
+html.night #cnote{border-top-color:#3A3F52}
+html.night .row i,html.night .lab b{background:#3A3F52}
+html.night .today .lab b{background:#E60012}
+html.night #prog{background:#2A2E3C}
+html.night .panel.today{background:#2A1418}
+html.night .pop{background:#10121A}
+html.night .fill{background:#3A3F52}
+html.night .r1 .fill{background:#5A1820}
+html.night .r.hl .fill{background:#7A1C28}
+html.night .r.nov .fill{background:#23273A}
+html.night .r1.nov .fill{background:#3A1A20}
+html.night .rk{background:#2A2E3C}
+html.night #qbox{background:#1A1D29}
+html.night .box{background:#10121A;color:#fff}
+html.night .lucky span{color:#fff}
+html.night .band,html.night #bubble{color:#1A1D29}
+html.night #opening{background:#0D0F16}
+</style>
+<script data-cat="#0096D6">{
+/* 現在時刻（日本時間） */
+const st=document.getElementById('stage');
+const me=document.currentScript;
+const cat=me&&me.dataset.cat; if(cat) document.documentElement.style.setProperty('--cat',cat);
+if(st&&!document.getElementById('kvclock')){const c=document.createElement('div');c.id='kvclock';c.innerHTML='<div class="d"></div><div class="t"></div>';st.appendChild(c);
+ const F=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit',hourCycle:'h23'});
+ const tick=()=>{const p={};F.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);c.firstChild.textContent=p.month+'/'+p.day+'（'+p.weekday+'）';c.lastChild.innerHTML=p.hour+'<span>:</span>'+p.minute;};tick();setInterval(tick,1000);}
+/* 夜用デザイン：横浜の日の入り後〜日の出前に自動で切り替え。URL末尾 #night / #day で確認用に固定できる */
+function sun(){const now=new Date(),j=new Date(now.getTime()+9*3600e3);
+ const y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ const g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ const de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ const ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ const rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){const h=location.hash;const night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode();setInterval(mode,60000);addEventListener('hashchange',mode);
+}</script>
+
+</body>
+</html>

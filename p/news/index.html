@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVIVA KANNAI VISION ニュース</title>
+<meta name="claude:search" content="店頭の大型LEDビジョン用のニュース表示ページ。きょうの話題を1件ずつ大きなカードで切り替えて表示し、右側に見出しの一覧、画面下に見出しのテロップが流れる。白地に赤のロゴのデジタルサイネージで、1日2回データを差し替えて自動更新する。">
+<link rel="stylesheet" href="../../fonts.css">
+<style>
+/* VOICE: 店頭サイネージ。通りすがりに一瞬で見出しが読める、明るい話題のニュース
+   IDEA: 駅の電光ニュース・号外
+   PICTURE: 大きなニュースカード（ジャンルの絵柄つき）と右の見出し一覧、下のテロップ
+   COLOUR/TYPE: 白地・アビバ赤#E60012・カテゴリー色／Noto Sans JP 900・Montserrat
+   LAYOUT: 1920×1080固定のステージを画面いっぱいに拡大縮小 */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box;min-width:0}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;font-family:'Noto Sans JP','Noto Sans CJK JP',sans-serif;color:#1A1D29;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<style>
+#inner{flex:1;padding:34px 56px 22px;display:flex;flex-direction:column;gap:18px;min-height:0}
+#header{display:flex;align-items:center;gap:40px;height:134px}
+.lock{display:flex;flex-direction:column;gap:12px;width:400px}
+.lock img{width:400px;height:90px;object-fit:contain;display:block}
+.kv{font-family:'Montserrat',sans-serif;font-size:28px;font-weight:900;letter-spacing:8px;line-height:1;text-align:center}
+.vbar{width:4px;height:130px;background:#E60012;border-radius:2px}
+h1{margin:0;font-size:80px;font-weight:900;line-height:1.15;letter-spacing:2px}
+h1 span{color:#E60012}
+.sub{margin:0;font-size:32px;font-weight:700;color:#4A4F5C;line-height:1.4}
+.sub b{color:#1A1D29;font-weight:900}
+#rule{height:6px;background:#E60012;border-radius:3px}
+</style>
+<div id="inner">
+ <div id="header">
+  <div class="lock"><img src="logo.png" alt="AVIVA"><div class="kv">KANNAI VISION</div></div>
+  <div class="vbar"></div>
+  <div><h1 id="ttl">きょうの<span>ニュース</span></h1><p class="sub" id="sub"></p></div>
+ </div>
+ <div id="rule"></div>
+
+<style>
+#body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 560px;gap:32px;min-height:0}
+#card{position:relative;border-radius:28px;background:#F3F4F7;overflow:hidden;display:flex;flex-direction:column}
+#cband{height:22px;background:var(--c)}
+#cin{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;padding:30px 44px 24px;min-height:0}
+#ctext{display:flex;flex-direction:column;gap:14px;min-height:0}
+.pill{align-self:flex-start;background:var(--c);color:#fff;font-size:28px;font-weight:900;padding:6px 24px;border-radius:999px}
+#ctitle{margin:0 0 8px;font-size:72px;font-weight:900;line-height:1.18;letter-spacing:1px;text-wrap:balance}
+.row{display:flex;align-items:flex-start;gap:16px;font-size:34px;font-weight:700;line-height:1.35}
+.row i{flex:none;font-style:normal;width:96px;text-align:center;background:#1A1D29;color:#fff;font-size:24px;font-weight:900;border-radius:8px;padding:4px 0;margin-top:5px}
+#cdate{color:#E60012;font-weight:900}
+#cbody{margin:0;font-size:40px;font-weight:700;line-height:1.55}
+#cnote{margin:auto 0 0;font-size:28px;font-weight:700;color:#4A4F5C;line-height:1.45;border-top:3px dashed #D5D8DF;padding-top:16px}
+#cart{display:flex;align-items:center;justify-content:center}
+#cart svg{width:270px;height:270px}
+#cnum{position:absolute;right:36px;top:44px;font-family:'Montserrat',sans-serif;font-size:30px;font-weight:900;color:#9AA0AC}
+#prog{height:10px;background:#E2E4E9}#prog div{height:100%;width:0;background:var(--c)}
+.in #ctext,.in #cart{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.in #cart{animation-name:pop;animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+#list{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+#list h2{margin:0 0 4px;font-size:30px;font-weight:900;display:flex;align-items:center;gap:12px}
+#list h2::before{content:"";width:14px;height:14px;border-radius:50%;background:#E60012}
+.it{display:flex;gap:16px;align-items:center;padding:10px 18px;border-radius:16px;background:#F3F4F7;border:4px solid transparent;transition:background .4s,border-color .4s}
+.it .dot{flex:none;width:18px;align-self:stretch;border-radius:6px;background:var(--c)}
+.it b{display:block;font-size:28px;font-weight:900;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it span{display:block;font-size:22px;font-weight:700;color:#4A4F5C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it.on{background:#fff;border-color:#E60012;box-shadow:0 8px 24px rgba(230,0,18,.15)}
+#empty{display:none;flex:1;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:#4A4F5C}
+</style>
+ <div id="body">
+  <div id="card">
+   <div id="cband"></div>
+   <div id="cin">
+    <div id="ctext">
+     <div class="pill" id="cpill"></div>
+     <h2 id="ctitle"></h2>
+     <p id="cbody"></p>
+     <p id="cnote"></p>
+    </div>
+    <div id="cart"></div>
+   </div>
+   <div id="cnum"></div>
+   <div id="prog"><div></div></div>
+  </div>
+  <div id="list"></div>
+ </div>
+ <div id="empty">ニュースを準備中です</div>
+</div>
+
+<style>
+#ticker{height:76px;background:#1A1D29;color:#fff;display:flex;align-items:center;overflow:hidden;position:relative}
+#tlab{flex:none;height:100%;display:flex;align-items:center;padding:0 28px;background:#E60012;font-size:30px;font-weight:900;z-index:2}
+#tview{flex:1;overflow:hidden;height:100%;display:flex;align-items:center}
+#ttrack{display:flex;white-space:nowrap;font-size:34px;font-weight:700;will-change:transform}
+#ttrack span{flex:none;padding-right:90px}
+#ttrack em{font-style:normal;color:#FFD84A;font-weight:900;margin-right:16px}
+#footer{height:56px;background:#E60012;display:flex;align-items:center;justify-content:center;position:relative}
+#footer p{margin:0;font-size:24px;font-weight:700;color:#fff}
+#upd{position:absolute;right:28px;font-size:20px;font-weight:700;color:#fff;opacity:.85}
+#preview{position:absolute;left:16px;top:16px;z-index:20;background:#1A1D29;color:#fff;font-size:22px;font-weight:700;padding:6px 14px;border-radius:8px;display:none}
+</style>
+<div id="ticker"><div id="tlab">ニュース</div><div id="tview"><div id="ttrack"></div></div></div>
+<div id="footer"><p>※ニュースは各報道・公式発表をもとに要約しています。</p><span id="upd"></span></div>
+<div id="preview"></div>
+
+</div></div>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+{
+const D = window.KV_NEWS || {items:[]};
+const COL = {sports:'#2F5BEA',weather:'#0096D6',local:'#E60012',topic:'#8A3FD1',economy:'#1E8A4C',culture:'#F08A00'};
+const ART = {
+ sports:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="90" ry="12" fill="#00000014"/><circle cx="150" cy="150" r="110" fill="${c}"/><path d="M40 150 H260 M150 40 V260 M72 72 q60 78 0 156 M228 72 q-60 78 0 156" stroke="#fff" stroke-width="7" fill="none" opacity=".85"/><circle cx="112" cy="100" r="24" fill="#ffffff44"/></svg>`,
+ weather:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="100" ry="12" fill="#00000014"/><g stroke="#FFB400" stroke-width="12" stroke-linecap="round"><path d="M118 34v26M118 196v-6M46 118h26M190 118h-6M67 67l18 18M169 67l-18 18M67 169l18-18"/></g><circle cx="118" cy="118" r="46" fill="#FFC21A"/><path d="M96 238 a46 46 0 0 1 14-90 a62 62 0 0 1 116 12 a40 40 0 0 1 6 78 Z" fill="#fff" stroke="${c}" stroke-width="8"/><path d="M110 238 h112" stroke="${c}" stroke-width="8"/></svg>`,
+ local:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="80" ry="12" fill="#00000014"/><path d="M150 268 C150 268 64 176 64 116 a86 86 0 0 1 172 0 C236 176 150 268 150 268Z" fill="${c}"/><path d="M150 268 C150 268 236 176 236 116 a86 86 0 0 0 -54 -80 C214 80 200 180 150 268Z" fill="#00000022"/><circle cx="150" cy="116" r="38" fill="#fff"/></svg>`,
+ topic:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="100" ry="12" fill="#00000014"/><path d="M50 60 h200 a20 20 0 0 1 20 20 v110 a20 20 0 0 1 -20 20 h-110 l-50 46 v-46 h-40 a20 20 0 0 1 -20 -20 v-110 a20 20 0 0 1 20 -20Z" fill="${c}"/><circle cx="100" cy="136" r="14" fill="#fff"/><circle cx="150" cy="136" r="14" fill="#fff"/><circle cx="200" cy="136" r="14" fill="#fff"/></svg>`,
+ economy:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="110" ry="12" fill="#00000014"/><rect x="52" y="170" width="44" height="96" rx="6" fill="${c}" opacity=".55"/><rect x="128" y="120" width="44" height="146" rx="6" fill="${c}" opacity=".8"/><rect x="204" y="64" width="44" height="202" rx="6" fill="${c}"/><path d="M50 140 L130 92 L170 110 L246 40" stroke="#FFC21A" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ culture:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="96" ry="12" fill="#00000014"/><polygon points="150,30 184,108 268,114 204,170 224,252 150,208 76,252 96,170 32,114 116,108" fill="${c}"/><polygon points="150,30 184,108 268,114 204,170 224,252 150,208" fill="#00000018"/></svg>`
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const WD = ['日','月','火','水','木','金','土'];
+let list=[], idx=0, timer=null;
+const DUR = 10000;
+
+function build(){
+  list = (D.items||[]).filter(n => n && n.headline);
+  const now = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'}));
+  $('sub').innerHTML = '<b>'+(now.getMonth()+1)+'月'+now.getDate()+'日（'+WD[now.getDay()]+'）</b>　気になる話題をピックアップ';
+  if (D.updated){ const m = D.updated.match(/\d{4}-(\d{2})-(\d{2})\s*(\d{1,2}:\d{2})?/); if (m) $('upd').textContent = '更新 '+(+m[1])+'/'+(+m[2])+(m[3]?' '+m[3]:''); }
+  const has = list.length>0;
+  $('body').style.display = has ? 'grid' : 'none';
+  $('empty').style.display = has ? 'none' : 'flex';
+  $('list').innerHTML = '<h2>きょうの見出し</h2>' + list.slice(0,6).map((n,i)=>
+    `<div class="it" id="it${i}" style="--c:${COL[n.cat]||'#E60012'}"><div class="dot"></div><div><b>${esc(n.headline)}</b><span>${esc(n.catLabel||'')}　${esc(n.date||'')}</span></div></div>`).join('');
+  ticker();
+  idx = 0; clearTimeout(timer); if (has) show();
+}
+
+function show(){
+  const n = list[idx % list.length], c = COL[n.cat] || '#E60012', card = $('card');
+  card.style.setProperty('--c', c);
+  $('cpill').textContent = n.catLabel || 'ニュース';
+  $('ctitle').innerHTML = n.headline.split('　').map(esc).join('<br>');
+  $('cbody').textContent = n.body || '';
+  $('cnote').textContent = [n.date ? n.date : '', n.source ? '出典：'+n.source : ''].filter(Boolean).join('　');
+  $('cart').innerHTML = (ART[n.cat] || ART.topic)(c);
+  $('cnum').textContent = (idx % list.length + 1) + ' / ' + list.length;
+  const L = Math.max(...n.headline.split('　').map(t=>t.length)); $('ctitle').style.fontSize = L > 15 ? '58px' : L > 12 ? '66px' : '72px';
+  card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+  document.querySelectorAll('.it').forEach((el,i)=>el.classList.toggle('on', i === idx % list.length));
+  const bar = $('prog').firstElementChild;
+  bar.style.transition='none'; bar.style.width='0'; void bar.offsetWidth;
+  bar.style.transition='width '+DUR+'ms linear'; bar.style.width='100%';
+  timer = setTimeout(()=>{ idx++; show(); }, DUR);
+}
+
+let tx=0, raf=null, tw=0;
+function ticker(){
+  const items = list.map(n => '<em>'+esc(n.catLabel||'ニュース')+'</em>'+esc(n.headline)+(n.source?'（'+esc(n.source)+'）':''));
+  if (!items.length) items.push('AVIVA KANNAI VISION');
+  const one = items.map(s=>'<span>'+s+'</span>').join('');
+  const tr = $('ttrack'); tr.innerHTML = one + one;
+  tw = tr.scrollWidth / 2; tx = 0;
+  cancelAnimationFrame(raf);
+  let last = performance.now();
+  const step = now => { tx -= (now-last) * 0.12; last = now; if (-tx >= tw) tx += tw; tr.style.transform = 'translateX('+tx+'px)'; raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+}
+
+function fit(){ const s=Math.min(innerWidth/1920, innerHeight/1080); $('stage').style.transform='scale('+s+')'; }
+addEventListener('resize', fit); fit();
+/* 朝・夕の更新を拾うため、30分ごとに読み込み直す */
+setTimeout(()=>location.reload(), 30*60*1000);
+build();
+}
+</script>
+
+<style>/* ==== AVIVA KANNAI VISION 共通パーツ：現在時刻・コンテンツ別カラー・夜用デザイン ==== */
+#kvclock{position:absolute;right:56px;top:34px;height:134px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;z-index:50;pointer-events:none;color:#1A1D29}
+#kvclock .d{font:700 30px/1 'Noto Sans JP','Noto Sans CJK JP',sans-serif;color:#4A4F5C}
+#kvclock .t{font:900 88px/1 'Montserrat',sans-serif;letter-spacing:1px;font-variant-numeric:tabular-nums}
+#kvclock .t span{display:inline-block;margin:0 2px;animation:kvblink 1s steps(1) infinite;color:var(--cat,#E60012)}
+@keyframes kvblink{50%{opacity:0}}
+.vbar,#rule,#tlab{background:var(--cat,#E60012)!important}
+/* 夜（日没後〜日の出前）は黒基調に */
+html.night #stage{background:#0D0F16!important;color:#EEF0F5}
+html.night h1,html.night .kv,html.night #kvclock{color:#fff}
+html.night .sub,html.night #kvclock .d{color:#AEB4C2}
+html.night .sub b{color:#fff}
+html.night #card,html.night .it,html.night .panel,html.night .day,html.night .bar,html.night .back,html.night .front{background:#1A1D29}
+html.night .it.on{background:#242838;box-shadow:0 8px 30px rgba(230,0,18,.25)}
+html.night .it span,html.night #cnote,html.night .day .p,html.night .pop i,html.night #note,html.night .sm,html.night .lab,html.night .lucky,html.night .back .q,html.night #empty{color:#AEB4C2}
+html.night #cnote{border-top-color:#3A3F52}
+html.night .row i,html.night .lab b{background:#3A3F52}
+html.night .today .lab b{background:#E60012}
+html.night #prog{background:#2A2E3C}
+html.night .panel.today{background:#2A1418}
+html.night .pop{background:#10121A}
+html.night .fill{background:#3A3F52}
+html.night .r1 .fill{background:#5A1820}
+html.night .r.hl .fill{background:#7A1C28}
+html.night .r.nov .fill{background:#23273A}
+html.night .r1.nov .fill{background:#3A1A20}
+html.night .rk{background:#2A2E3C}
+html.night #qbox{background:#1A1D29}
+html.night .box{background:#10121A;color:#fff}
+html.night .lucky span{color:#fff}
+html.night .band,html.night #bubble{color:#1A1D29}
+html.night #opening{background:#0D0F16}
+</style>
+<script data-cat="#1F4E9C">{
+/* 現在時刻（日本時間） */
+const st=document.getElementById('stage');
+const me=document.currentScript;
+const cat=me&&me.dataset.cat; if(cat) document.documentElement.style.setProperty('--cat',cat);
+if(st&&!document.getElementById('kvclock')){const c=document.createElement('div');c.id='kvclock';c.innerHTML='<div class="d"></div><div class="t"></div>';st.appendChild(c);
+ const F=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit',hourCycle:'h23'});
+ const tick=()=>{const p={};F.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);c.firstChild.textContent=p.month+'/'+p.day+'（'+p.weekday+'）';c.lastChild.innerHTML=p.hour+'<span>:</span>'+p.minute;};tick();setInterval(tick,1000);}
+/* 夜用デザイン：横浜の日の入り後〜日の出前に自動で切り替え。URL末尾 #night / #day で確認用に固定できる */
+function sun(){const now=new Date(),j=new Date(now.getTime()+9*3600e3);
+ const y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ const g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ const de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ const ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ const rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){const h=location.hash;const night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode();setInterval(mode,60000);addEventListener('hashchange',mode);
+}</script>
+
+</body>
+</html>

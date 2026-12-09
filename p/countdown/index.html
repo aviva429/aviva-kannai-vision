@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内ビジョン バジリスクⅣ 導入カウントダウン</title>
+<meta name="claude:search" content="店頭の大型LEDビジョン用の新台導入カウントダウン画面。日付から導入日までの残り日数を自動で計算し、ロゴ・筐体・キャラクターが登場するアニメーションを15秒ごとに繰り返す。1920×1080の固定画面を表示サイズに合わせて拡大縮小する、デジタルサイネージ向けのページ。">
+<style>
+/* VOICE: 店頭で一瞬で目を引く、和の緊張感と高級感
+   IDEA: 時代劇の題字と、黒漆に金で書いた看板
+   PICTURE: 筐体と甲賀・伊賀の忍、ロゴ、導入日の赤い帯
+   COLOUR and TYPE: 黒紫の夜、アビバ赤 #E60012、金。数字と和文は明朝の極太、「導入」とヘッダーはゴシック極太。書体はページ内に同梱
+   LAYOUT: 1920×1080固定。左に情報、右に筐体とキャラ */
+@font-face{font-family:"AV Mincho";src:url(assets/fonts/mincho.woff) format("woff");font-weight:100 900;font-display:block}
+@font-face{font-family:"AV Gothic";src:url(assets/fonts/gothic-bold.woff) format("woff");font-weight:100 799;font-display:block}
+@font-face{font-family:"AV Gothic";src:url(assets/fonts/gothic-black.woff) format("woff");font-weight:800 900;font-display:block}
+@font-face{font-family:"AV Montserrat";src:url(assets/fonts/montserrat.woff) format("woff");font-weight:100 900;font-display:block}
+:root{--red:#E60012;--gold1:#fff6d2;--gold2:#e9bb5a;--gold3:#9c6a1c;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+  background:radial-gradient(620px 520px at 1430px 560px,rgba(200,10,40,.62),transparent 70%),
+  radial-gradient(720px 600px at 380px 420px,rgba(90,30,140,.38),transparent 70%),
+  linear-gradient(180deg,#0a0614,#1c0a2c);font-family:"AV Gothic",sans-serif;color:#fff}
+.mincho{font-family:"AV Mincho","Noto Serif JP",serif;font-weight:800}
+.roman{font-family:"AV Mincho",serif;font-weight:900}
+.gothic{font-family:"AV Gothic",sans-serif;font-weight:900}
+.gold{background:linear-gradient(180deg,var(--gold1) 0%,var(--gold2) 48%,var(--gold3) 52%,#f5d98c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<style>
+#slashes{position:absolute;inset:0;background:repeating-linear-gradient(-58deg,transparent 0 160px,rgba(255,40,70,.05) 160px 166px,transparent 166px 330px)}
+#embers{position:absolute;inset:0;width:1920px;height:1080px}
+.char{position:absolute;bottom:70px;height:780px;opacity:0}
+#charL{left:var(--lx,1110px);transform:translateX(-50%)}
+#charR{left:var(--rx,1790px);transform:translateX(-50%)}
+#cab{position:absolute;left:1430px;bottom:68px;height:840px;transform:translateX(-50%);opacity:0;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+</style>
+<div id="slashes"></div>
+<canvas id="embers" width="1920" height="1080"></canvas>
+<img class="char" id="charL" alt="">
+<img class="char" id="charR" alt="">
+<img id="cab" src="assets/cab.webp" alt="スマスロ バジリスク～甲賀忍法帖～Ⅳ 筐体">
+
+<style>
+#logo{position:absolute;left:52px;top:142px;width:620px;opacity:0;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+#smaslo{position:absolute;left:60px;top:410px;height:76px;opacity:0}
+/* 30台 黒漆の札 */
+#plaque{position:absolute;left:704px;top:138px;width:316px;height:350px;opacity:0}
+#plaque .body{position:absolute;inset:0;clip-path:polygon(22px 0,294px 0,316px 22px,316px 328px,294px 350px,22px 350px,0 328px,0 22px);
+  background:linear-gradient(180deg,#e9bb5a,#7a5214 50%,#f1d27e);padding:3px}
+#plaque .lac{position:relative;width:100%;height:100%;clip-path:polygon(20px 0,290px 0,310px 20px,310px 324px,290px 344px,20px 344px,0 324px,0 20px);
+  background:radial-gradient(240px 200px at 50% 30%,#3a0d16,#0b0306 75%);overflow:hidden}
+#plaque .inner{position:absolute;inset:12px;border:1px solid rgba(233,187,90,.55);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+#plaque .top{position:absolute;top:30px;left:50%;display:flex;align-items:center;gap:8px;white-space:nowrap;transform-origin:50% 0;transform:translateX(-50%)}
+#plaque .top .k{font-size:66px;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.7))}
+#plaque .top .m{font-size:64px;line-height:1;letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,#ff2a3a,#b8000e);padding:8px 10px 10px 13px;border:2px solid var(--gold2);box-shadow:0 0 18px rgba(230,0,18,.7);text-shadow:0 3px 0 rgba(80,0,10,.8)}
+#plaque .rule{position:absolute;top:122px;left:40px;right:40px;height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+#plaque .num{position:absolute;top:128px;left:50%;display:flex;align-items:baseline;gap:4px;white-space:nowrap;transform-origin:50% 0;transform:translateX(-50%)}
+#plaque .num b{font-size:124px;line-height:1;letter-spacing:-.02em;filter:drop-shadow(0 4px 0 rgba(0,0,0,.6))}
+#plaque .num span{font-size:56px;line-height:1}
+#plaque .en{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:30px;letter-spacing:.5em;text-indent:.5em;color:var(--gold2)}
+#plaque .en::before,#plaque .en::after{content:"";display:inline-block;width:7px;height:7px;background:var(--red);transform:rotate(45deg);margin:0 10px 6px}
+#plaque .shine{position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,240,200,.35),transparent);transform:skewX(-20deg)}
+</style>
+<img id="logo" src="assets/logo.webp" alt="スマスロ バジリスク～甲賀忍法帖～Ⅳ">
+<img id="smaslo" src="assets/smaslo.webp" alt="スマスロ">
+<div id="plaque"><div class="body"><div class="lac">
+  <div class="inner"></div>
+  <div class="top mincho"><span class="m">関内最大</span></div>
+  <div class="rule"></div>
+  <div class="num"><b class="roman gold">30</b><span class="mincho gold">台</span></div>
+  <div class="en mincho">設置</div>
+  <div class="shine"></div>
+</div></div></div>
+
+<style>
+#band{position:absolute;left:22px;top:500px;height:226px;display:inline-flex;align-items:center;gap:0;padding:0 96px 0 70px;opacity:0;
+  clip-path:polygon(46px 0,100% 0,calc(100% - 46px) 100%,0 100%);
+  background:linear-gradient(180deg,#ff1a2e 0%,#c4000f 55%,#7d0009 100%);filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+#band::before,#band::after{content:"";position:absolute;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--gold3),var(--gold1),var(--gold2),var(--gold3))}
+#band::before{top:6px}#band::after{bottom:6px}
+#band .date{font-size:196px;line-height:1;letter-spacing:-.01em;background:linear-gradient(180deg,#fff 0%,#fff 55%,#ffd9d9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 rgba(60,0,8,.85));margin-top:8px}
+#band .wk{display:inline-flex;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50%;margin:52px 26px 0 14px;background:linear-gradient(180deg,#fff,#ffe9e9);color:#c4000f;font:900 58px/1 "AV Gothic",sans-serif;box-shadow:0 0 0 4px var(--gold2),0 6px 0 4px rgba(60,0,8,.7)}
+#band .tail{font-size:116px;letter-spacing:.02em;line-height:1;filter:drop-shadow(0 5px 0 rgba(60,0,8,.85))}
+#band .sweep{position:absolute;top:0;bottom:0;left:-30%;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-24deg)}
+#row{position:absolute;left:66px;top:742px;height:230px;display:flex;align-items:center;opacity:0}
+#row .lead{font-size:64px;margin-right:18px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.7))}
+#row .n{font-size:250px;line-height:1;background:linear-gradient(180deg,#fff3d6 0%,#ff6a6a 45%,#e60012 70%,#8a0010 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(230,0,18,.8)) drop-shadow(0 6px 0 rgba(30,0,6,.9));margin-top:22px}
+#row .n.jp{font-family:"AV Mincho",serif;font-weight:800;font-size:150px;margin-top:0}
+#row .unit{font-size:110px;margin:70px 0 0 12px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.7))}
+#note{position:absolute;left:70px;top:982px;font-size:24px;font-weight:700;color:#e9e1ee}
+</style>
+<div id="band"><span class="date roman">12.21</span><span class="wk">月</span><span class="tail gothic gold">導入</span><span class="sweep"></span></div>
+<div id="row"></div>
+<div id="note">※導入日・導入台数は都合により変更となる場合がございます。</div>
+
+<style>
+#hd{position:absolute;left:0;top:0;width:1920px;height:120px;background:#fff;border-bottom:8px solid var(--red)}
+#hd img{position:absolute;left:58px;top:16px;height:54px}
+#hd .kv{position:absolute;left:62px;top:76px;font:800 24px/1 "AV Montserrat",sans-serif;color:#1e1e1e;letter-spacing:.02em}
+#hd .bar{position:absolute;left:330px;top:24px;width:6px;height:74px;background:var(--red)}
+#hd .ttl{position:absolute;left:364px;top:0;height:120px;display:flex;align-items:center;font:900 50px/1 "AV Gothic",sans-serif;color:#141414}
+#hd .en{position:absolute;right:60px;top:0;height:120px;display:flex;align-items:center;font:800 28px/1 "AV Montserrat",sans-serif;color:var(--red)}
+#ft{position:absolute;left:0;bottom:0;width:1920px;height:58px;background:var(--red)}
+#ft img{position:absolute;left:0;top:4px;width:1920px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#slash{position:absolute;left:-1200px;top:-100px;width:30px;height:1500px;background:linear-gradient(90deg,transparent,#ff3c3c 30%,#fff 50%,#ff3c3c 70%,transparent);transform:rotate(32deg);opacity:0;filter:blur(1px)}
+#fade{position:absolute;inset:0;background:#000;opacity:1;pointer-events:none}
+</style>
+<div id="hd"><img src="assets/aviva.png" alt="AVIVA"><div class="kv">KANNAI VISION</div><div class="bar"></div><div class="ttl">新台導入カウントダウン</div><div class="en">NEW MACHINE COUNTDOWN</div></div>
+<div id="ft"><img src="assets/copyright.png" alt="©山田風太郎・せがわまさき・講談社／GONZO ℗KING RECORD CO.,LTD. ©UNIVERSAL ENTERTAINMENT"></div>
+<div id="slash"></div>
+<div id="flash"></div>
+<div id="fade"></div>
+</div>
+
+<style>
+.play #fade{animation:fadeio 15s linear forwards}
+@keyframes fadeio{0%{opacity:1}1.6%{opacity:0}97.3%{opacity:0}100%{opacity:1}}
+.play #slash{animation:slash .55s ease-out forwards}
+@keyframes slash{0%{opacity:1;left:-600px}100%{opacity:1;left:2600px}}
+.play #charL{animation:inL .9s .25s cubic-bezier(.2,.8,.2,1) forwards,floatA 6s 1.2s ease-in-out infinite}
+.play #charR{animation:inR .9s .4s cubic-bezier(.2,.8,.2,1) forwards,floatB 6s 1.3s ease-in-out infinite}
+@keyframes inL{from{opacity:0;transform:translateX(calc(-50% - 260px))}to{opacity:1;transform:translateX(-50%)}}
+@keyframes inR{from{opacity:0;transform:translateX(calc(-50% + 260px))}to{opacity:1;transform:translateX(-50%)}}
+@keyframes floatA{0%,100%{transform:translate(-50%,0);opacity:1}50%{transform:translate(-50%,-10px);opacity:1}}
+@keyframes floatB{0%,100%{transform:translate(-50%,-6px);opacity:1}50%{transform:translate(-50%,6px);opacity:1}}
+.play #cab{animation:cab .8s .55s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes cab{from{opacity:0;transform:translate(-50%,160px)}to{opacity:1;transform:translate(-50%,0)}}
+.play #logo{animation:slam .4s .9s cubic-bezier(.2,.8,.3,1) forwards}
+.play #smaslo{animation:fadein .3s 1.25s forwards}
+@keyframes slam{from{opacity:0;transform:scale(1.5)}to{opacity:1;transform:scale(1)}}
+@keyframes fadein{to{opacity:1}}
+.play #band{animation:band .35s 1.15s cubic-bezier(.2,.8,.3,1) forwards,beat 3s 4.5s ease-out infinite}
+@keyframes band{from{opacity:0;transform:scale(1.35)}to{opacity:1;transform:scale(1)}}
+@keyframes beat{0%{transform:scale(1)}6%{transform:scale(1.035)}20%,100%{transform:scale(1)}}
+.play #band .sweep{animation:sweep 3s 1.7s ease-in-out infinite}
+@keyframes sweep{0%{left:-30%}30%,100%{left:120%}}
+.play #plaque{animation:plq .55s 1.9s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes plq{from{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.play #plaque .m{animation:stamp 3s 3.2s ease-out infinite;display:inline-block}
+@keyframes stamp{0%{transform:scale(1)}8%{transform:scale(1.12)}22%,100%{transform:scale(1)}}
+.play #plaque .shine{animation:shine 3s 2.6s ease-in-out infinite}
+@keyframes shine{0%{left:-60%}35%,100%{left:140%}}
+.play #row{animation:rowin .35s 2.4s ease-out forwards}
+@keyframes rowin{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}
+.play #row .n{animation:numslam .35s 2.6s cubic-bezier(.2,.8,.3,1) both,beat 3s 6s ease-out infinite;display:inline-block}
+@keyframes numslam{from{opacity:0;transform:scale(2.2)}to{opacity:1;transform:scale(1)}}
+.play #row .unit{animation:fadein .3s 2.9s both}
+.play #flash{animation:flash .3s 1.5s ease-out,flash2 .2s 2.95s ease-out}
+@keyframes flash{0%{opacity:.5}100%{opacity:0}}
+@keyframes flash2{0%{opacity:.35}100%{opacity:0}}
+.play #stage{animation:shake .35s 1.5s linear,shake .25s 2.95s linear}
+@keyframes shake{0%,100%{margin-left:0}20%{margin-left:-14px;margin-top:6px}40%{margin-left:12px;margin-top:-6px}60%{margin-left:-8px;margin-top:4px}80%{margin-left:5px;margin-top:-2px}}
+</style>
+
+<script>
+{
+const TARGET = { y: 2026, m: 12, d: 21 };   // 導入日
+const LOOP = 15000;                          // 1サイクル（ミリ秒）
+// メインキャラ3人：01=甲賀弦之介（主人公） 03/04=朧 05=薬師寺天膳
+const PAIRS = [["01","04"],["05","03"],["01","05"]];
+const stage = document.getElementById("stage");
+const row = document.getElementById("row");
+const cL = document.getElementById("charL"), cR = document.getElementById("charR");
+
+function fit(){
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `scale(${s}) translate(-50%,-50%)`;
+  stage.style.transformOrigin = "0 0";
+  stage.style.left = "50%"; stage.style.top = "50%";
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  stage.style.transformOrigin = "50% 50%";
+}
+addEventListener("resize", fit); fit();
+
+// 日本時間の今日から導入日までの日数
+function daysLeft(){
+  const h = location.hash.match(/^#day-(\d+)$/);
+  if (h) return +h[1];
+  if (location.hash === "#after") return -1;
+  const j = new Date(Date.now() + 9 * 3600e3);
+  const today = Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate());
+  return Math.round((Date.UTC(TARGET.y, TARGET.m - 1, TARGET.d) - today) / 86400e3);
+}
+
+function build(){
+  const n = daysLeft();
+  const pair = PAIRS[Math.max(0, n) % PAIRS.length];
+  cL.src = `assets/c${pair[0]}.webp`; cR.src = `assets/c${pair[1]}.webp`;
+  if (n > 0) {
+    row.innerHTML = `<span class="lead mincho">導入まで あと</span><span class="n roman"></span><span class="unit mincho">日</span>`;
+    row.querySelector(".n").textContent = String(n);
+  } else if (n === 0) {
+    row.innerHTML = `<span class="lead mincho">いよいよ</span><span class="n jp">本日導入</span>`;
+  } else {
+    row.innerHTML = `<span class="lead mincho">12.21より</span><span class="n jp">好評稼働中</span>`;
+  }
+}
+
+// 札の中に文字が収まるよう自動で縮める（フォントの違いでもはみ出さない）
+function fitPlaque(){
+  const max = 262;
+  for (const el of document.querySelectorAll("#plaque .top,#plaque .num")) {
+    el.style.transform = "translateX(-50%)";
+    const w = el.scrollWidth;
+    const k = w > max ? max / w : 1;
+    el.style.transform = `translateX(-50%) scale(${k})`;
+  }
+}
+
+function play(){
+  build();
+  fitPlaque();
+  document.body.classList.remove("play");
+  void document.body.offsetWidth;
+  document.body.classList.add("play");
+}
+
+// 火の粉
+const cv = document.getElementById("embers"), ctx = cv.getContext("2d");
+const E = Array.from({length: 90}, () => ({ x: Math.random() * 1920, p: Math.random(), v: 40 + Math.random() * 100, r: 2 + Math.random() * 4, w: Math.random() * 6.28 }));
+const t0 = performance.now();
+function tick(now){
+  const t = (now - t0) / 1000;
+  ctx.clearRect(0, 0, 1920, 1080);
+  for (const e of E) {
+    const y = 1080 - ((e.p * 1080 + e.v * t) % 1120);
+    const x = e.x + 30 * Math.sin(t * 1.3 + e.w);
+    const a = 0.35 + 0.35 * Math.sin(t * 3 + e.w);
+    ctx.beginPath(); ctx.arc(x, y, e.r, 0, 6.283);
+    ctx.fillStyle = `rgba(255,${110 + e.r * 18 | 0},50,${a})`;
+    ctx.shadowColor = "rgba(255,80,40,.9)"; ctx.shadowBlur = 8; ctx.fill();
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+let timer = 0;
+function cycle(){ clearTimeout(timer); play(); timer = setTimeout(cycle, LOOP); }
+addEventListener("hashchange", cycle);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(cycle);
+}
+</script>
+<style>/* 現在時刻（日本時間）。全コンテンツ共通で右上に表示 */#hd .en{display:none}#kvclock{position:absolute;right:60px;top:0;height:120px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;z-index:50;pointer-events:none;color:#141414}#kvclock .d{font:800 24px/1 'AV Gothic',sans-serif;color:#4A4F5C}#kvclock .t{font:800 70px/1 'AV Montserrat',sans-serif;letter-spacing:1px;font-variant-numeric:tabular-nums}#kvclock .t span{display:inline-block;margin:0 2px;animation:kvblink 1s steps(1) infinite;color:#E60012}@keyframes kvblink{50%{opacity:0}}</style><script>{const st=document.getElementById('stage');if(st&&!document.getElementById('kvclock')){const c=document.createElement('div');c.id='kvclock';c.innerHTML='<div class="d"></div><div class="t"></div>';st.appendChild(c);const F=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit',hourCycle:'h23'});const tick=()=>{const p={};F.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);c.firstChild.textContent=p.month+'/'+p.day+'（'+p.weekday+'）';c.lastChild.innerHTML=p.hour+'<span>:</span>'+p.minute;};tick();setInterval(tick,1000);}}</script>
+</body>
+</html>
