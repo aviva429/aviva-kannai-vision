@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>フロアガイド埋め込みテスト</title>
+<style>html,body{margin:0;background:#222;color:#fff;font:16px sans-serif}iframe{border:0;width:960px;height:540px;display:block}#log{padding:8px}</style></head>
+<body><iframe id="f" src="../floor/index.html"></iframe><div id="log">開始</div>
+<script>
+const t0=Date.now(),seen=[];let last='';
+setInterval(()=>{try{const d=document.getElementById('f').contentDocument;const b=d.getElementById('big');
+const t=b&&getComputedStyle(d.getElementById('ind')).display!=='none'&&d.getElementById('ind').classList.contains('op')?b.textContent.slice(0,12):'';
+const k=t||'';if(k&&k!==last){last=k;seen.push(Math.round((Date.now()-t0)/1000)+'秒:'+k);}
+document.getElementById('log').textContent='経過'+Math.round((Date.now()-t0)/1000)+'秒 '+seen.join(' → ');}catch(e){document.getElementById('log').textContent='ERR '+e;}},500);
+</script></body></html>

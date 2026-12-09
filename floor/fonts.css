@@ -1,0 +1,7 @@
+/* AVIVA KANNAI VISION 同梱フォント（Google Fonts に頼らず、どの機器でも同じ見た目にする）
+   Noto Sans JP（JIS第1・第2水準＋記号）／Montserrat。どちらも SIL Open Font License */
+@font-face{font-family:'Noto Sans JP';font-weight:400 500;font-style:normal;font-display:block;src:url(fonts/noto-sans-jp-500.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans JP';font-weight:600 700;font-style:normal;font-display:block;src:url(fonts/noto-sans-jp-700.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans JP';font-weight:800 900;font-style:normal;font-display:block;src:url(fonts/noto-sans-jp-900.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:400 700;font-style:normal;font-display:block;src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:800 900;font-style:normal;font-display:block;src:url(fonts/montserrat-latin-900-normal.woff2) format('woff2')}
