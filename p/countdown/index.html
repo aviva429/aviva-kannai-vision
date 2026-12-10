@@ -28,6 +28,33 @@ html,body{height:100%;background:#000;overflow:hidden}
 .gothic{font-family:"AV Gothic",sans-serif;font-weight:900}
 .gold{background:linear-gradient(180deg,var(--gold1) 0%,var(--gold2) 48%,var(--gold3) 52%,#f5d98c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
+<script src="../../lite.js"></script>
+<style>
+/* 軽量版：動きの軌道・速さ・イージングは元のまま、GPUだけで動かせる書き方に置き換える
+   ・％指定の移動（translateX(-50%)など）→ px指定に（中央寄せは読み込み時に margin で行う）
+   ・1つの部品に重なっていた2本のアニメーション（登場＋ゆらぎ／登場＋鼓動）→ 同じ動きの1本にまとめる
+   ・光の帯・きらめき・斬撃・画面の揺れ → 位置（left・margin）ではなく移動で動かす */
+html.lite .char,html.lite #cab{transform:none}
+html.lite .play #charL{animation:kvCharL 16.5s linear forwards}
+html.lite .play #charR{animation:kvCharR 16.5s linear forwards}
+html.lite .play #cab{animation:kvCab .8s .55s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes kvCab{from{opacity:0;transform:translateY(160px)}to{opacity:1;transform:none}}
+html.lite .play #band{animation:kvBand 16.5s linear forwards}
+html.lite .play #row .n{animation:kvRowN 16.5s linear both}
+html.lite .play #slash{animation:kvSlash .55s ease-out forwards}
+@keyframes kvSlash{0%{opacity:1;transform:translateX(600px) rotate(32deg)}100%{opacity:1;transform:translateX(3800px) rotate(32deg)}}
+html.lite .play #band .sweep{animation:kvSweep 3s 1.7s ease-in-out infinite}
+html.lite .play #plaque .shine{animation:kvShine 3s 2.6s ease-in-out infinite}
+@keyframes kvShine{0%{transform:translateX(0) skewX(-20deg)}35%,100%{transform:translateX(620px) skewX(-20deg)}}
+@supports (translate:1px 1px){
+html.lite .play #stage{animation:kvShake .35s 1.5s linear,kvShake .25s 2.95s linear}
+@keyframes kvShake{0%,100%{translate:0 0}20%{translate:-14px 6px}40%{translate:12px -6px}60%{translate:-8px 4px}80%{translate:5px -2px}}
+}
+@keyframes kvCharL{0.0%{opacity:0;transform:translate(-260px,0px);animation-timing-function:linear;}1.5152%{opacity:0;transform:translate(-260px,0px);animation-timing-function:cubic-bezier(.2,.8,.2,1);}6.9697%{opacity:1;transform:translate(0px,0px);animation-timing-function:linear;}7.2727%{opacity:1;transform:translate(0px,0px);animation-timing-function:ease-in-out;}25.4545%{opacity:1;transform:translate(0px,-10px);animation-timing-function:ease-in-out;}43.6364%{opacity:1;transform:translate(0px,0px);animation-timing-function:ease-in-out;}61.8182%{opacity:1;transform:translate(0px,-10px);animation-timing-function:ease-in-out;}80.0%{opacity:1;transform:translate(0px,0px);animation-timing-function:ease-in-out;}98.1818%{opacity:1;transform:translate(0px,-10px);animation-timing-function:ease-in-out;}}
+@keyframes kvCharR{0.0%{opacity:0;transform:translate(260px,0px);animation-timing-function:linear;}2.4242%{opacity:0;transform:translate(260px,0px);animation-timing-function:cubic-bezier(.2,.8,.2,1);}7.8788%{opacity:1;transform:translate(0px,0px);animation-timing-function:step-end;}7.8794%{opacity:1;transform:translate(0px,-6px);animation-timing-function:ease-in-out;}26.0606%{opacity:1;transform:translate(0px,6px);animation-timing-function:ease-in-out;}44.2424%{opacity:1;transform:translate(0px,-6px);animation-timing-function:ease-in-out;}62.4242%{opacity:1;transform:translate(0px,6px);animation-timing-function:ease-in-out;}80.6061%{opacity:1;transform:translate(0px,-6px);animation-timing-function:ease-in-out;}98.7879%{opacity:1;transform:translate(0px,6px);animation-timing-function:ease-in-out;}}
+@keyframes kvBand{0.0%{opacity:0;transform:scale(1);animation-timing-function:step-end;}6.9697%{opacity:0;transform:scale(1.35);animation-timing-function:cubic-bezier(.2,.8,.3,1);}9.0909%{opacity:1;transform:scale(1);animation-timing-function:linear;}27.2727%{opacity:1;transform:scale(1);animation-timing-function:ease-out;}28.3636%{opacity:1;transform:scale(1.035);animation-timing-function:ease-out;}30.9091%{opacity:1;transform:scale(1);animation-timing-function:linear;}45.4545%{opacity:1;transform:scale(1);animation-timing-function:ease-out;}46.5455%{opacity:1;transform:scale(1.035);animation-timing-function:ease-out;}49.0909%{opacity:1;transform:scale(1);animation-timing-function:linear;}63.6364%{opacity:1;transform:scale(1);animation-timing-function:ease-out;}64.7273%{opacity:1;transform:scale(1.035);animation-timing-function:ease-out;}67.2727%{opacity:1;transform:scale(1);animation-timing-function:linear;}81.8182%{opacity:1;transform:scale(1);animation-timing-function:ease-out;}82.9091%{opacity:1;transform:scale(1.035);animation-timing-function:ease-out;}85.4545%{opacity:1;transform:scale(1);animation-timing-function:linear;}}
+@keyframes kvRowN{0.0%{opacity:0;transform:scale(2.2);animation-timing-function:linear;}15.7576%{opacity:0;transform:scale(2.2);animation-timing-function:cubic-bezier(.2,.8,.3,1);}17.8788%{opacity:1;transform:scale(1);animation-timing-function:linear;}36.3636%{opacity:1;transform:scale(1);animation-timing-function:ease-out;}37.4545%{opacity:1;transform:scale(1.035);animation-timing-function:ease-out;}40.0%{opacity:1;transform:scale(1);animation-timing-function:linear;}54.5455%{opacity:1;transform:scale(1);animation-timing-function:ease-out;}55.6364%{opacity:1;transform:scale(1.035);animation-timing-function:ease-out;}58.1818%{opacity:1;transform:scale(1);animation-timing-function:linear;}72.7273%{opacity:1;transform:scale(1);animation-timing-function:ease-out;}73.8182%{opacity:1;transform:scale(1.035);animation-timing-function:ease-out;}76.3636%{opacity:1;transform:scale(1);animation-timing-function:linear;}90.9091%{opacity:1;transform:scale(1);animation-timing-function:ease-out;}92.0%{opacity:1;transform:scale(1.035);animation-timing-function:ease-out;}94.5455%{opacity:1;transform:scale(1);animation-timing-function:linear;}}
+</style>
 </head>
 <body>
 <div id="stage">
@@ -216,9 +243,20 @@ function fitPlaque(){
   }
 }
 
+// 軽量版：キャラと筐体の中央寄せを％の移動ではなく margin（px）で行う
+if (window.KV_LITE) [[cL,780],[cR,780],[document.getElementById("cab"),840]].forEach(([el,h]) => {
+  const set = () => { if (el.naturalWidth) el.style.marginLeft = (-el.naturalWidth * h / el.naturalHeight / 2) + "px"; };
+  el.addEventListener("load", set); set();
+});
+let sweepW = 0;
 function play(){
   build();
   fitPlaque();
+  if (window.KV_LITE) {   // 光の帯：帯の幅の150%ぶんを px で動かす（元の left:-30%→120% と同じ距離）
+    const W = document.getElementById("band").offsetWidth;
+    if (W && W !== sweepW) { sweepW = W; let st = document.getElementById("kvSweepCss"); if (!st) { st = document.createElement("style"); st.id = "kvSweepCss"; document.head.appendChild(st); }
+      st.textContent = `@keyframes kvSweep{0%{transform:translateX(0) skewX(-24deg)}30%,100%{transform:translateX(${W * 1.5}px) skewX(-24deg)}}`; }
+  }
   document.body.classList.remove("play");
   void document.body.offsetWidth;
   document.body.classList.add("play");
@@ -241,7 +279,33 @@ function tick(now){
   }
   requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);
+if (!window.KV_LITE) requestAnimationFrame(tick);
+else {
+  /* 軽量版：火の粉を毎フレーム描かず、1つずつ小さな画像にして GPU のアニメーションで動かす。
+     上昇の速さ・左右のゆれ（周期4.8秒・幅±30px）・明滅（周期2.1秒）・ぼかしの光は元と同じ */
+  cv.style.display = "none";
+  const box = document.createElement("div"); box.id = "emb"; cv.after(box);
+  const css = [], PI = Math.PI, SINE = "cubic-bezier(.37,0,.63,1)";
+  let html = "";
+  E.forEach((e, i) => {
+    const o = Math.ceil(e.r + 20), c = document.createElement("canvas"); c.width = c.height = o * 2;
+    const g = c.getContext("2d"); g.beginPath(); g.arc(o, o, e.r, 0, 6.283);
+    g.fillStyle = `rgb(255,${110 + e.r * 18 | 0},50)`; g.shadowColor = "rgba(255,80,40,.9)"; g.shadowBlur = 8; g.fill();
+    const up = 1120 / e.v, d1 = -(e.p * 1080 / e.v);                 // 上昇：1080→-40px を一定速度でくり返す
+    const dx = -((e.w + PI / 2) / 1.3) % (2 * PI / 1.3);              // 左右：x + 30·sin(1.3t + w)
+    const da = -((e.w + PI / 2) / 3) % (2 * PI / 3);                  // 明滅：0.35 + 0.35·sin(3t + w)
+    css.push(`#emb .e${i}{left:${(e.x - o).toFixed(1)}px;top:${-o}px;animation:kvUp ${up.toFixed(3)}s ${d1.toFixed(3)}s linear infinite}` +
+             `#emb .e${i} img{animation:kvSw ${(PI / 1.3).toFixed(4)}s ${dx.toFixed(3)}s ${SINE} infinite alternate,kvFl ${(PI / 3).toFixed(4)}s ${da.toFixed(3)}s ${SINE} infinite alternate}`);
+    html += `<div class="e e${i}"><img alt="" src="${c.toDataURL()}"></div>`;
+  });
+  const st = document.createElement("style");
+  st.textContent = "#emb{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;pointer-events:none}" +
+    "#emb .e{position:absolute;will-change:transform}#emb img{display:block;will-change:transform,opacity}" +
+    "@keyframes kvUp{from{transform:translateY(1080px)}to{transform:translateY(-40px)}}" +
+    "@keyframes kvSw{from{transform:translateX(-30px)}to{transform:translateX(30px)}}" +
+    "@keyframes kvFl{from{opacity:0}to{opacity:.7}}" + css.join("");
+  document.head.appendChild(st); box.innerHTML = html;
+}
 
 let timer = 0;
 function cycle(){ clearTimeout(timer); play(); timer = setTimeout(cycle, LOOP); }

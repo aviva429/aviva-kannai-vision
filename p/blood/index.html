@@ -6,6 +6,14 @@
 <title>AVIVA KANNAI VISION 血液型占い</title>
 <meta name="claude:search" content="店頭の大型LEDビジョン用の、日替わり血液型占いの表示ページ。日付に合わせてA・B・O・AB型の運勢ランキングと相性のいい機種を自動で表示し、カードがめくれるアニメーションを20秒ごとにくり返す。白地に赤のロゴと黄色いキャラクターが登場するデジタルサイネージ。">
 <link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
+<style>
+/* 軽量版：動く部品をGPUの層に載せ、毎フレームの描き直しをなくす（動きは同じ）。
+   アビわんは一番大きく映る高さ760pxを基準の大きさにして、縮小だけで動かす（拡大でぼやけないように） */
+html.lite #abiwan{width:572px;height:760px;will-change:transform,opacity}
+html.lite .slot,html.lite .crown,html.lite .glow,html.lite #bubble,html.lite #header,html.lite #rule,html.lite #oKV{will-change:transform,opacity}
+html.lite #opening{will-change:opacity}
+</style>
 <style>
 /* VOICE: 店頭サイネージ。遠くからでも一瞬で読める、明るく元気な掲示
    IDEA: 占いの「カードをめくる」発表
@@ -150,6 +158,7 @@ function build(){
       <div class="lucky">ラッキーカラー：<span>${esc(lucky)}</span></div></div>
     </div></div>${rank==1?'<div class="glow"></div>'+crownSVG:''}</div>`}).join('');
   slots=[...document.querySelectorAll('.slot')];
+  const bb=$('bubble'); if(bb) bb.__w=0;
   winner=slots.findIndex(s=>s.dataset.rank==='1');
   $('bubble').innerHTML='今日の1位は<em>'+ORDER[winner]+'型</em>だワン！';
   // 長い機種名は枠に収まるよう文字を縮める
@@ -165,25 +174,28 @@ const back=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(
 const lerp=(a,b,x)=>a+(b-a)*x;
 const REVEAL={4:4.4,3:6.6,2:8.8,1:11.0};
 const GRID_TOP=34+134+18+6+18, CARD_H=1080-56-24-GRID_TOP, CARD_W=(1920-112-84)/4;
+const LITE=!!window.KV_LITE;
+// 軽量版では、前のフレームと同じ値なら書き込まない（止まっている部品の再計算をなくす）
+const sv=LITE?(el,k,v)=>{const c=el.__s||(el.__s={});if(c[k]!==v){c[k]=v;el.style[k]=v;}}:(el,k,v)=>{el.style[k]=v;};
 function render(t){
   const out=p(t,2.7,3.2);
-  $('opening').style.opacity=1-out;
-  $('opening').style.visibility=out>=1?'hidden':'visible';
-  const a=back(p(t,0,.6));$('oLogo').style.transform=`scale(${lerp(.6,1,a)})`;$('oLogo').style.opacity=p(t,0,.3);
-  const k=eo(p(t,.45,1));$('oKV').style.transform=`translateY(${lerp(40,0,k)}px)`;$('oKV').style.opacity=k;
-  const ti=back(p(t,.9,1.5));$('oTitle').style.transform=`scale(${lerp(.4,1,ti)})`;$('oTitle').style.opacity=p(t,.9,1.1);
-  const h=eo(p(t,3,3.6));$('header').style.transform=`translateY(${lerp(-60,0,h)}px)`;$('header').style.opacity=h;
-  $('rule').style.transform=`scaleX(${eo(p(t,3.2,3.9))})`;
+  sv($('opening'),'opacity',1-out);
+  sv($('opening'),'visibility',out>=1?'hidden':'visible');
+  const a=back(p(t,0,.6));sv($('oLogo'),'transform',`scale(${lerp(.6,1,a)})`);sv($('oLogo'),'opacity',p(t,0,.3));
+  const k=eo(p(t,.45,1));sv($('oKV'),'transform',`translateY(${lerp(40,0,k)}px)`);sv($('oKV'),'opacity',k);
+  const ti=back(p(t,.9,1.5));sv($('oTitle'),'transform',`scale(${lerp(.4,1,ti)})`);sv($('oTitle'),'opacity',p(t,.9,1.1));
+  const h=eo(p(t,3,3.6));sv($('header'),'transform',`translateY(${lerp(-60,0,h)}px)`);sv($('header'),'opacity',h);
+  sv($('rule'),'transform',`scaleX(${eo(p(t,3.2,3.9))})`);
   slots.forEach((s,i)=>{
     const c=back(p(t,3.3+i*.12,3.9+i*.12));
-    s.style.transform=`translateY(${lerp(120,0,c)}px)`;s.style.opacity=p(t,3.3+i*.12,3.6+i*.12);
+    sv(s,'transform',`translateY(${lerp(120,0,c)}px)`);sv(s,'opacity',p(t,3.3+i*.12,3.6+i*.12));
     const st=REVEAL[+s.dataset.rank];const f=eio(p(t,st,st+.7));const pop=Math.sin(Math.PI*p(t,st,st+.7))*.06;
-    s.querySelector('.flip').style.transform=`rotateY(${180*f}deg) scale(${1+pop})`;
+    sv(s.querySelector('.flip'),'transform',`rotateY(${180*f}deg) scale(${1+pop})`);
   });
   const g=document.querySelector('.glow');
-  if(g) g.style.opacity=p(t,11.7,12)*(.55+.45*Math.abs(Math.sin((t-11.7)*3.2)));
+  if(g) sv(g,'opacity',p(t,11.7,12)*(.55+.45*Math.abs(Math.sin((t-11.7)*3.2))));
   const cr=document.querySelector('.crown');
-  if(cr){const cd=back(p(t,11.7,12.2));cr.style.transform=`translateY(${lerp(-200,0,cd)}px) rotate(${lerp(-25,0,cd)}deg)`;cr.style.opacity=p(t,11.7,11.8)}
+  if(cr){const cd=back(p(t,11.7,12.2));sv(cr,'transform',`translateY(${lerp(-200,0,cd)}px) rotate(${lerp(-25,0,cd)}deg)`);sv(cr,'opacity',p(t,11.7,11.8));}
   // アビわん
   const ab=$('abiwan');
   const cardL=56+winner*(CARD_W+28), cardR=cardL+CARD_W;
@@ -205,13 +217,13 @@ function render(t){
     const hb=Math.abs(Math.sin((t-12.2)*4))*14*p(t,12.2,12.4)*(1-p(t,14,14.2));
     H=lerp(cH,hh,w);X=lerp(cx,hx,w);Y=lerp(cy,hy,w)-hop-hb;rot=Math.sin(t*3)*2;op=p(t,3.4,3.6);
   }
-  ab.style.opacity=op;ab.style.transform=`translate(${X}px,${Y}px) rotate(${rot}deg) scale(${H/930})`;
+  sv(ab,'opacity',op);sv(ab,'transform',`translate(${X}px,${Y}px) rotate(${rot}deg) scale(${H/(LITE?760:930)})`);
   const bu=$('bubble');const bi=back(p(t,12.2,12.6)),bo=p(t,13.9,14.2);
-  bu.style.opacity=p(t,12.2,12.3)*(1-bo);
-  const bw=bu.offsetWidth;
+  sv(bu,'opacity',p(t,12.2,12.3)*(1-bo));
+  const bw=LITE?(bu.__w||(bu.__w=bu.offsetWidth)):bu.offsetWidth;
   const bx=right?Math.min(hx+hw-60,1920-40-bw):Math.max(40,hx+60-bw);
-  bu.style.transformOrigin=right?'0% 100%':'100% 100%';
-  bu.style.transform=`translate(${bx}px,${GRID_TOP+190}px) scale(${lerp(.3,1,bi)})`;
+  sv(bu,'transformOrigin',right?'0% 100%':'100% 100%');
+  sv(bu,'transform',`translate(${bx}px,${GRID_TOP+190}px) scale(${lerp(.3,1,bi)})`);
 }
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`scale(${s})`}
 addEventListener('resize',fit);fit();

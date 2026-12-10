@@ -158,8 +158,9 @@ function show(){
   card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
   document.querySelectorAll('.it').forEach((el,i)=>el.classList.toggle('on', i === idx % list.length));
   const bar = $('prog').firstElementChild;
+  if (window.KV_LITE) KV_liteBar(bar, DUR); else {
   bar.style.transition='none'; bar.style.width='0'; void bar.offsetWidth;
-  bar.style.transition='width '+DUR+'ms linear'; bar.style.width='100%';
+  bar.style.transition='width '+DUR+'ms linear'; bar.style.width='100%'; }
   timer = setTimeout(()=>{ idx++; show(); }, DUR);
 }
 

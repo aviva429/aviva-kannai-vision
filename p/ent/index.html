@@ -141,7 +141,7 @@ function show(){
   }).join('');
   $('note').textContent = t.note || ''; $('note').classList.remove('on');
   for (let k = its.length-1, n = 0; k >= 0; k--, n++){
-    timers.push(setTimeout(()=>{ const r=$('r'+k); r.classList.add('on'); const f=r.querySelector('.fill'); f.style.width=f.dataset.w+'%'; }, 600 + n*STEP));
+    timers.push(setTimeout(()=>{ const r=$('r'+k); r.classList.add('on'); const f=r.querySelector('.fill'); if (window.KV_LITE) KV_liteFill(f, +f.dataset.w); else f.style.width=f.dataset.w+'%'; }, 600 + n*STEP));
   }
   const end = 600 + its.length*STEP;
   timers.push(setTimeout(()=>$('note').classList.add('on'), end));
