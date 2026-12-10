@@ -189,7 +189,7 @@ function ticker(){
   list.forEach(e => items.push('<em>'+esc(e.date)+'</em>'+esc(e.title)+'　'+esc(e.venue)+(e.time?'　'+esc(e.time):'')));
   (D.next||[]).forEach(n => items.push('<em>来週の予告 '+esc(n.date)+'</em>'+esc(n.title)+'　'+esc(n.venue)));
   if (!items.length) items.push('AVIVA KANNAI VISION');
-  if (window.KV_LITE) return KV_liteTicker($('ttrack'), items);
+  if (window.KV_LITE) return KV_cssTicker($('ttrack'), items);   // 軽量版：CSSで流す（&ticker=static で静止）
   const one = items.map(s=>'<span>'+s+'</span>').join('');
   const tr = $('ttrack'); tr.innerHTML = one + one;
   tw = tr.scrollWidth / 2; tx = 0;

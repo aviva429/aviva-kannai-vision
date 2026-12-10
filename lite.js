@@ -1,5 +1,6 @@
 /* AVIVA KANNAI VISION 軽量版（URL に ?lite=1 が付いているときだけ働く）
-   ・下部テロップ：流さずに静止表示（1件ずつ、8秒ごとに文字だけ差し替え）
+   ・下部テロップ：帯1本を CSS の transform: translateX() で一定速度で流す（毎フレームのJavaScript処理なし）
+     URL に &ticker=static を付けると静止表示（1件ずつ、8秒ごとに文字だけ差し替え）に切り替えられる
    ・天気の粒子演出（雨粒・雪・太陽の回転・雲のゆれ）：止めて静止表示
    ・ほかの動きは見た目を変えずに、レイアウト計算を使わない（GPUで処理できる）動かし方に置き換え
      （進行バー・棒グラフ。血液型占いとカウントダウンは各ページ内で対応）
@@ -12,8 +13,8 @@
   var css = document.createElement('style');
   css.textContent =
     '.spin,.bob,.drop,.flake{animation:none!important}' +
-    'html.lite #ttrack{width:100%;transform:none!important;will-change:auto!important}' +
-    'html.lite #ttrack span{flex:1 1 auto;min-width:0;padding:0 28px 0 28px;overflow:hidden;text-overflow:ellipsis}' +
+    'html.lite #ttrack:not(.kvscroll){width:100%;transform:none!important;will-change:auto!important}' +
+    'html.lite #ttrack:not(.kvscroll) span{flex:1 1 auto;min-width:0;padding:0 28px 0 28px;overflow:hidden;text-overflow:ellipsis}' +
     /* ニュース・イベントの進行バー：幅ではなく拡大（GPU処理）で伸ばす。見た目は同じ */
     'html.lite #prog div{width:100%!important;transform-origin:0 50%;transform:scaleX(0);will-change:transform}' +
     /* ランキングの棒グラフ：幅ではなく横移動（GPU処理）で伸ばす。角丸・色は同じ */
@@ -27,6 +28,28 @@
   };
   /* 棒グラフを w（%）まで伸ばす */
   window.KV_liteFill = function(f, w){ f.style.transform = 'translateX(' + (w - 100) + '%)'; };
+
+  /* テロップを流す（CSSアニメーション版）。毎フレームのJavaScript処理はなく、
+     帯（同じ文を2回並べた1本）を translateX で一定速度（毎秒120px＝通常版と同じ速さ）で左へ動かし、
+     1回分の長さだけ進んだら最初に戻ってくり返す（つなぎ目は見えない） */
+  window.KV_cssTicker = function(tr, items){
+    if (!tr) return;
+    if (/[?&]ticker=static(&|$)/.test(location.search)) return window.KV_liteTicker(tr, items);
+    if (!items || !items.length) items = ['AVIVA KANNAI VISION'];
+    clearInterval(window.__kvTick);
+    var one = items.map(function(s){ return '<span>' + s + '</span>'; }).join('');
+    tr.classList.add('kvscroll');
+    tr.innerHTML = one + one;
+    var st = document.getElementById('kvTickCss');
+    if (!st) { st = document.createElement('style'); st.id = 'kvTickCss'; document.head.appendChild(st); }
+    var set = function(){
+      var w = tr.scrollWidth / 2; if (!w) return;
+      st.textContent = '@keyframes kvTick{from{transform:translateX(0)}to{transform:translateX(-' + w + 'px)}}' +
+        'html.lite #ttrack.kvscroll{will-change:transform;animation:kvTick ' + (w / 120).toFixed(3) + 's linear infinite}';
+    };
+    set();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(set);   // 文字の読み込み後に長さを測り直す
+  };
 
   /* テロップを静止表示にする。items は表示用HTMLの配列 */
   window.KV_liteTicker = function(tr, items){

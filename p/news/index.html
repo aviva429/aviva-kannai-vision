@@ -168,7 +168,7 @@ let tx=0, raf=null, tw=0;
 function ticker(){
   const items = list.map(n => '<em>'+esc(n.catLabel||'ニュース')+'</em>'+esc(n.headline)+(n.source?'（'+esc(n.source)+'）':''));
   if (!items.length) items.push('AVIVA KANNAI VISION');
-  if (window.KV_LITE) return KV_liteTicker($('ttrack'), items);
+  if (window.KV_LITE) return KV_cssTicker($('ttrack'), items);   // 軽量版：CSSで流す（&ticker=static で静止）
   const one = items.map(s=>'<span>'+s+'</span>').join('');
   const tr = $('ttrack'); tr.innerHTML = one + one;
   tw = tr.scrollWidth / 2; tx = 0;

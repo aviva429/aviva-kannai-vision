@@ -158,7 +158,7 @@ function panel(el, day, label, isToday){
 
 let tx=0, raf=null;
 function ticker(items){
-  if (window.KV_LITE) return KV_liteTicker($('ttrack'), items);
+  if (window.KV_LITE) return KV_cssTicker($('ttrack'), items);   // 軽量版：CSSで流す（&ticker=static で静止）
   const one = items.map(s=>'<span>'+s+'</span>').join('');
   const tr = $('ttrack'); tr.innerHTML = one + one;
   const tw = tr.scrollWidth / 2; tx = 0; cancelAnimationFrame(raf);
