@@ -70,24 +70,26 @@ body{font-family:"KV Noto","Noto Sans JP",sans-serif;color:var(--ink)}
 .btns div{width:96px;height:96px;border-radius:50%;border:4px solid #d0d0d0;display:grid;place-items:center;font:900 36px Montserrat,sans-serif;color:#bbb;transition:all .35s}
 .btns div.on{border-color:var(--fc);background:var(--fc);color:#fff;box-shadow:0 0 0 8px color-mix(in srgb,var(--fc) 25%,transparent)}
 /* 最新台ストリップ */
-.newb{position:absolute;left:600px;top:26px;width:176px;height:824px;border-radius:8px;overflow:hidden;transition:transform .4s,box-shadow .4s}
-.newb img{width:176px;height:824px;display:block}
-.newb.hl{transform:scale(1.04);box-shadow:0 0 0 7px var(--red),0 0 50px 10px rgba(230,0,18,.5)}
-.newtag{position:absolute;left:688px;top:8px;transform:translateX(-50%) scale(0);background:var(--red);color:#fff;font:900 26px Montserrat,sans-serif;padding:6px 18px;border-radius:30px;z-index:5;transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+.newb{position:absolute;left:600px;top:26px;width:176px;height:824px;border-radius:8px;transition:transform .4s;will-change:transform}
+.newb::before{content:"";position:absolute;inset:-8px;border-radius:12px;box-shadow:0 0 0 7px var(--red),0 0 50px 10px rgba(230,0,18,.5);opacity:0;transition:opacity .4s;will-change:opacity}
+.newb.hl::before{opacity:1}
+.newb img{position:relative;width:176px;height:824px;display:block;border-radius:8px}
+.newb.hl{transform:scale(1.04)}
+.newtag{position:absolute;left:688px;top:8px;transform:translateX(-50%) scale(0);background:var(--red);color:#fff;font:900 26px Montserrat,sans-serif;padding:6px 18px;border-radius:30px;z-index:5;transition:transform .4s cubic-bezier(.2,1.6,.4,1);will-change:transform}
 .newtag.on{transform:translateX(-50%) scale(1)}
 /* マップ */
 .mapb{position:absolute;left:806px;top:26px;width:1070px;height:824px;overflow:hidden;border-radius:8px;box-shadow:0 0 0 3px #eee}
-.mapin{position:absolute;left:0;top:0;width:1070px;height:824px;transform-origin:0 0;transition:transform 1.3s cubic-bezier(.65,0,.25,1)}
+.mapin{position:absolute;left:0;top:0;width:1070px;height:824px;transform-origin:0 0;transition:transform 1.3s cubic-bezier(.65,0,.25,1);will-change:transform}
 .mapin img{width:100%;height:100%;display:block}
-.call{position:absolute;left:24px;top:24px;background:var(--red);color:#fff;font-weight:900;font-size:44px;padding:14px 30px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:scale(0) rotate(-6deg);transform-origin:0 0;transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
+.call{position:absolute;left:24px;top:24px;background:var(--red);color:#fff;font-weight:900;font-size:44px;padding:14px 30px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:scale(0) rotate(-6deg);transform-origin:0 0;transition:transform .45s cubic-bezier(.2,1.6,.4,1);will-change:transform}
 .call.on{transform:scale(1) rotate(-3deg)}
 .call small{display:block;font-size:24px;font-weight:700;opacity:.9}
-.maw{position:absolute;right:18px;bottom:-12px;width:250px;transform:translateY(110%);transition:transform .55s cubic-bezier(.2,1.4,.4,1)}
+.maw{position:absolute;right:18px;bottom:-12px;width:250px;transform:translateY(110%);transition:transform .55s cubic-bezier(.2,1.4,.4,1);will-change:transform}
 .maw img{width:250px;display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
 .maw.on{transform:none}
 .maw.l{right:auto;left:18px}.maw.l img{transform:scaleX(-1)}.maw.l .mbub{right:auto;left:30px}
 .mbub{position:absolute;right:30px;top:-62px;white-space:nowrap;background:#fff;border:4px solid var(--red);border-radius:30px;padding:10px 24px;font-weight:900;font-size:32px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
-.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;will-change:opacity}
 .flash.go{animation:fl .6s}
 @keyframes fl{0%{opacity:.8}100%{opacity:0}}
 </style>
@@ -110,7 +112,7 @@ body{font-family:"KV Noto","Noto Sans JP",sans-serif;color:var(--ink)}
 
 <style>
 /* エレベーター扉 */
-.door{position:absolute;top:140px;width:960px;height:876px;z-index:20;background:linear-gradient(90deg,#f4f4f4,#e2e2e2 40%,#fafafa 60%,#e6e6e6);transition:transform 1.1s cubic-bezier(.7,0,.2,1)}
+.door{position:absolute;top:140px;width:960px;height:876px;z-index:20;background:linear-gradient(90deg,#f4f4f4,#e2e2e2 40%,#fafafa 60%,#e6e6e6);transition:transform 1.1s cubic-bezier(.7,0,.2,1);will-change:transform}
 .door::after{content:"";position:absolute;top:0;bottom:0;width:14px;background:var(--red)}
 .dl{left:0;transform:translateX(0)}.dl::after{right:0}
 .dr{left:960px;transform:translateX(0)}.dr::after{left:0}
@@ -119,14 +121,15 @@ body{font-family:"KV Noto","Noto Sans JP",sans-serif;color:var(--ink)}
 .dl .half{right:20px}.dr .half{left:20px}
 /* 扉中央のインジケーター */
 .ind{position:absolute;left:50%;top:50%;z-index:25;transform:translate(-50%,-46%);text-align:center;transition:opacity .35s,transform .35s}
-.open .ind{opacity:0;transform:translate(-50%,-40%) scale(.9)}
+.open .ind,.shut .ind{opacity:0;transform:translate(-50%,-40%) scale(.9)}
 .panel{background:#111;border-radius:24px;padding:26px 60px 30px;box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 0 0 4px #333;display:flex;align-items:center;gap:36px}
-.arr{width:0;height:0;border-left:44px solid transparent;border-right:44px solid transparent;border-bottom:64px solid #ff3b3b;filter:drop-shadow(0 0 14px #ff3b3b)}
+.arr{width:88px;height:78px;padding-top:14px;will-change:transform}
+.arr i{display:block;width:0;height:0;border-left:44px solid transparent;border-right:44px solid transparent;border-bottom:64px solid #ff3b3b;filter:drop-shadow(0 0 14px #ff3b3b)}
 .arr.mv{animation:up .5s ease-in-out infinite alternate}
 @keyframes up{to{transform:translateY(-14px)}}
 .dig{position:relative;width:230px;height:190px;overflow:hidden}
 .dig div{position:absolute;left:0;top:0;width:100%;font:900 190px/190px Montserrat,sans-serif;color:#ff3b3b;text-shadow:0 0 24px rgba(255,59,59,.8)}
-.dig .roll{transition:transform .7s cubic-bezier(.7,0,.3,1)}
+.dig .roll{transition:transform .7s cubic-bezier(.7,0,.3,1);will-change:transform}
 .lab{margin-top:22px;font-weight:900;font-size:46px;color:var(--ink);background:rgba(255,255,255,.9);padding:6px 28px;border-radius:8px}
 .lab b{color:var(--red);font:900 54px Montserrat,sans-serif}
 .op .panel,.op .lab{display:none}
@@ -137,13 +140,14 @@ body{font-family:"KV Noto","Noto Sans JP",sans-serif;color:var(--ink)}
 .big p{margin-top:14px;font:800 42px Montserrat,sans-serif;letter-spacing:12px;color:var(--red)}
 .big h2{margin-top:30px;font-weight:900;font-size:56px}
 /* アビわん（扉の前の案内係） */
-.aw{position:absolute;left:1440px;top:430px;width:400px;z-index:26;transform:translateX(560px) rotate(12deg);transition:transform .7s cubic-bezier(.2,1.3,.4,1)}
+.aw{position:absolute;left:1440px;top:430px;width:400px;z-index:26;transform:translateX(560px) rotate(12deg);transition:transform .7s cubic-bezier(.2,1.3,.4,1);will-change:transform}
+.awb{will-change:transform}
 .aw img{width:400px;display:block;filter:drop-shadow(0 16px 20px rgba(0,0,0,.25))}
 .aw.on{transform:none}
-.aw.on img{animation:hop .9s ease-in-out infinite alternate}
+.aw.on .awb{animation:hop .9s ease-in-out infinite alternate}
 @keyframes hop{to{transform:translateY(-18px) rotate(-2deg)}}
 .open .aw{transform:translateX(560px) rotate(12deg)}
-.bub{position:absolute;right:40px;top:-120px;white-space:nowrap;background:#fff;border:5px solid var(--red);border-radius:40px;padding:14px 34px;font-weight:900;font-size:44px;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.18);transform:scale(0);transform-origin:70% 100%;transition:transform .4s cubic-bezier(.2,1.6,.4,1) .35s}
+.bub{position:absolute;right:40px;top:-120px;white-space:nowrap;background:#fff;border:5px solid var(--red);border-radius:40px;padding:14px 34px;font-weight:900;font-size:44px;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.18);transform:scale(0);transform-origin:70% 100%;transition:transform .4s cubic-bezier(.2,1.6,.4,1) .35s;will-change:transform}
 .bub::after{content:"";position:absolute;right:120px;bottom:-34px;border:18px solid transparent;border-top:28px solid var(--red);border-bottom:0}
 .aw.on .bub{transform:scale(1)}
 .bub b{color:var(--red)}
@@ -153,11 +157,11 @@ body{font-family:"KV Noto","Noto Sans JP",sans-serif;color:var(--ink)}
   <div class="door dl"><div class="half">AVI</div></div>
   <div class="door dr"><div class="half">VA</div></div>
   <div class="ind" id="ind">
-    <div class="panel"><div class="arr" id="arr"></div><div class="dig" id="dig"><div class="roll" id="roll"></div></div></div>
+    <div class="panel"><div class="arr" id="arr"><i></i></div><div class="dig" id="dig"><div class="roll" id="roll"></div></div></div>
     <div class="lab" id="lab"></div>
     <div class="big" id="big"></div>
   </div>
-  <div class="aw" id="aw"><div class="bub" id="bub"></div><img src="abiwan.png" alt="アビわん"></div>
+  <div class="aw" id="aw"><div class="bub" id="bub"></div><div class="awb"><img src="abiwan.png" alt="アビわん"></div></div>
 </div>
 </div>
 
@@ -206,14 +210,15 @@ const showDigit=(from,to,label)=>{
   roll.innerHTML=`<div style="position:static">${from}F</div><div style="position:static">${to}F</div>`;
   roll.style.transform='translateY(0)';
   if(from!==to){$('arr').classList.add('mv');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{roll.style.transition='';roll.style.transform='translateY(-190px)'}));}
+    setTimeout(()=>{roll.style.transition='';roll.style.transform='translateY(-190px)'},450);}
   else $('arr').classList.remove('mv');
 };
 const T=(ms)=>new Promise(r=>setTimeout(r,ms));
-const close=()=>dw.classList.remove('open');
+const close=()=>{dw.classList.add('shut');dw.classList.remove('open')};
+const showInd=()=>dw.classList.remove('shut');
 const awOn=t=>{$('bub').innerHTML=t;$('aw').classList.add('on')};
 const awOff=()=>$('aw').classList.remove('on');
-const open=()=>{dw.classList.add('open');$('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go')};
+const open=()=>{dw.classList.remove('shut');dw.classList.add('open');$('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go')};
 let start=0;const h=location.hash.match(/^#floor([1-4])$/);if(h)start=+h[1]-1;
 
 async function floor(i){
@@ -238,7 +243,7 @@ async function floor(i){
 async function loop(){
   for(;;){
     // オープニング：扉が閉まった状態でタイトル
-    close();ind.classList.add('op');
+    close();ind.classList.add('op');showInd();
     $('big').innerHTML='<p>FLOOR GUIDE</p><h1>アビバ関内店<br><em>フロアガイド</em></h1>';
     await T(500);awOn('ご案内するワン！');
     await T(2900);
@@ -247,10 +252,10 @@ async function loop(){
     for(let i=start;i<4;i++){
       await floor(i);
       close();await T(1200);
-      if(i<3){showDigit(i+1,i+2,'<b>'+(i+2)+'F</b> へ上がります');awOn('<b>'+(i+2)+'F</b>へ上がるワン！');await T(2000);awOff()}
+      if(i<3){showDigit(i+1,i+2,'<b>'+(i+2)+'F</b> へ上がります');showInd();awOn('<b>'+(i+2)+'F</b>へ上がるワン！');await T(2000);awOff()}
     }
     // フィナーレ
-    ind.classList.add('op');
+    ind.classList.add('op');showInd();
     $('big').innerHTML='<p>ALL FLOORS</p><h1>4フロアで<br><em>楽しさいっぱい</em></h1><h2>総台数<b>1170</b>台</h2>';
     awOn('ご来店お待ちしてるワン！');
     await T(4500);awOff();await T(300);start=0;
