@@ -11,6 +11,9 @@ on:
     - cron: '17 8 * * *'    # 17:17
     - cron: '41 8 * * *'    # 17:41
     - cron: '13 9 * * *'    # 18:13
+  push:
+    branches: [main]
+    paths: ['tools/update_weather.py', '.github/workflows/weather.yml']
   workflow_dispatch:
 permissions:
   contents: write
