@@ -182,7 +182,9 @@ function load(frame, item){
   return new Promise(res => {
     let done = false; const fin = () => { if (!done){ done = true; res(); } };
     frame.onload = fin; setTimeout(fin, 3500);
-    frame.src = LITE ? item.path + '?once=1&lite=1' : item.path + '?once=1&t=' + Date.now();
+    /* 軽量版：同じ1時間のあいだはブラウザに保存したページを使い、時間が変わったら読み直す（血液型占いなど、ページ自体の更新も1時間以内に反映） */
+    const t = jst();
+    frame.src = LITE ? item.path + '?once=1&lite=1&h=' + t.date.replace(/-/g,'') + String(t.h).padStart(2,'0') : item.path + '?once=1&t=' + Date.now();
   });
 }
 
