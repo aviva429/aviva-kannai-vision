@@ -273,11 +273,15 @@ function loadLite(frame, item){
   });
 }
 const lb = $('lb');
-const abReady = new Promise(r => { const im = $('lbAb'); if (im.complete && im.naturalWidth) r(); else { im.onload = im.onerror = () => r(); } setTimeout(r, 5000); })
-  .then(() => { const im = $('lbAb'); return im.decode ? im.decode().catch(() => {}) : null; });   // アビわんを先に読み込んでおく
+const abReady = Promise.race([wait(6000),   // アビわんを先に読み込んでおく（6秒たったら待たずに進む）
+  new Promise(r => { const im = $('lbAb'); if (im.complete && im.naturalWidth) r(); else { im.onload = im.onerror = () => r(); } })
+    .then(() => { const im = $('lbAb'); return im.decode ? im.decode().catch(() => {}) : null; })]);
+/* 帯のフェード：opacity の切り替え（CSSのtransition）だけで行い、進行はタイマーで待つ
+   （アニメーション完了の通知を待つと、画面の描画が止まったときに切り替えが進まなくなるため） */
 function fadeBand(to, ms){
-  const from = +getComputedStyle(lb).opacity;
-  return lb.animate([{opacity:from},{opacity:to}], {duration:ms, easing:'linear', fill:'forwards'}).finished;
+  lb.style.transition = 'opacity ' + ms + 'ms linear';
+  lb.style.opacity = to;
+  return wait(ms + 30);
 }
 function setBand(it){
   st.style.setProperty('--lcat', it.color || '#E60012');
