@@ -6,6 +6,7 @@
 <title>AVIVA KANNAI VISION 神奈川ランキング</title>
 <meta name="claude:search" content="店頭の大型LEDビジョン用の、神奈川・横浜にまつわる公的統計をもとにしたランキング表示ページ。お題ごとに5位から1位まで順番に発表し、横棒グラフと数値で見せ、全国平均や出典も表示する。白地に赤のロゴのデジタルサイネージで、毎週お題を入れ替えて自動更新する。">
 <link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
 <style>
 /* VOICE: 店頭サイネージ。クイズ番組のように「何位はどこ？」と立ち止まらせる
    IDEA: テレビのランキング発表ボード（5位から順にめくれる）
@@ -148,6 +149,7 @@ function show(){
 
 let tx=0, raf=null;
 function ticker(items){
+  if (window.KV_LITE) return KV_liteTicker($('ttrack'), items);
   const one = items.map(s=>'<span>'+s+'</span>').join('');
   const tr = $('ttrack'); tr.innerHTML = one + one;
   const tw = tr.scrollWidth / 2; tx = 0; cancelAnimationFrame(raf);

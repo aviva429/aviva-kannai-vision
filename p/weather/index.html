@@ -6,6 +6,7 @@
 <title>AVIVA KANNAI VISION 天気予報</title>
 <meta name="claude:search" content="店頭の大型LEDビジョン用の、横浜の天気予報ページ。きょうとあしたの天気・最高最低気温・時間帯ごとの降水確率を大きく表示し、その先の数日分の週間予報を下に並べ、画面下に天気のひとことがテロップで流れる。白地に赤のロゴのデジタルサイネージで、1日2回データを差し替えて自動更新する。">
 <link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
 <style>
 /* VOICE: 店頭サイネージ。通りすがりに「傘がいるか・寒いか」が一瞬でわかる
    IDEA: テレビの天気予報のボード
@@ -157,6 +158,7 @@ function panel(el, day, label, isToday){
 
 let tx=0, raf=null;
 function ticker(items){
+  if (window.KV_LITE) return KV_liteTicker($('ttrack'), items);
   const one = items.map(s=>'<span>'+s+'</span>').join('');
   const tr = $('ttrack'); tr.innerHTML = one + one;
   const tw = tr.scrollWidth / 2; tx = 0; cancelAnimationFrame(raf);

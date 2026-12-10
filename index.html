@@ -19,6 +19,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:10}
 #stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;transform-origin:center center;font-family:'KV Noto','Noto Sans JP',sans-serif;color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+/* 軽量版（?lite=1）：切り替えは短いフェードだけ。演出レイヤーは使わない */
+html.lite .fr{visibility:visible;opacity:0;transition:opacity .4s linear}
+html.lite .fr.on{opacity:1}
+html.lite #tr{display:none!important}
+html.lite #bar{width:100%!important;transform-origin:0 50%;transform:scaleX(0)}
 </style>
 </head>
 <body>
@@ -69,6 +74,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <script>
 {
 const P = window.KV_PLAYLIST || {items:{},order:[]};
+const LITE = /[?&]lite=1(&|$)/.test(location.search);
+if (LITE) document.documentElement.classList.add('lite');
 const $ = id => document.getElementById(id);
 const st = $('stage'), tr = $('tr');
 const frames = [$('fA'), $('fB')];
@@ -175,7 +182,7 @@ function load(frame, item){
   return new Promise(res => {
     let done = false; const fin = () => { if (!done){ done = true; res(); } };
     frame.onload = fin; setTimeout(fin, 3500);
-    frame.src = item.path + '?once=1&t=' + Date.now();
+    frame.src = LITE ? item.path + '?once=1&lite=1' : item.path + '?once=1&t=' + Date.now();
   });
 }
 
@@ -198,14 +205,16 @@ function need(id, f){
 function fillSec(id, item){
   const L = list(), cyc = P.cycle || 300;
   const others = L.filter(x => x !== id).reduce((a,x) => a + (cache[x] || P.items[x].sec), 0);
-  return Math.max(item.min || 15, cyc - others - L.length * 3.5);
+  return Math.max(item.min || 15, cyc - others - L.length * (LITE ? 1 : 3.5));  // 軽量版は切り替えが短いぶん天気で埋めて、1周5分を保つ
 }
 function hud(item, next, sec){
   $('hud').style.opacity = item === P.items.countdown ? 0 : 1;
   $('chipT').textContent = next ? next.title : '';
   st.style.setProperty('--ncat', next ? next.color : '#fff');
   if (barAnim) barAnim.cancel();
-  barAnim = $('bar').animate([{width:'0%'},{width:'100%'}], {duration:sec*1000, easing:'linear', fill:'forwards'});
+  barAnim = LITE
+    ? $('bar').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}], {duration:sec*1000, easing:'linear', fill:'forwards'})
+    : $('bar').animate([{width:'0%'},{width:'100%'}], {duration:sec*1000, easing:'linear', fill:'forwards'});
 }
 
 async function step(first){
@@ -230,9 +239,38 @@ async function step(first){
   setTimeout(() => step(false), Math.max(8, sec) * 1000);
 }
 
+/* ===== 軽量版：旧番組を止めてから次を読み込み、0.4秒のフェードで切り替える ===== */
+function freeze(f){
+  try{
+    const w = f.contentWindow, d = f.contentDocument;
+    if (!w || !d || !d.head) return;
+    w.requestAnimationFrame = () => 0;                       // 毎フレームの描画ループを止める
+    let id = w.setTimeout(() => {}, 0); while (id > 0) { w.clearTimeout(id); w.clearInterval(id); id--; }  // タイマーを止める
+    if (d.getAnimations) d.getAnimations().forEach(a => { try{ a.pause(); }catch(e){} });
+    const s = d.createElement('style');
+    s.textContent = '*,*::before,*::after{animation-play-state:paused!important;transition:none!important}';
+    d.head.appendChild(s);
+  }catch(e){}
+}
+async function stepLite(first){
+  const s = pick();
+  $('hud').style.opacity = 0;
+  const old = frames[cur], nf = frames[1 - cur];
+  if (!first) freeze(old);
+  await load(nf, s.item);
+  old.style.zIndex = 1; nf.style.zIndex = 2;
+  nf.classList.add('on');
+  cur = 1 - cur;
+  let sec = s.item.fill ? fillSec(s.id, s.item) : (need(s.id, nf) || s.item.sec);
+  if (!s.item.fill) cache[s.id] = sec;
+  setTimeout(() => { old.classList.remove('on'); old.src = 'about:blank'; }, 450);
+  hud(s.item, s.next, sec);
+  setTimeout(() => stepLite(false), Math.max(8, sec) * 1000);
+}
+
 /* 毎日 4時台に1回読み込み直して、設定の変更を反映 */
 setInterval(() => { if (jst().h === 4 && performance.now() > 3600e3) location.reload(); }, 600000);
-(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => step(true));
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => LITE ? stepLite(true) : step(true));
 }
 </script>
 </body>

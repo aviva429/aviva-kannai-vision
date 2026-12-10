@@ -6,6 +6,7 @@
 <title>AVIVA KANNAI VISION 週末イベント</title>
 <meta name="claude:search" content="店頭の大型LEDビジョン用の、関内周辺の週末イベント案内ページ。今週末のイベントを1件ずつ大きなカードで切り替えて表示し、右側に一覧、画面下にテロップが流れる。白地に赤のロゴのデジタルサイネージで、毎週データを差し替えて自動更新する。">
 <link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
 <style>
 /* VOICE: 店頭サイネージ。通りすがりに一瞬で「今週末どこで何がある」が読める
    IDEA: 街角の掲示板・イベント告知ボード
@@ -187,6 +188,7 @@ function ticker(){
   list.forEach(e => items.push('<em>'+esc(e.date)+'</em>'+esc(e.title)+'　'+esc(e.venue)+(e.time?'　'+esc(e.time):'')));
   (D.next||[]).forEach(n => items.push('<em>来週の予告 '+esc(n.date)+'</em>'+esc(n.title)+'　'+esc(n.venue)));
   if (!items.length) items.push('AVIVA KANNAI VISION');
+  if (window.KV_LITE) return KV_liteTicker($('ttrack'), items);
   const one = items.map(s=>'<span>'+s+'</span>').join('');
   const tr = $('ttrack'); tr.innerHTML = one + one;
   tw = tr.scrollWidth / 2; tx = 0;

@@ -6,6 +6,7 @@
 <title>AVIVA KANNAI VISION エンタメトレンド</title>
 <meta name="claude:search" content="店頭の大型LEDビジョン用の、映画・ドラマ・音楽などエンタメのトレンドを紹介するランキング表示ページ。検索の急上昇データなどをお題ごとに下位から順番に発表し、横棒グラフと数値で見せ、出典も表示する。白地に赤のロゴのデジタルサイネージで、毎週お題を入れ替えて自動更新する。">
 <link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
 <style>
 /* VOICE: 店頭サイネージ。クイズ番組のように「何位はどこ？」と立ち止まらせる
    IDEA: テレビのランキング発表ボード（5位から順にめくれる）
@@ -149,6 +150,7 @@ function show(){
 
 let tx=0, raf=null;
 function ticker(items){
+  if (window.KV_LITE) return KV_liteTicker($('ttrack'), items);
   const one = items.map(s=>'<span>'+s+'</span>').join('');
   const tr = $('ttrack'); tr.innerHTML = one + one;
   const tw = tr.scrollWidth / 2; tx = 0; cancelAnimationFrame(raf);

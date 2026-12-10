@@ -6,6 +6,7 @@
 <title>AVIVA KANNAI VISION ニュース</title>
 <meta name="claude:search" content="店頭の大型LEDビジョン用のニュース表示ページ。きょうの話題を1件ずつ大きなカードで切り替えて表示し、右側に見出しの一覧、画面下に見出しのテロップが流れる。白地に赤のロゴのデジタルサイネージで、1日2回データを差し替えて自動更新する。">
 <link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
 <style>
 /* VOICE: 店頭サイネージ。通りすがりに一瞬で見出しが読める、明るい話題のニュース
    IDEA: 駅の電光ニュース・号外
@@ -166,6 +167,7 @@ let tx=0, raf=null, tw=0;
 function ticker(){
   const items = list.map(n => '<em>'+esc(n.catLabel||'ニュース')+'</em>'+esc(n.headline)+(n.source?'（'+esc(n.source)+'）':''));
   if (!items.length) items.push('AVIVA KANNAI VISION');
+  if (window.KV_LITE) return KV_liteTicker($('ttrack'), items);
   const one = items.map(s=>'<span>'+s+'</span>').join('');
   const tr = $('ttrack'); tr.innerHTML = one + one;
   tw = tr.scrollWidth / 2; tx = 0;
