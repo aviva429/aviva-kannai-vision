@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* 軽量版（?lite=1）の判定。外部ファイルを待たずに、最初の表示から軽量版のCSSを効かせる */
+window.KV_LITE=/[?&]lite=1(&|$)/.test(location.search);if(window.KV_LITE)document.documentElement.className+=' lite';</script>
 <title>関内ビジョン バジリスクⅣ 導入カウントダウン</title>
 <meta name="claude:search" content="店頭の大型LEDビジョン用の新台導入カウントダウン画面。日付から導入日までの残り日数を自動で計算し、ロゴ・筐体・キャラクターが登場するアニメーションを15秒ごとに繰り返す。1920×1080の固定画面を表示サイズに合わせて拡大縮小する、デジタルサイネージ向けのページ。">
 <style>
@@ -11,10 +13,10 @@
    PICTURE: 筐体と甲賀・伊賀の忍、ロゴ、導入日の赤い帯
    COLOUR and TYPE: 黒紫の夜、アビバ赤 #E60012、金。数字と和文は明朝の極太、「導入」とヘッダーはゴシック極太。書体はページ内に同梱
    LAYOUT: 1920×1080固定。左に情報、右に筐体とキャラ */
-@font-face{font-family:"AV Mincho";src:url(assets/fonts/mincho.woff) format("woff");font-weight:100 900;font-display:block}
-@font-face{font-family:"AV Gothic";src:url(assets/fonts/gothic-bold.woff) format("woff");font-weight:100 799;font-display:block}
-@font-face{font-family:"AV Gothic";src:url(assets/fonts/gothic-black.woff) format("woff");font-weight:800 900;font-display:block}
-@font-face{font-family:"AV Montserrat";src:url(assets/fonts/montserrat.woff) format("woff");font-weight:100 900;font-display:block}
+@font-face{font-family:"AV Mincho";src:url(assets/fonts/mincho.woff) format("woff");font-weight:100 900;font-display:swap}
+@font-face{font-family:"AV Gothic";src:url(assets/fonts/gothic-bold.woff) format("woff");font-weight:100 799;font-display:swap}
+@font-face{font-family:"AV Gothic";src:url(assets/fonts/gothic-black.woff) format("woff");font-weight:800 900;font-display:swap}
+@font-face{font-family:"AV Montserrat";src:url(assets/fonts/montserrat.woff) format("woff");font-weight:100 900;font-display:swap}
 :root{--red:#E60012;--gold1:#fff6d2;--gold2:#e9bb5a;--gold3:#9c6a1c;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;overflow:hidden}
@@ -28,15 +30,13 @@ html,body{height:100%;background:#000;overflow:hidden}
 .gothic{font-family:"AV Gothic",sans-serif;font-weight:900}
 .gold{background:linear-gradient(180deg,var(--gold1) 0%,var(--gold2) 48%,var(--gold3) 52%,#f5d98c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
-<script src="../../lite.js"></script>
 <style>
-/* 軽量版：火の粉なし。登場演出は黒からの短いフェード（0.5秒）だけにして、あとは静止表示。
-   導入日・残り日数・台数・画像の配置は通常版と同じ */
-html.lite #embers{display:none}
-html.lite .play *,html.lite .play #stage{animation:none!important}
-html.lite .char,html.lite #cab,html.lite #logo,html.lite #smaslo,html.lite #plaque,html.lite #band,html.lite #row{opacity:1}
-html.lite .play #fade{animation:kvFadeIn .5s ease-out forwards!important}
-@keyframes kvFadeIn{from{opacity:1}to{opacity:0}}
+/* 軽量版：黒い幕（#fade）は最初から出さず、フェードもなしで告知をそのまま表示する。
+   アニメーション・火の粉・斬撃・フラッシュはすべてなし。CSSアニメーションが無効な機器でも同じ表示になる。
+   導入日・台数はHTMLに直接書いてあり、JavaScriptは残り日数の計算とキャラ画像の指定だけに使う */
+html.lite #fade,html.lite #embers,html.lite #slash,html.lite #flash{display:none!important}
+html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important}
+html.lite .char,html.lite #cab,html.lite #logo,html.lite #smaslo,html.lite #plaque,html.lite #band,html.lite #row{opacity:1!important}
 </style>
 </head>
 <body>
@@ -258,9 +258,17 @@ function cycle(){
   clearTimeout(timer); play();
   if (!window.KV_LITE) timer = setTimeout(cycle, LOOP);
 }
-if (window.KV_LITE) setInterval(() => { const n = daysLeft(); if (n !== window.__kvDays) { window.__kvDays = n; build(); fitPlaque(); } }, 60000);
-addEventListener("hashchange", cycle);
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(cycle);
+addEventListener("hashchange", () => window.KV_LITE ? showLite() : cycle());
+if (window.KV_LITE) {
+  // 軽量版：フォントを待たずにすぐ表示（残り日数を計算して書き込むだけ）。
+  // フォントが届いたら札の文字幅だけ測り直す。日付が変わったら残り日数を書き換える
+  window.showLite = () => { window.__kvDays = daysLeft(); build(); fitPlaque(); };
+  showLite();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPlaque);
+  setInterval(() => { if (daysLeft() !== window.__kvDays) showLite(); }, 60000);
+} else {
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(cycle);
+}
 }
 </script>
 <style>/* 現在時刻（日本時間）。全コンテンツ共通で右上に表示 */#hd .en{display:none}#kvclock{position:absolute;right:60px;top:0;height:120px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;z-index:50;pointer-events:none;color:#141414}#kvclock .d{font:800 24px/1 'AV Gothic',sans-serif;color:#4A4F5C}#kvclock .t{font:800 70px/1 'AV Montserrat',sans-serif;letter-spacing:1px;font-variant-numeric:tabular-nums}#kvclock .t span{display:inline-block;margin:0 2px;animation:kvblink 1s steps(1) infinite;color:#E60012}@keyframes kvblink{50%{opacity:0}}</style><script>{const st=document.getElementById('stage');if(st&&!document.getElementById('kvclock')){const c=document.createElement('div');c.id='kvclock';c.innerHTML='<div class="d"></div><div class="t"></div>';st.appendChild(c);const F=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit',hourCycle:'h23'});const tick=()=>{const p={};F.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);c.firstChild.textContent=p.month+'/'+p.day+'（'+p.weekday+'）';c.lastChild.innerHTML=p.hour+'<span>:</span>'+p.minute;};tick();setInterval(tick,1000);}}</script>
