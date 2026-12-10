@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVIVA KANNAI VISION 機器診断</title>
+<style>
+/* 機器の表示環境を調べるページ。サイネージで開いて、画面をスマホで撮影して送ってもらう */
+html,body{margin:0;background:#fff;color:#111;font-family:sans-serif}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;padding:36px 48px;box-sizing:border-box;overflow:hidden}
+h1{margin:0 0 14px;font-size:44px;color:#E60012}
+.grid{display:flex}
+.col{flex:1;margin-right:40px}
+table{border-collapse:collapse;width:100%;font-size:22px}
+td{border-bottom:2px solid #ddd;padding:5px 10px;vertical-align:top}
+td:first-child{width:300px;color:#555;white-space:nowrap}
+.ok{color:#0A7D32;font-weight:bold}.ng{color:#E60012;font-weight:bold}.wait{color:#B07800;font-weight:bold}
+.ua{font-size:18px;word-break:break-all}
+.sm{font-size:40px;line-height:1.25;margin:4px 0 10px;white-space:nowrap;overflow:hidden}
+.lb{font-size:20px;color:#666}
+</style>
+</head>
+<body>
+<div id="stage">
+<h1>AVIVA KANNAI VISION 機器診断 <span id="tm" style="font-size:28px;color:#555"></span></h1>
+<div class="grid">
+ <div class="col"><table id="t1"></table></div>
+ <div class="col" id="samples"></div>
+</div>
+</div>
+<script>
+(function(){
+  var st=document.getElementById('stage');
+  function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform='scale('+s+')';}
+  addEventListener('resize',fit);fit();
+  var t1=document.getElementById('t1');
+  function row(k,v,cls){var tr=document.createElement('tr');tr.innerHTML='<td>'+k+'</td><td class="'+(cls||'')+'">'+v+'</td>';t1.appendChild(tr);return tr.lastChild;}
+  var yes=function(b){return b?['OK','ok']:['NG','ng'];};
+  function chk(k,b){var r=yes(b);row(k,r[0],r[1]);}
+
+  var ua=navigator.userAgent, m=ua.match(/Chrom(e|ium)\/(\d+)/);
+  row('ブラウザ',(m?'Chrome系 '+m[2]:'不明'),m&&+m[2]<90?'ng':'');
+  row('UA','<span class="ua">'+ua.replace(/</g,'&lt;')+'</span>');
+  row('表示サイズ',innerWidth+' × '+innerHeight+'（画面 '+screen.width+' × '+screen.height+'、倍率 '+(window.devicePixelRatio||1)+'）');
+  row('iframe内', window.top!==window?'はい':'いいえ');
+  row('メモリ目安', navigator.deviceMemory? navigator.deviceMemory+' GB':'不明');
+  var sup=window.CSS&&CSS.supports;
+  chk('CSS inset', sup&&CSS.supports('inset','0'));
+  chk('CSS clip-path', sup&&(CSS.supports('clip-path','circle(10%)')||CSS.supports('-webkit-clip-path','circle(10%)')));
+  (function(){var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;gap:7px;position:absolute;visibility:hidden';d.innerHTML='<i style="height:1px;display:block"></i><i style="height:1px;display:block"></i>';document.body.appendChild(d);chk('flex gap',d.scrollHeight===9);d.remove();})();
+  var a=null;try{a=document.body.animate([{opacity:1},{opacity:1}],{duration:1});}catch(e){}
+  chk('アニメーション(animate)',!!a); chk('アニメーション(finished)',!!(a&&a.finished));
+  try{chk('日本時間の取得',new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit'}).format(new Date()).length>0);}catch(e){chk('日本時間の取得',false);}
+  chk('document.fonts',!!document.fonts);
+
+  // フォントを1つずつ読み込んで、かかった時間と結果を表示
+  var SAMPLE='きょうのニュース 横浜の天気予報 血液型占い 0123';
+  var list=[
+    ['KV Noto 900（woff2・新しい軽量版）','../fonts/kv/kv-noto-900.woff2','woff2','900'],
+    ['KV Noto 700（woff2）','../fonts/kv/kv-noto-700.woff2','woff2','700'],
+    ['KV Noto 900（woff・予備）','../fonts/kv/kv-noto-900.woff','woff','900'],
+    ['Noto Sans JP 900（元の1.6MB版）','../fonts/NotoSansJP-900.woff','woff','900'],
+    ['Montserrat 900','../fonts/Montserrat-900.woff','woff','900']
+  ];
+  var box=document.getElementById('samples');
+  list.forEach(function(f,i){
+    var cell=row(f[0],'読み込み中…','wait');
+    var fam='diag'+i;
+    var d=document.createElement('div');
+    d.innerHTML='<div class="lb">'+f[0]+'</div><div class="sm" style="font-family:'+fam+',serif;font-weight:'+f[3]+'">'+SAMPLE+'</div>';
+    box.appendChild(d);
+    if(!window.FontFace){cell.textContent='FontFace非対応';cell.className='ng';return;}
+    var t0=Date.now();
+    var ff=new FontFace(fam,'url('+f[1]+') format("'+f[2]+'")',{weight:f[3]});
+    var timer=setInterval(function(){cell.textContent='読み込み中… '+((Date.now()-t0)/1000).toFixed(0)+'秒';},1000);
+    ff.load().then(function(x){clearInterval(timer);document.fonts.add(x);cell.textContent='OK（'+((Date.now()-t0)/1000).toFixed(1)+'秒）';cell.className='ok';},
+                   function(e){clearInterval(timer);cell.textContent='失敗（'+((Date.now()-t0)/1000).toFixed(1)+'秒）'+(e&&e.name?' '+e.name:'');cell.className='ng';});
+  });
+  var tm=document.getElementById('tm');
+  setInterval(function(){tm.textContent=new Date().toLocaleString('ja-JP');},1000);
+})();
+</script>
+</body>
+</html>

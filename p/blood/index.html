@@ -15,7 +15,7 @@
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 *{box-sizing:border-box}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;font-family:'Noto Sans JP','Noto Sans CJK JP',sans-serif;color:#1A1D29}
+#stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;font-family:'KV Noto','Noto Sans JP','Noto Sans CJK JP',sans-serif;color:#1A1D29}
 #main{position:absolute;inset:0;display:flex;flex-direction:column}
 #inner{flex:1;padding:34px 56px 24px;display:flex;flex-direction:column;gap:18px;min-height:0}
 #header{display:flex;align-items:center;gap:40px;height:134px}
@@ -99,6 +99,7 @@ const ORDER=['A','B','O','AB'];
 const STARS={1:'★★★★★',2:'★★★★☆',3:'★★★☆☆',4:'★★☆☆☆'};
 const PH='［ 機種名 ］';
 const CYCLE=20;
+const ONCE=/[?&]once=1/.test(location.search); // まとめ再生から呼ばれたときは1回だけ再生して最後の画面で止める
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const crownSVG='<svg class="crown" viewBox="0 0 96 70"><path d="M6 60 L10 18 L32 40 L48 6 L64 40 L86 18 L90 60 Z" fill="#FFC93C" stroke="#1A1D29" stroke-width="5" stroke-linejoin="round"/><circle cx="48" cy="6" r="6" fill="#E60012" stroke="#1A1D29" stroke-width="3"/><rect x="6" y="56" width="84" height="10" rx="3" fill="#E60012" stroke="#1A1D29" stroke-width="4"/></svg>';
 
@@ -217,7 +218,7 @@ addEventListener('resize',fit);fit();
 addEventListener('hashchange',build);
 build();
 function loop(now){
-  render(typeof window.__t==='number'?window.__t:((now-t0)/1000)%CYCLE);
+  render(typeof window.__t==='number'?window.__t:(ONCE?Math.min((now-t0)/1000,CYCLE-0.05):((now-t0)/1000)%CYCLE));
   requestAnimationFrame(loop);
 }
 // 日付が変わったら自動で切り替え（30秒ごとに確認）
@@ -228,7 +229,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(start);else st
 </script>
 <style>/* ==== AVIVA KANNAI VISION 共通パーツ：現在時刻・コンテンツ別カラー・夜用デザイン ==== */
 #kvclock{position:absolute;right:56px;top:34px;height:134px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;z-index:50;pointer-events:none;color:#1A1D29}
-#kvclock .d{font:700 30px/1 'Noto Sans JP','Noto Sans CJK JP',sans-serif;color:#4A4F5C}
+#kvclock .d{font:700 30px/1 'KV Noto','Noto Sans JP','Noto Sans CJK JP',sans-serif;color:#4A4F5C}
 #kvclock .t{font:900 88px/1 'Montserrat',sans-serif;letter-spacing:1px;font-variant-numeric:tabular-nums}
 #kvclock .t span{display:inline-block;margin:0 2px;animation:kvblink 1s steps(1) infinite;color:var(--cat,#E60012)}
 @keyframes kvblink{50%{opacity:0}}

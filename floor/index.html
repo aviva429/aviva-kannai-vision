@@ -15,7 +15,7 @@
 :root{--red:#E60012;--ink:#1a1a1a;--fc:#C8102E}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden}
-body{font-family:"Noto Sans JP",sans-serif;color:var(--ink)}
+body{font-family:"KV Noto","Noto Sans JP",sans-serif;color:var(--ink)}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#fff;overflow:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -258,7 +258,7 @@ async function loop(){
 }
 // フォントを先に読み込んでから再生（機器の標準フォントで表示されるのを防ぐ）
 const TXT=JSON.stringify(F)+document.body.textContent+'ご案内するワン！まずはだワン！へ上がるワン！ご来店お待ちしてるワン！上がりますまもなくです4フロアで楽しさいっぱい総台数1170ALL FLOORS';
-const fl=[['700','Noto Sans JP'],['900','Noto Sans JP'],['900','Montserrat']].map(([w,f])=>document.fonts.load(`${w} 40px "${f}"`,TXT).catch(()=>{}));
+const fl=[['700','KV Noto'],['900','KV Noto'],['900','Montserrat']].map(([w,f])=>document.fonts.load(`${w} 40px "${f}"`,TXT).catch(()=>{}));
 Promise.race([Promise.all(fl),T(6000)]).then(loop);
 }
 </script>

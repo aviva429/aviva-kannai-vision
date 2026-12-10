@@ -1,7 +1,13 @@
 /* AVIVA KANNAI VISION 同梱フォント（Google Fonts に頼らず、どの機器でも同じ見た目にする）
-   Noto Sans JP（JIS第1・第2水準＋記号）／Montserrat。どちらも SIL Open Font License */
-@font-face{font-family:'Noto Sans JP';font-weight:400 500;font-style:normal;font-display:block;src:url(fonts/noto-sans-jp-500.woff2) format('woff2')}
-@font-face{font-family:'Noto Sans JP';font-weight:600 700;font-style:normal;font-display:block;src:url(fonts/noto-sans-jp-700.woff2) format('woff2')}
-@font-face{font-family:'Noto Sans JP';font-weight:800 900;font-style:normal;font-display:block;src:url(fonts/noto-sans-jp-900.woff2) format('woff2')}
+   KV Noto … ページで使う文字だけを Noto Sans JP から抜き出した軽量版（tools/build_fonts.py で自動生成・約180KB×3）
+             サイネージ機器では元の Noto（1.6MB×3）が読み込めず、機器の標準フォントで表示されていたため（2026-12-10）
+   Noto Sans JP … 元の大きいフォント。KV Noto に無い文字が出たときだけ読み込まれる予備
+   どちらも SIL Open Font License */
+@font-face{font-family:'KV Noto';font-weight:400 500;font-style:normal;font-display:block;src:url(../fonts/kv/kv-noto-500.woff2) format('woff2'),url(../fonts/kv/kv-noto-500.woff) format('woff')}
+@font-face{font-family:'KV Noto';font-weight:600 700;font-style:normal;font-display:block;src:url(../fonts/kv/kv-noto-700.woff2) format('woff2'),url(../fonts/kv/kv-noto-700.woff) format('woff')}
+@font-face{font-family:'KV Noto';font-weight:800 900;font-style:normal;font-display:block;src:url(../fonts/kv/kv-noto-900.woff2) format('woff2'),url(../fonts/kv/kv-noto-900.woff) format('woff')}
+@font-face{font-family:'Noto Sans JP';font-weight:400 500;font-style:normal;font-display:swap;src:url(../fonts/NotoSansJP-500.woff) format('woff')}
+@font-face{font-family:'Noto Sans JP';font-weight:600 700;font-style:normal;font-display:swap;src:url(../fonts/NotoSansJP-700.woff) format('woff')}
+@font-face{font-family:'Noto Sans JP';font-weight:800 900;font-style:normal;font-display:swap;src:url(../fonts/NotoSansJP-900.woff) format('woff')}
 @font-face{font-family:'Montserrat';font-weight:400 700;font-style:normal;font-display:block;src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Montserrat';font-weight:800 900;font-style:normal;font-display:block;src:url(fonts/montserrat-latin-900-normal.woff2) format('woff2')}

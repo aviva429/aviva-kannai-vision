@@ -1,0 +1,35 @@
+# データ（data.js など）が更新されたら、使っている文字だけの軽量フォント（fonts/kv/）を作り直す
+name: 軽量フォントの作り直し
+on:
+  push:
+    branches: [main]
+    paths: ['**.html', '**.js', 'tools/build_fonts.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: build-fonts
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install fonttools brotli
+      - run: python3 tools/build_fonts.py
+      - name: 変わっていたら保存して公開し直す
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(git status --porcelain fonts/kv)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add fonts/kv
+            git commit -m "軽量フォントを更新（新しい文字を追加）"
+            for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 5; done
+            gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          fi
