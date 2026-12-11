@@ -117,7 +117,10 @@ button.on{background:#E60012;border-color:#E60012;color:#fff;font-weight:700}
   addEventListener('message', function(e){
     var d = e.data || {};
     if (d.kv !== 'ticker') return;
-    $('tpos').textContent = (d.index + 1) + ' / ' + d.total + ' 件目を表示中';
+    $('tpos').innerHTML = (d.index + 1) + ' / ' + d.total + ' 件目を表示中　' + (d.source === 'sheet'
+      ? '<span class="ok">番組表から</span>（更新 ' + KV.esc(d.updated) + '）'
+      : '<span class="ng">番組表に流すお知らせがないため、config.js の予備を表示</span>') +
+      (d.warnings && d.warnings.length ? '<br><span class="ng">' + d.warnings.map(KV.esc).join('<br>') + '</span>' : '');
     $('tlist').innerHTML = (d.items || []).map(function(it, i){
       var fitTxt = it.over ? '<span class="ng">✕ 1行に収まりません（' + it.size + 'px まで縮小）</span>'
                            : '<span class="ok">✓ ' + it.size + 'px</span>';

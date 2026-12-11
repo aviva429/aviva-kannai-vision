@@ -44,6 +44,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <span id="measure"></span>
 <script src="kv-split.js"></script>
 <script src="config.js"></script>
+<script src="ticker-data.js"></script>
 <script>
 (function(){
   var KV = window.KV;
@@ -55,11 +56,20 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
   var FLOOR = 40;              // どうしても入らないときの最小（この時は「収まらない」と報告）
   var T = {}, items = [], idx = 0, timer = null, status = [];
 
+  var source = 'config';
+  /* お知らせは番組表（ticker-data.js：15分おきに自動更新）から。掲載期間内でONのものが1件もないときは config.js の items を予備で流す */
+  function sheetItems(){
+    var d = window.KV_TICKER_DATA, today = KV.today();
+    if (!d || !d.items) return [];
+    return d.items.filter(function(x){ return x && x.text && (!x.start || x.start <= today) && (!x.end || today <= x.end); });
+  }
   function load(cfg){
     var t = (cfg && cfg.ticker) || {};
     T = { heading: t.heading || '店内のご案内', seconds: +t.seconds || 9,
           size: +t.fontSize || 60, min: +t.minFontSize || 56 };
-    items = (t.items || []).filter(function(x){ return x && x.text; }).map(function(x){
+    var src = sheetItems(); source = src.length ? 'sheet' : 'config';
+    if (!src.length) src = t.items || [];
+    items = src.filter(function(x){ return x && x.text; }).map(function(x){
       return { text: String(x.text), heading: x.heading || T.heading, seconds: +x.seconds || T.seconds };
     });
     if (!items.length) items = [{ text: 'AVIVA KANNAI VISION', heading: T.heading, seconds: T.seconds }];
@@ -94,7 +104,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
   }
 
   function report(){
-    try { if (window.parent !== window) window.parent.postMessage({ kv: 'ticker', index: idx, total: items.length, items: status }, '*'); } catch (e) {}
+    try { if (window.parent !== window) window.parent.postMessage({ kv: 'ticker', index: idx, total: items.length, items: status, source: source, updated: (window.KV_TICKER_DATA || {}).updated || '', warnings: (window.KV_TICKER_DATA || {}).warnings || [] }, '*'); } catch (e) {}
   }
 
   function render(){
@@ -131,13 +141,19 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
   show(0, true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measureAll(); render(); });
 
-  /* 設定ファイルが変わったら、次の切り替えから新しい内容で（最初のお知らせから） */
-  var lastCfg = JSON.stringify(window.KV_SPLIT && window.KV_SPLIT.ticker);
-  KV.watchConfig(function(cfg){
-    var now = JSON.stringify(cfg && cfg.ticker);
-    if (now === lastCfg) return;
-    lastCfg = now; load(cfg); measureAll(); show(0);
-  }, 10);
+  /* 番組表・設定ファイルを10分おきに読み直し、日付が変わったときも含めて、流す内容が変わったら最初のお知らせから流し直す */
+  function sig(){ return JSON.stringify([items, T]); }
+  var lastSig = sig();
+  function refresh(){
+    load(window.KV_SPLIT);
+    var now = sig();
+    if (now === lastSig) return;
+    lastSig = now; measureAll(); show(0);
+  }
+  setInterval(function(){
+    KV.reloadConfig(refresh); KV.reloadConfig(refresh, 'ticker-data.js');
+  }, 10 * 60000);
+  setInterval(refresh, 60000);   // 掲載期間の切り替え（日付が変わったとき）
 
   /* 全体プレビューからの操作（次へ・前へ・状態の問い合わせ） */
   window.addEventListener('message', function(e){

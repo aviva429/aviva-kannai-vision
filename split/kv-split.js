@@ -27,9 +27,9 @@
   };
 
   /* 設定ファイル（config.js）を読み直す。公開後の編集を再読み込みなしで反映するため */
-  KV.reloadConfig = function(done){
+  KV.reloadConfig = function(done, file){
     var s = document.createElement('script');
-    s.src = 'config.js?t=' + Date.now();
+    s.src = (file || 'config.js') + '?t=' + Date.now();
     s.onload = function(){ s.parentNode.removeChild(s); if (done) done(window.KV_SPLIT); };
     s.onerror = function(){ s.parentNode.removeChild(s); };   // 読めなければ今の設定のまま
     document.head.appendChild(s);
@@ -37,6 +37,8 @@
   KV.watchConfig = function(done, minutes){
     setInterval(function(){ KV.reloadConfig(done); }, (minutes || 10) * 60000);
   };
+  /* 日本時間の今日（YYYY-MM-DD） */
+  KV.today = function(){ var j = KV.jst(); return j.y + '-' + (j.mo < 10 ? '0' : '') + j.mo + '-' + (j.d < 10 ? '0' : '') + j.d; };
 
   /* 文字のエスケープ */
   KV.esc = function(s){

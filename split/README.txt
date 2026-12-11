@@ -22,12 +22,23 @@
   右下       floor/index.html?noclock=1
   ※ noclock=1 は分割表示のときだけ付けます。まとめ再生を全画面で流すときは付けません（時計が出たまま）
 
-■ 編集する場所（config.js だけ）
+■ 文字放送のお知らせ（番組表から自動）
+  Googleスプレッドシート「関内ビジョン 番組表」の「文字放送」タブを書き換えるだけ。
+  GitHub が15分おき（日本時間 7:00〜23:45）に読み込み、変わっていれば公開し直す（店頭の表示まで約30分以内）。
+  ・ON／OFF が OFF の行、本文が空の行は流さない
+  ・掲載開始・掲載終了を入れると、その期間だけ流す（日本時間の日付で切り替え。空欄はずっと）
+  ・見出し・秒数が空欄なら config.js の heading・seconds を使う
+  ・長すぎる本文などは preview.html の文字放送欄に警告が出る
+  ・番組表に流すお知らせが1件もないとき・読み込めないときは config.js の items（予備）を流す
+  仕組み：tools/update_ticker.py → split/ticker-data.js（.github/workflows/ticker.yml）
+  手動ですぐ反映したいときは、GitHub の Actions →「文字放送の自動更新」→ Run workflow
+
+■ 編集する場所（config.js）
   header.title        上帯の見出し（関内ビジョン）
   header.clock        上帯の時計  false＝出さない（初期値）／ true＝右端に出す
   ticker.heading      文字放送の赤い見出し（各お知らせの heading で個別に変更可）
   ticker.seconds      1件の表示秒数（各お知らせの seconds で個別に変更可）
-  ticker.items        お知らせの本文。上から順にくり返し表示
+  ticker.items        予備のお知らせ（番組表に流すものがないときだけ表示）
   公開後は約10分以内に表示中の画面へ反映されます（再読み込み不要）。
 
   上帯の時計は URL でも切り替えられます（config.js より優先）
