@@ -1,0 +1,9 @@
+/* 分割レイアウト用の同梱フォント（Google Fonts に頼らない）
+   KVS Noto … 上帯・文字放送で使う文字＋かな・英数字・記号だけを Noto Sans JP から抜き出した軽量版（build_fonts.py で作成）
+   KVS Mont … Montserrat（時計・英字）
+   足りない文字が出たときは、リポジトリ共通の ../fonts.css（KV Noto → Noto Sans JP）に順に頼る
+   どちらも SIL Open Font License */
+@font-face{font-family:'KVS Noto';font-weight:600 700;font-style:normal;font-display:block;src:url(fonts/kvs-noto-700.woff2) format('woff2'),url(fonts/kvs-noto-700.woff) format('woff')}
+@font-face{font-family:'KVS Noto';font-weight:800 900;font-style:normal;font-display:block;src:url(fonts/kvs-noto-900.woff2) format('woff2'),url(fonts/kvs-noto-900.woff) format('woff')}
+@font-face{font-family:'KVS Mont';font-weight:600 700;font-style:normal;font-display:block;src:url(fonts/Montserrat-700.woff) format('woff')}
+@font-face{font-family:'KVS Mont';font-weight:800 900;font-style:normal;font-display:block;src:url(fonts/Montserrat-900.woff) format('woff')}

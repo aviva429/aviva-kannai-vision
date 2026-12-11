@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内ビジョン 文字放送（1920×180）</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+/* 文字放送 1920×180。SPG の枠の大きさに合わせて比率を保って拡大縮小する
+   左に赤い見出し、右に白い本文1行。お知らせは横スクロールせず、1件ずつ opacity のフェードで切り替える
+   見出し・本文・秒数は config.js の ticker で編集 */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#stage{position:absolute;left:0;top:0;width:1920px;height:180px;overflow:hidden;transform-origin:0 0;display:flex;align-items:stretch;
+  background:linear-gradient(180deg,#0b0b0e 0%,#121216 100%);color:#fff;
+  font-family:'KVS Noto','KV Noto','Noto Sans JP','Noto Sans CJK JP',sans-serif}
+/* 上の赤いライン（上帯と上下対称） */
+#stage::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:#E60012;z-index:3}
+
+.label{flex:none;position:relative;display:flex;align-items:center;padding:6px 72px 0 56px;
+  background:linear-gradient(180deg,#ff1a2b 0%,#E60012 55%,#b5000e 100%);
+  -webkit-clip-path:polygon(0 0,100% 0,calc(100% - 50px) 100%,0 100%);clip-path:polygon(0 0,100% 0,calc(100% - 50px) 100%,0 100%)}
+.label b{text-align:center;font-weight:900;font-size:54px;line-height:1;letter-spacing:4px;white-space:nowrap;transition:opacity .35s}
+
+.body{flex:1 1 auto;min-width:0;position:relative;margin:6px 44px 0 40px;display:flex;align-items:center;overflow:hidden}
+.msg{display:inline-block;white-space:nowrap;font-weight:700;font-size:60px;line-height:1.2;letter-spacing:1px;transition:opacity .35s;will-change:opacity}
+.out{opacity:0}
+
+/* 表示時間の目安バー（下端）。transform だけで伸ばす */
+.bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.12);z-index:3}
+.bar i{position:absolute;left:0;top:0;width:100%;height:100%;background:#E60012;transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.single .bar{display:none}
+
+#measure{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="label" id="label"><b id="head">店内のご案内</b></div>
+  <div class="body" id="body"><span class="msg" id="msg"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+</div>
+<span id="measure"></span>
+<script src="kv-split.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  var KV = window.KV;
+  var stage = document.getElementById('stage');
+  KV.fit(stage, 1920, 180);
+  var label = document.getElementById('label'), head = document.getElementById('head');
+  var body = document.getElementById('body'), msg = document.getElementById('msg');
+  var bar = document.getElementById('bar'), meas = document.getElementById('measure');
+  var FLOOR = 40;              // どうしても入らないときの最小（この時は「収まらない」と報告）
+  var T = {}, items = [], idx = 0, timer = null, status = [];
+
+  function load(cfg){
+    var t = (cfg && cfg.ticker) || {};
+    T = { heading: t.heading || '店内のご案内', seconds: +t.seconds || 9,
+          size: +t.fontSize || 60, min: +t.minFontSize || 56 };
+    items = (t.items || []).filter(function(x){ return x && x.text; }).map(function(x){
+      return { text: String(x.text), heading: x.heading || T.heading, seconds: +x.seconds || T.seconds };
+    });
+    if (!items.length) items = [{ text: 'AVIVA KANNAI VISION', heading: T.heading, seconds: T.seconds }];
+    stage.classList.toggle('single', items.length < 2);
+  }
+
+  /* 見出しの幅を、全お知らせの見出しのうち一番長いものに合わせて固定（切り替えで本文の位置が動かないように） */
+  function sizeLabel(){
+    var cs = getComputedStyle(head), w = 0;
+    meas.style.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    meas.style.letterSpacing = cs.letterSpacing;
+    items.forEach(function(it){ meas.textContent = it.heading; w = Math.max(w, meas.offsetWidth); });
+    head.style.display = 'inline-block'; head.style.minWidth = Math.ceil(w) + 'px';
+  }
+
+  /* 本文が1行に入る文字サイズを求める（fontSize → minFontSize の順、入らなければ FLOOR まで） */
+  function fitSize(text){
+    var cs = getComputedStyle(msg), room = body.clientWidth;
+    meas.style.fontFamily = cs.fontFamily; meas.style.fontWeight = cs.fontWeight; meas.style.letterSpacing = cs.letterSpacing;
+    meas.textContent = text;
+    for (var s = T.size; s >= FLOOR; s--) {
+      meas.style.fontSize = s + 'px';
+      if (meas.offsetWidth <= room) return { size: s, over: s < T.min, width: meas.offsetWidth, room: room };
+    }
+    return { size: FLOOR, over: true, width: meas.offsetWidth, room: room };
+  }
+
+  function measureAll(){
+    sizeLabel();
+    status = items.map(function(it){ var f = fitSize(it.text); f.text = it.text; f.heading = it.heading; f.seconds = it.seconds; return f; });
+    report();
+  }
+
+  function report(){
+    try { if (window.parent !== window) window.parent.postMessage({ kv: 'ticker', index: idx, total: items.length, items: status }, '*'); } catch (e) {}
+  }
+
+  function render(){
+    var it = items[idx], st = status[idx] || fitSize(it.text);
+    head.textContent = it.heading;
+    msg.textContent = it.text;
+    msg.style.fontSize = st.size + 'px';
+    if (st.over && window.console) console.warn('文字放送：1行に収まりません →', it.text);
+  }
+
+  function runBar(sec){
+    bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth;
+    bar.style.transition = 'transform ' + sec + 's linear'; bar.style.transform = 'scaleX(1)';
+  }
+
+  function show(i, instant){
+    clearTimeout(timer);
+    idx = (i + items.length) % items.length;
+    var it = items[idx];
+    var swap = function(){
+      render();
+      msg.classList.remove('out'); head.classList.remove('out');
+      if (items.length > 1) { runBar(it.seconds); timer = setTimeout(function(){ show(idx + 1); }, it.seconds * 1000); }
+      report();
+    };
+    if (instant) { swap(); return; }
+    var headChange = head.textContent !== it.heading;
+    msg.classList.add('out'); if (headChange) head.classList.add('out');
+    timer = setTimeout(swap, 380);
+  }
+
+  load(window.KV_SPLIT);
+  measureAll();
+  show(0, true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measureAll(); render(); });
+
+  /* 設定ファイルが変わったら、次の切り替えから新しい内容で（最初のお知らせから） */
+  var lastCfg = JSON.stringify(window.KV_SPLIT && window.KV_SPLIT.ticker);
+  KV.watchConfig(function(cfg){
+    var now = JSON.stringify(cfg && cfg.ticker);
+    if (now === lastCfg) return;
+    lastCfg = now; load(cfg); measureAll(); show(0);
+  }, 10);
+
+  /* 全体プレビューからの操作（次へ・前へ・状態の問い合わせ） */
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d.kv === 'next') show(idx + 1);
+    else if (d.kv === 'prev') show(idx - 1);
+    else if (d.kv === 'status') report();
+  });
+})();
+</script>
+</body>
+</html>

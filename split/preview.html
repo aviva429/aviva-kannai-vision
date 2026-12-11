@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内ビジョン 分割レイアウト 全体プレビュー</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+/* 確認用ページ（パソコンで開く）。1920×1080 の画面に5枠を実寸で並べ、窓に合わせて縮小表示する。
+   店頭には登録しない（SPG には header.html・ticker.html と既存ページを個別に登録する） */
+html,body{margin:0;height:100%;background:#2a2c33;overflow:hidden;font-family:'KVS Noto','KV Noto','Noto Sans JP','Hiragino Sans','Meiryo',sans-serif;color:#e8e9ee}
+*{box-sizing:border-box}
+#bar{position:fixed;left:0;right:0;top:0;height:132px;padding:10px 16px;background:#16171b;border-bottom:1px solid #3a3c44;display:flex;gap:22px;align-items:flex-start;font-size:13px;z-index:10}
+.grp{display:flex;flex-direction:column;gap:6px;min-width:0}
+.grp h3{margin:0;font-size:12px;font-weight:700;color:#9a9daa;letter-spacing:1px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:13px;padding:6px 11px;border-radius:6px;border:1px solid #4a4d57;background:#24262c;color:#e8e9ee;cursor:pointer}
+button:hover{border-color:#8a8d98}
+button.on{background:#E60012;border-color:#E60012;color:#fff;font-weight:700}
+.note{font-size:12px;color:#9a9daa;line-height:1.45;max-width:440px}
+.ok{color:#5fd38a}.ng{color:#ff6b6b}
+#tlist{list-style:none;margin:0;padding:0;font-size:12px;line-height:1.5;max-width:560px;max-height:84px;overflow:auto}
+#tlist li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;border-radius:3px}
+#tlist li.cur{background:#3a2a2c}
+#view{position:fixed;left:0;right:0;top:132px;bottom:0}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#000;overflow:hidden;box-shadow:0 0 0 1px #555}
+#stage iframe{position:absolute;border:0;display:block;background:#000}
+#guide{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;display:none;z-index:5}
+.showguide #guide{display:block}
+.g{position:absolute;border:3px dashed #00e5ff}
+.g span{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.78);color:#00e5ff;font:700 26px/1.3 'KVS Mont',monospace,sans-serif;padding:4px 10px;border-radius:4px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="bar">
+  <div class="grp">
+    <h3>時計の表示</h3>
+    <div class="row">
+      <button data-mode="existing">既存画面の時計（初期値）</button>
+      <button data-mode="header">上帯に集約</button>
+      <button data-mode="both">両方（比較用）</button>
+    </div>
+    <div class="note" id="clockNote"></div>
+  </div>
+  <div class="grp">
+    <h3>文字放送</h3>
+    <div class="row"><button id="prev">◀ 前へ</button><button id="next">次へ ▶</button><span id="tpos" class="note"></span></div>
+    <ul id="tlist"></ul>
+  </div>
+  <div class="grp">
+    <h3>寸法</h3>
+    <div class="row"><button id="gbtn">枠と寸法を表示</button><button id="reload">全体を再読み込み</button></div>
+    <div class="note" id="dimNote"></div>
+  </div>
+</div>
+<div id="view">
+  <div id="stage">
+    <iframe id="fHeader"  style="left:0;top:0;width:1920px;height:180px"></iframe>
+    <iframe id="fMain"    style="left:0;top:180px;width:1280px;height:720px" allow="autoplay"></iframe>
+    <iframe id="fWeather" style="left:1280px;top:180px;width:640px;height:360px"></iframe>
+    <iframe id="fFloor"   style="left:1280px;top:540px;width:640px;height:360px"></iframe>
+    <iframe id="fTicker"  style="left:0;top:900px;width:1920px;height:180px"></iframe>
+    <div id="guide"></div>
+  </div>
+</div>
+<script src="kv-split.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  var KV = window.KV, cfg = window.KV_SPLIT || {}, P = cfg.preview || {};
+  var base = KV.param('base') || P.base || '../';
+  var $ = function(id){ return document.getElementById(id); };
+  var F = { header: $('fHeader'), main: $('fMain'), weather: $('fWeather'), floor: $('fFloor'), ticker: $('fTicker') };
+  var NAMES = { header: '上帯', main: 'メイン（まとめ再生）', weather: '右上（天気予報）', floor: '右下（フロア案内）', ticker: '文字放送' };
+  var mode = KV.param('mode') || (cfg.header && cfg.header.clock ? 'header' : 'existing');
+
+  /* 窓に合わせて 1920×1080 を縮小 */
+  var stage = $('stage'), view = $('view'), K = 1;
+  function fit(){
+    var W = view.clientWidth - 24, H = view.clientHeight - 24;
+    K = Math.min(W / 1920, H / 1080);
+    stage.style.transform = 'translate(' + ((view.clientWidth - 1920 * K) / 2) + 'px,' + ((view.clientHeight - 1080 * K) / 2) + 'px) scale(' + K + ')';
+  }
+  addEventListener('resize', fit); fit();
+
+  function url(p, noclock){
+    var u = /^https?:|^\//.test(p) ? p : base + p;
+    return noclock ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'noclock=1' : u;
+  }
+  F.ticker.src = 'ticker.html';
+
+  /* ---------- 時計 ----------
+     上帯の時計は header.html?clock=1/0、既存ページの時計は URL の noclock=1 で隠す（SPG に登録するときと同じURL） */
+  var NOTE = {
+    existing: '上帯：時計なし（header.html）／既存画面：時計あり。<br>config.js の clock:false の運用（初期値）。',
+    header:   '上帯：時計あり（header.html?clock=1）／既存画面：<span class="ok">時計なし</span>（各URLに &amp;noclock=1）。<br>SPG でもこのURLで登録すると同じ表示になります。',
+    both:     '上帯：時計あり／既存画面：時計あり。重なり・見え方の比較用。'
+  };
+  function setMode(m){
+    mode = m;
+    [].forEach.call(document.querySelectorAll('[data-mode]'), function(b){ b.classList.toggle('on', b.getAttribute('data-mode') === m); });
+    var nc = m === 'header';
+    F.header.src  = 'header.html?clock=' + (m === 'existing' ? '0' : '1');
+    var u = { main: url(P.main || 'index.html?lite=1', nc), weather: url(P.weather || 'p/weather/index.html?lite=1', nc), floor: url(P.floor || 'floor/index.html', nc) };
+    ['main', 'weather', 'floor'].forEach(function(k){ if (F[k].getAttribute('src') !== u[k]) F[k].src = u[k]; });
+    $('clockNote').innerHTML = NOTE[m];
+  }
+  [].forEach.call(document.querySelectorAll('[data-mode]'), function(b){
+    b.onclick = function(){ setMode(b.getAttribute('data-mode')); };
+  });
+  setMode(mode);
+
+  /* ---------- 文字放送 ---------- */
+  $('next').onclick = function(){ F.ticker.contentWindow.postMessage({ kv: 'next' }, '*'); };
+  $('prev').onclick = function(){ F.ticker.contentWindow.postMessage({ kv: 'prev' }, '*'); };
+  addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d.kv !== 'ticker') return;
+    $('tpos').textContent = (d.index + 1) + ' / ' + d.total + ' 件目を表示中';
+    $('tlist').innerHTML = (d.items || []).map(function(it, i){
+      var fitTxt = it.over ? '<span class="ng">✕ 1行に収まりません（' + it.size + 'px まで縮小）</span>'
+                           : '<span class="ok">✓ ' + it.size + 'px</span>';
+      return '<li class="' + (i === d.index ? 'cur' : '') + '">' + (i + 1) + '. ' + fitTxt + '　' + it.seconds + '秒　【' + KV.esc(it.heading) + '】' + KV.esc(it.text) +
+             '　<span class="note">幅 ' + Math.round(it.width) + ' / ' + Math.round(it.room) + 'px</span></li>';
+    }).join('');
+  });
+  F.ticker.onload = function(){ F.ticker.contentWindow.postMessage({ kv: 'status' }, '*'); };
+
+  /* ---------- 寸法 ---------- */
+  function dims(){
+    var g = $('guide'), all = true, html = '';
+    g.innerHTML = '';
+    ['header', 'main', 'weather', 'floor', 'ticker'].forEach(function(k){
+      var f = F[k], x = f.offsetLeft, y = f.offsetTop, w = f.offsetWidth, h = f.offsetHeight;
+      var r = Math.abs(w / h - 16 / 9) < 0.001 ? '　16:9' : '';
+      var d = document.createElement('div'); d.className = 'g';
+      d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px';
+      d.innerHTML = '<span>' + NAMES[k] + '　' + w + '×' + h + '　(' + x + ', ' + y + ')' + r + '</span>';
+      g.appendChild(d);
+    });
+    var ok = F.main.offsetWidth / F.main.offsetHeight, ws = F.weather.offsetWidth / F.weather.offsetHeight, fl = F.floor.offsetWidth / F.floor.offsetHeight;
+    var all169 = [ok, ws, fl].every(function(v){ return Math.abs(v - 16 / 9) < 0.001; });
+    $('dimNote').innerHTML = '画面 1920×1080 ／ 表示倍率 ' + Math.round(K * 100) + '%<br>中央3枠の16:9：' + (all169 ? '<span class="ok">✓ 維持</span>' : '<span class="ng">✕</span>');
+  }
+  $('gbtn').onclick = function(){ document.body.classList.toggle('showguide'); this.classList.toggle('on'); dims(); };
+  $('reload').onclick = function(){ location.reload(); };
+  if (KV.param('guide') === '1') { document.body.classList.add('showguide'); $('gbtn').classList.add('on'); }
+  dims(); addEventListener('resize', dims);
+})();
+</script>
+</body>
+</html>

@@ -19,6 +19,11 @@ index.html?lite=1 を SPG に登録すると軽量版で再生します。番組
 ・新台カウントダウンは黒い幕なしで、導入日・台数・キャラを常に表示。動きは残り日数の数字だけ（8秒に1回、transform:scaleで軽く弾む）。黒い幕と「最初は隠す」状態は通常版のときだけJavaScriptが付けるので、JavaScriptが動かなくても導入日と台数は見える
 共通処理は lite.js にあります（血液型占い・カウントダウンは各ページ内に「軽量版」の印をつけて記載）。
 
+■ 分割レイアウト（上帯・文字放送）
+split/ フォルダ。上帯 split/header.html、文字放送 split/ticker.html、確認用 split/preview.html。
+編集は split/config.js だけ。詳しくは split/README.txt。
+既存ページ（まとめ再生・各番組・フロア案内）は URL に noclock=1 を付けると時計を隠します（上帯に時刻を集約するとき用）。
+
 ■ フォルダ構成
 index.html        … 再生プレーヤー（番組の順番・切替演出・時計・夜モード）
 playlist.js       … 番組の順番と表示秒数（時間帯ごと）

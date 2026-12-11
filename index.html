@@ -87,6 +87,8 @@ html.lite #lb{display:block;position:absolute;inset:0;z-index:5;opacity:0;visibi
 {
 const P = window.KV_PLAYLIST || {items:{},order:[]};
 const LITE = /[?&]lite=1(&|$)/.test(location.search);
+/* 分割レイアウト用：?noclock=1 のときは番組ページにも noclock=1 を渡し、番組画面の時計を隠す */
+const NOCLOCK = /[?&]noclock=1(&|$)/.test(location.search) ? '&noclock=1' : '';
 if (LITE) document.documentElement.classList.add('lite');
 const $ = id => document.getElementById(id);
 const st = $('stage'), tr = $('tr');
@@ -196,7 +198,7 @@ function load(frame, item){
     frame.onload = fin; setTimeout(fin, 3500);
     /* 軽量版：同じ1時間のあいだはブラウザに保存したページを使い、時間が変わったら読み直す（血液型占いなど、ページ自体の更新も1時間以内に反映） */
     const t = jst();
-    frame.src = LITE ? item.path + '?once=1&lite=1&h=' + t.date.replace(/-/g,'') + String(t.h).padStart(2,'0') : item.path + '?once=1&t=' + Date.now();
+    frame.src = (LITE ? item.path + '?once=1&lite=1&h=' + t.date.replace(/-/g,'') + String(t.h).padStart(2,'0') : item.path + '?once=1&t=' + Date.now()) + NOCLOCK;
   });
 }
 
@@ -272,7 +274,7 @@ function loadLite(frame, item){
     let done = false; const fin = ok => { if (!done){ done = true; res(ok); } };
     frame.onload = () => fin(true); setTimeout(() => fin(false), 20000);
     const t = jst();
-    frame.src = item.path + '?once=1&lite=1&h=' + t.date.replace(/-/g,'') + String(t.h).padStart(2,'0');
+    frame.src = item.path + '?once=1&lite=1&h=' + t.date.replace(/-/g,'') + String(t.h).padStart(2,'0') + NOCLOCK;
   });
 }
 const lb = $('lb');

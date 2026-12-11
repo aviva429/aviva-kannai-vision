@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内ビジョン 上帯（1920×180）</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+/* 上帯 1920×180。SPG の枠の大きさに合わせて比率を保って拡大縮小する
+   黒系の背景＋アビバ赤。左に白いAVIVAロゴと「関内ビジョン」、右に赤い斜めパネルとアビわん。
+   時計オン（?clock=1 か config.js の clock:true）のときだけ右端に時計を出し、アビわんはその左へ移る */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#stage{position:absolute;left:0;top:0;width:1920px;height:180px;overflow:hidden;transform-origin:0 0;
+  background:linear-gradient(180deg,#1a1a20 0%,#0b0b0e 70%,#060607 100%);color:#fff;
+  font-family:'KVS Noto','KV Noto','Noto Sans JP','Noto Sans CJK JP',sans-serif}
+/* 下の赤いライン */
+#stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:#E60012;z-index:4}
+/* 左端の赤い縦帯 */
+.edge{position:absolute;left:0;top:0;width:14px;height:180px;background:#E60012}
+
+.brand{position:absolute;left:66px;top:0;height:174px;display:flex;align-items:center}
+.logo{display:flex;flex-direction:column;align-items:flex-start}
+.logo img{display:block;height:64px;width:284px}
+.logo i{display:block;margin-top:12px;font:800 19px/1 'KVS Mont','Montserrat',sans-serif;font-style:normal;letter-spacing:7.6px;color:#fff;white-space:nowrap}
+.vl{width:6px;height:100px;background:#E60012;margin:0 44px 0 46px}
+.title{font-weight:900;font-size:82px;line-height:1;letter-spacing:8px;white-space:nowrap;padding-bottom:4px}
+
+/* 右側：赤い斜めパネル＋アビわん */
+.panel{position:absolute;top:0;height:180px;left:1590px;width:420px;background:linear-gradient(180deg,#ff1a2b 0%,#E60012 55%,#b5000e 100%);
+  transform:skewX(-20deg);transform-origin:0 100%;z-index:1}
+.panel::before{content:"";position:absolute;left:-46px;top:0;width:18px;height:180px;background:#E60012;opacity:.55}
+.panel::after{content:"";position:absolute;left:-82px;top:0;width:10px;height:180px;background:#E60012;opacity:.3}
+.abiwan{position:absolute;top:12px;left:1648px;width:210px;height:280px;z-index:2}
+
+/* 時計（右端）。時計オンのときだけ表示 */
+.clock{position:absolute;right:58px;top:0;height:174px;width:300px;display:none;flex-direction:column;align-items:flex-end;justify-content:center;z-index:3}
+.clock .d{font-weight:700;font-size:30px;line-height:1;color:#B9BCC6;letter-spacing:1px;margin-bottom:10px;white-space:nowrap}
+.clock .t{font:900 94px/1 'KVS Mont','Montserrat',sans-serif;letter-spacing:1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.clock .t span{display:inline-block;margin:0 3px;color:#E60012;position:relative;top:-6px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.nodate .clock .d{display:none}
+
+html.clock-on .clock{display:flex}
+html.clock-on .panel{left:1228px;width:300px}
+html.clock-on .panel::before{left:auto;right:-46px}
+html.clock-on .panel::after{left:auto;right:-82px}
+html.clock-on .abiwan{left:1262px}
+@media (prefers-reduced-motion:reduce){.clock .t span{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="edge"></div>
+  <div class="brand">
+    <div class="logo"><img src="img/aviva-logo-white.png" alt="AVIVA"><i>KANNAI VISION</i></div>
+    <div class="vl"></div>
+    <div class="title" id="title">関内ビジョン</div>
+  </div>
+  <div class="panel"></div>
+  <img class="abiwan" src="img/abiwan.png" alt="">
+  <div class="clock" id="clock"><div class="d" id="cd"></div><div class="t" id="ct">--<span>:</span>--</div></div>
+</div>
+<script src="kv-split.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  var KV = window.KV, root = document.documentElement;
+  KV.fit(document.getElementById('stage'), 1920, 180);
+  var WD = ['日','月','火','水','木','金','土'];
+  var cd = document.getElementById('cd'), ct = document.getElementById('ct');
+  var last = '';
+  function tick(){
+    var j = KV.jst();
+    var t = (j.h < 10 ? '0' : '') + j.h + '<span>:</span>' + (j.mi < 10 ? '0' : '') + j.mi;
+    if (t !== last) { ct.innerHTML = t; last = t; }
+    cd.textContent = j.mo + '/' + j.d + '（' + WD[j.w] + '）';
+  }
+  function apply(cfg){
+    var h = (cfg && cfg.header) || {};
+    document.getElementById('title').textContent = h.title || '関内ビジョン';
+    var p = KV.param('clock');
+    var on = p === null ? !!h.clock : (p === '1' || p === 'true' || p === 'on');
+    root.classList.toggle('clock-on', on);
+    root.classList.toggle('nodate', h.clockDate === false);
+    tick();
+  }
+  apply(window.KV_SPLIT);
+  setInterval(tick, 1000);
+  KV.watchConfig(apply, 10);
+})();
+</script>
+</body>
+</html>
