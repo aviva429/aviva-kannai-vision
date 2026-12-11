@@ -72,6 +72,10 @@ h1 span{color:#E60012}
 .sm{font-size:26px;font-weight:700;color:#4A4F5C;flex:none}
 .tag{font-size:24px;background:#E60012;color:#fff;border-radius:999px;padding:2px 14px;flex:none}
 .vl{font-size:30px;font-weight:700;white-space:nowrap}.vl .num{font-size:52px}
+/* 順位欄（「年間1位」など）：日本語は作品名と同じ日本語フォント（KV Noto）で表示し、数字だけ Montserrat にそろえる。
+   Montserrat には日本語が無く、日本語フォントの無い機器（SPG）では四角になっていたため */
+.vl .num{font-family:'KV Noto','Noto Sans JP','Noto Sans CJK JP',sans-serif;font-weight:900}
+.vl .num .dg{font-family:'Montserrat','KV Noto','Noto Sans JP',sans-serif}
 #note{font-size:28px;font-weight:700;color:#4A4F5C;line-height:1.4;padding-left:138px;min-height:40px;opacity:0;transition:opacity .6s}
 #note.on{opacity:1}
 #empty{display:none;flex:1;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:#4A4F5C}
@@ -104,6 +108,7 @@ h1 span{color:#E60012}
 const D = window.KV_RANK || {topics:[]};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const digits = h => String(h).replace(/\d[\d,.]*/g, m => '<span class="dg">' + m + '</span>');   // 数字だけ Montserrat
 const fmt = v => typeof v === 'number' ? v.toLocaleString('ja-JP', {maximumFractionDigits: 2}) : esc(v);
 const HL = D.highlight || [];
 const CROWN = `<svg class="crown" viewBox="0 0 100 70"><path d="M8 60 L4 16 L28 36 L50 6 L72 36 L96 16 L92 60 Z" fill="#FFC21A" stroke="#C98A00" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="6" r="6" fill="#FFC21A"/><rect x="8" y="58" width="84" height="10" rx="3" fill="#E8A800"/></svg>`;
@@ -138,7 +143,7 @@ function show(){
     const hl = HL.includes(it.name);
     return `<div class="r r${i+1}${hl?' hl':''}" id="r${i}"><div class="rk">${i===0?CROWN:''}<b>${i+1}</b><i>位</i></div>
       <div class="bar"><div class="fill" data-w="${Math.max(8,(+it.value||0)/max*100)}"></div>
-      <div class="bt"><div class="nm">${esc(it.name)}${it.sub?'<span class="sm">'+esc(it.sub)+'</span>':''}${hl?'<span class="tag">'+esc(D.hlLabel||'横浜')+'</span>':''}</div><div class="vl"><span class="num">${it.disp!=null?esc(it.disp):fmt(it.value)}</span>${esc(t.unit||'')}</div></div></div></div>`;
+      <div class="bt"><div class="nm">${esc(it.name)}${it.sub?'<span class="sm">'+esc(it.sub)+'</span>':''}${hl?'<span class="tag">'+esc(D.hlLabel||'横浜')+'</span>':''}</div><div class="vl"><span class="num">${digits(it.disp!=null?esc(it.disp):fmt(it.value))}</span>${esc(t.unit||'')}</div></div></div></div>`;
   }).join('');
   $('note').textContent = t.note || ''; $('note').classList.remove('on');
   for (let k = its.length-1, n = 0; k >= 0; k--, n++){
