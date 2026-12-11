@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>関内アビバビジョン | COUNTDOWN</title>
+    <style>
+    * {
+      box-sizing:border-box;
+    }
+
+    @font-face {
+      font-family: 'Oswald';
+      src: url('./Oswald-VariableFont_wght.ttf') format('truetype');
+      font-weight: 200 700;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: 'Barlow Condensed';
+      src: url('./BarlowCondensed-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-style: normal;
+    }
+
+    html,body {
+      margin:0;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+      background:#030914;
+      color:#fff;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+    }
+
+    body {
+      display:grid;
+      place-items:center;
+    }
+
+    .screen {
+      width:100%;
+      height:100%;
+      position:relative;
+      isolation:isolate;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:5vh;
+      background: #000 url('./BG.jpg') center center / cover no-repeat;
+      padding-bottom: 7vh;
+    }
+
+    .title-image {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 70vw;
+      max-height: 15vh;
+      margin: 0 auto;
+      object-fit: contain;
+    }
+
+    .tl {
+      top:4%;
+      left:4%;
+      border-width:3px 0 0 3px;
+    }
+
+    .tr {
+      top:4%;
+      right:4%;
+      border-width:3px 3px 0 0;
+    }
+
+    .bl {
+      bottom:4%;
+      left:4%;
+      border-width:0 0 3px 3px;
+    }
+
+    .br {
+      bottom:4%;
+      right:4%;
+      border-width:0 3px 3px 0;
+    }
+
+    .eyebrow {
+      font:700 min(1vw,1.8vh) Arial,sans-serif;
+      letter-spacing:.45em;
+      color:#62d8ff;
+      text-align:center;
+      margin-bottom:1.8vh;
+    }
+
+    .count {
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      gap:1.2vw;
+      width:91%;
+      padding:4vh 3vw;
+      border-top: 1px solid #ffffff66;
+      border-bottom: 1px solid #ffffff66;
+      background: transparent;
+    }
+
+    .unit {
+      flex:1;
+      min-width:0;
+      text-align:center;
+    }
+
+    .num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: min(15vw, 27vh);
+      font-weight: 800;
+      line-height:1;
+      letter-spacing: 0.05em;
+      font-variant-numeric:tabular-nums;
+      text-shadow: 0 4px 16px #00000080;
+    }
+
+    .sep {
+      font: 500 min(8vw, 14vh) 'Oswald', sans-serif;
+      color: #fff;
+      line-height:1.7;
+    }
+
+    .label {
+      font: 500 min(1.8vw, 3.2vh) 'Oswald', sans-serif;
+      letter-spacing:.3em;
+      color: #fff;
+      margin-top:2vh;
+      text-shadow: 0 4px 16px #00000080;
+    }
+
+    .bottom {
+      font-family: 'Oswald', sans-serif;
+      font-size:min(2vw,8.5vh);
+      font-weight:500;
+      letter-spacing:.19em;
+      margin:0;
+      text-shadow:0 0 20px #00baff77;
+      text-align:center;
+    }
+
+    @keyframes scan {
+      to {
+        background-position:0 200%;
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .scan {
+        animation:none;
+      }
+    }
+
+    .full {
+      position:absolute;
+      right:1%;
+      bottom:1%;
+      background:#0d2237;
+      color:#a6eaff;
+      border:1px solid #32627b;
+      padding:6px 10px;
+      cursor:pointer;
+      opacity:0;
+      transition:opacity .2s;
+    }
+
+    .full:hover,.full:focus {
+      opacity:1;
+    }
+    </style>
+  </head>
+  <body>
+    <main class="screen">
+<header>
+  <img src="AVIVA_LOGO_W.png" alt="関内アビバビジョン" class="title-image">
+</header>
+<section class="count" aria-label="カウントダウン">
+<div class="unit">
+  <div class="num" id="d">--</div>
+  <div class="label">DAYS</div>
+</div>
+<div class="sep">:</div>
+<div class="unit">
+  <div class="num" id="h">--</div>
+  <div class="label">HOURS</div>
+</div>
+<div class="sep">:</div>
+<div class="unit">
+  <div class="num" id="m">--</div>
+  <div class="label">MINUTES</div>
+</div>
+<div class="sep">:</div>
+<div class="unit">
+  <div class="num" id="s">--</div>
+  <div class="label">SECONDS</div>
+</div>
+</section>
+<h2 class="bottom">2012.12.21 ANNIVERSARY</h2>
+<button class="full" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">全画面</button>
+</main>
+<script>
+    // カウントダウン終了日時（日本時間）
+    const target = Date.parse('2026-12-21T09:00:00+09:00');
+    const ids = ['d', 'h', 'm', 's'];
+
+    function tick() {
+      const t = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+      const values = [
+        Math.floor(t / 86400),
+        Math.floor(t / 3600) % 24,
+        Math.floor(t / 60) % 60,
+        t % 60
+      ];
+
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id);
+        const v = String(values[i]).padStart(2, '0');
+
+        if (el.textContent !== v) {
+          el.textContent = v;
+        }
+      });
+    }
+
+    tick();
+    function updateCountdown() {
+    tick();
+
+    setTimeout(
+        updateCountdown,
+        1000 - (Date.now() % 1000)
+    );
+}
+
+updateCountdown();
+    document.addEventListener('visibilitychange', tick);
+    </script>
+</body>
+</html>
