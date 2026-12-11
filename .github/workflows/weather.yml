@@ -13,7 +13,9 @@ on:
     - cron: '13 9 * * *'    # 18:13
   push:
     branches: [main]
-    paths: ['tools/update_weather.py', '.github/workflows/weather.yml']
+    # tools/weather-kick.txt は Claude の定期作業（6:37・17:47）が時刻を書いて、この自動更新をすぐ起動するためのファイル
+    # （GitHub の予約実行は混雑で1時間以上遅れることがあるため）
+    paths: ['tools/update_weather.py', '.github/workflows/weather.yml', 'tools/weather-kick.txt']
   workflow_dispatch:
 permissions:
   contents: write
