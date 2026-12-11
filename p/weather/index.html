@@ -75,7 +75,8 @@ h1 span{color:#E60012}
 .day .t{font-size:30px}.day .t .num{font-size:40px}
 .day .p{font-size:24px;font-weight:700;color:#4A4F5C}
 .wi{overflow:visible}
-.spin{transform-origin:50% 50%;animation:spin 24s linear infinite}
+/* 太陽の光線は太陽の中心（このグループの座標 0,0）を軸に回す。50% 50% だと太陽から離れた点が軸になり、光線がアイコンの外まで飛び回っていた */
+.spin{transform-box:view-box;transform-origin:0 0;animation:spin 24s linear infinite}
 .bob{animation:bob 4s ease-in-out infinite}
 .drop{animation:drop 1.2s linear infinite}
 .flake{animation:flake 2.4s linear infinite}
