@@ -20,18 +20,21 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;transform-origin:center center;font-family:'KV Noto','Noto Sans JP',sans-serif;color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 /* 軽量版（?lite=1）：重い演出レイヤーは使わず、毎回「次の番組名＋アビわん」の帯（約0.8秒・opacityのフェードだけ）で切り替える */
-html.lite .fr{visibility:visible;opacity:0;transition:opacity .3s linear}
-html.lite .fr.on{opacity:1}
+/* 番組画面同士のフェードはなし。切り替え画面（#lb）が完全に覆っている間に差し替える */
+html.lite .fr{visibility:hidden;opacity:1;transition:none}
+html.lite .fr.on{visibility:visible}
 html.lite #tr{display:none!important}
 html.lite #bar{width:100%!important;transform-origin:0 50%;transform:scaleX(0)}
+/* 切り替え画面：濃紺の全画面に「次の番組」と番組名（一番大きく）、右にアビわん。opacity だけを動かす */
 #lb{display:none}
-html.lite #lb{display:block;position:absolute;inset:0;opacity:0;will-change:opacity;pointer-events:none}
-#lb .bd{position:absolute;left:0;right:0;top:420px;height:250px;background:var(--lcat,#E60012);border-top:8px solid #fff;border-bottom:8px solid #fff;display:flex;align-items:center;padding-left:96px}
-#lb .bd::before{content:"";position:absolute;left:0;top:0;bottom:0;width:36px;background:#E60012}
-#lb .lb2{display:flex;align-items:center;gap:18px;font:900 32px/1 'Montserrat',sans-serif;letter-spacing:5px;margin-bottom:14px}
-#lb .lb2 i{font-style:normal;background:#fff;color:var(--lcat,#E60012);padding:9px 22px;border-radius:999px;letter-spacing:4px}
-#lb .ti{font-size:116px;font-weight:900;line-height:1.1;letter-spacing:4px;white-space:nowrap}
-#lb img{position:absolute;right:150px;top:250px;height:440px;width:331px}
+html.lite #lb{display:block;position:absolute;inset:0;z-index:5;opacity:0;visibility:hidden;will-change:opacity;pointer-events:none;
+  background:radial-gradient(900px 700px at 1500px 620px,#1d3266,transparent 70%),#0b1838}
+#lb .tx{position:absolute;left:150px;top:0;bottom:0;width:1060px;display:flex;flex-direction:column;justify-content:center}
+#lb .nx{display:flex;align-items:center;gap:22px;font-size:58px;font-weight:900;color:#fff;letter-spacing:6px;margin-bottom:34px}
+#lb .nx::before{content:"";width:14px;height:64px;background:#E60012}
+#lb .ti{font-weight:900;line-height:1.15;letter-spacing:6px;color:#fff;white-space:nowrap}
+#lb .ln{height:8px;width:180px;background:var(--lcat,#E60012);margin-top:40px}
+#lb img{position:absolute;right:130px;bottom:90px;height:800px;width:602px}
 </style>
 </head>
 <body>
@@ -75,7 +78,7 @@ html.lite #lb{display:block;position:absolute;inset:0;opacity:0;will-change:opac
  <div id="nxt"><div class="lb"><i>NEXT</i><span id="nEn"></span></div><div class="ti" id="nTi"></div></div>
  <div id="ab"><img src="abiwan.png" alt=""></div>
 </div>
-<div id="lb"><div class="bd"><div><div class="lb2"><i>NEXT</i><span id="lbEn"></span></div><div class="ti" id="lbTi"></div></div></div><img id="lbAb" src="abiwan.png" alt=""></div>
+<div id="lb"><div class="tx"><div class="nx">次の番組</div><div class="ti" id="lbTi"></div><div class="ln"></div></div><img id="lbAb" src="abiwan.png" alt=""></div>
 <div id="hud"><div id="chip"><b>NEXT</b><span class="dot"></span><span id="chipT"></span></div><div id="bar"></div></div>
 
 </div></div>
@@ -276,17 +279,37 @@ const lb = $('lb');
 const abReady = Promise.race([wait(6000),   // アビわんを先に読み込んでおく（6秒たったら待たずに進む）
   new Promise(r => { const im = $('lbAb'); if (im.complete && im.naturalWidth) r(); else { im.onload = im.onerror = () => r(); } })
     .then(() => { const im = $('lbAb'); return im.decode ? im.decode().catch(() => {}) : null; })]);
-/* 帯のフェード：opacity の切り替え（CSSのtransition）だけで行い、進行はタイマーで待つ
-   （アニメーション完了の通知を待つと、画面の描画が止まったときに切り替えが進まなくなるため） */
-function fadeBand(to, ms){
-  lb.style.transition = 'opacity ' + ms + 'ms linear';
-  lb.style.opacity = to;
-  return wait(ms + 30);
-}
-function setBand(it){
+/* 切り替え画面の表示・非表示：opacity の切り替え（CSSのtransition）だけで行い、進行はタイマーで待つ。
+   アニメーションが効かない機器では一瞬で切り替わるだけで、最後は必ず visibility:hidden にして画面に残さない */
+function showCover(it){
   st.style.setProperty('--lcat', it.color || '#E60012');
-  $('lbTi').textContent = it.title; $('lbEn').textContent = it.en || '';
-  const L = it.title.length; $('lbTi').style.fontSize = (L > 9 ? 96 : 116) + 'px';
+  $('lbTi').textContent = it.title;
+  $('lbTi').style.fontSize = Math.min(170, Math.floor(960 / Math.max(1, it.title.length) - 8)) + 'px';   // 文字数に合わせて、アビわんにかからない一番大きいサイズ
+  lb.style.transition = 'none'; lb.style.opacity = 0; lb.style.visibility = 'visible';
+  void lb.offsetWidth;
+  lb.style.transition = 'opacity 150ms linear'; lb.style.opacity = 1;
+  return wait(170);
+}
+function hideCover(){
+  lb.style.transition = 'opacity 150ms linear'; lb.style.opacity = 0;
+  return wait(170).then(() => { lb.style.visibility = 'hidden'; lb.style.transition = 'none'; });
+}
+/* 軽量版の表示秒数：切り替えの時間も含めて1周が cycle 秒（5分）に収まるよう、
+   中身で決まる番組（ニュース・イベント・ランキング）の秒数を同じ割合で縮める。
+   fill（天気）は最低秒数、keep（血液型占い・カウントダウン）は元の秒数のまま */
+const SWITCH = 1.6;   // 1回の切り替えにかかる目安（読み込み＋切り替え画面）
+function liteSec(id){
+  const L = list(), cyc = P.cycle || 300, it = x => P.items[x];
+  const base = x => cache[x] || it(x).sec;
+  const budget = cyc - L.length * SWITCH;
+  const fills = L.filter(x => it(x).fill), keeps = L.filter(x => !it(x).fill && it(x).keep), scal = L.filter(x => !it(x).fill && !it(x).keep);
+  const fillMin = fills.reduce((a,x) => a + (it(x).min || 15), 0);
+  const keepSum = keeps.reduce((a,x) => a + base(x), 0);
+  const scalSum = scal.reduce((a,x) => a + base(x), 0);
+  const k = scalSum ? Math.min(1, Math.max(0, budget - fillMin - keepSum) / scalSum) : 1;
+  if (it(id).fill) return Math.max(it(id).min || 15, (budget - keepSum - scalSum * k - (fillMin - (it(id).min || 15))));
+  if (it(id).keep) return base(id);
+  return base(id) * k;
 }
 let fails = 0;
 async function stepLite(first){
@@ -299,18 +322,16 @@ async function stepLite(first){
   }
   fails = 0;
   await abReady;
-  setBand(s.item);
   if (!first) freeze(old);                        // 切り替え演出に入ったら旧番組の動きを止める
   $('hud').style.opacity = 0;
-  await fadeBand(1, 200);                         // 帯（番組名＋アビわん）を0.2秒で表示
-  old.style.zIndex = 1; nf.style.zIndex = 2;
-  nf.classList.add('on');                         // 帯の後ろで画面を切り替え（0.3秒）
+  await showCover(s.item);                        // 切り替え画面を約0.15秒で表示（完全に覆う）
+  nf.classList.add('on'); old.classList.remove('on');   // 覆っている間に番組を差し替え（フェードなし）
+  old.src = 'about:blank';
   cur = 1 - cur;
-  let sec = s.item.fill ? fillSec(s.id, s.item) : (need(s.id, nf) || s.item.sec);
-  if (!s.item.fill) cache[s.id] = sec;
-  await wait(400);
-  await fadeBand(0, 200);                         // 帯を0.2秒で消す（表示は合計約0.8秒）
-  old.classList.remove('on'); old.src = 'about:blank';
+  if (!s.item.fill) cache[s.id] = need(s.id, nf) || s.item.sec;   // 中身から必要な秒数を測る
+  const sec = liteSec(s.id);
+  await wait(700);                                // 約0.7秒見せる
+  await hideCover();                              // 約0.15秒で消す
   hud(s.item, s.next, sec);
   setTimeout(() => stepLite(false), Math.max(8, sec) * 1000);
 }
