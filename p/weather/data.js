@@ -10,7 +10,7 @@ window.KV_WEATHER = {
   updated: "2026-12-13 06:08",
   issued: "12/13 5時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "きょうは夜は雨の予報です。傘をお持ちください。週末は雨の心配が少なめです。",
+  comment: "きょうはくもりで、夜遅くから雨の予報です。お帰りが遅い方は傘をお持ちください。あすの朝も雨で、北風が冷たくなりそうです。",
   days: [
     { date: "2026-12-13", weather: "くもり 夜遅く雨", icon: "cloud", sub: "rain", high: 12, low: null, pop: [null, 0, 10, 70], wind: "北の風" },
     { date: "2026-12-14", weather: "雨 昼過ぎからくもり", icon: "rain", sub: "cloud", high: 10, low: 7, pop: [90, 80, 30, 20], wind: "北の風 日中 やや強く" },
