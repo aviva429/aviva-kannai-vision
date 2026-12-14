@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../fonts.css">
 <style>
 /* 上帯 1920×180。SPG の枠の大きさに合わせて比率を保って拡大縮小する
-   黒系の背景＋アビバ赤。左に白いAVIVAロゴと「関内アビバビジョン」、その右に赤い縦線、右に赤い斜めパネル（アビわんは他のコンテンツと重なるため上帯には出さない）。
+   黒系の背景＋アビバ赤。左に白いAVIVAロゴと「関内アビバビジョン」、その右に赤い縦線、右に赤い斜めパネルと時計（アビわんは他のコンテンツと重なるため上帯には出さない）。
    時計オン（?clock=1 か config.js の clock:true）のときだけ右端に時計を出し、赤い斜めパネルはその左へ移る */
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 *{box-sizing:border-box}
@@ -24,27 +24,26 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .logo{display:flex;flex-direction:column;align-items:flex-start}
 .logo img{display:block;height:64px;width:284px}
 .logo i{display:block;margin-top:12px;font:800 19px/1 'KVS Mont','Montserrat',sans-serif;font-style:normal;letter-spacing:7.6px;color:#fff;white-space:nowrap}
-.vl{width:6px;height:100px;background:#E60012;margin:0 0 0 40px}
-.title{font-weight:900;font-size:76px;line-height:1;letter-spacing:4px;white-space:nowrap;padding-bottom:4px;margin-left:54px}
+/* 見出しの右の赤い線。右の赤いパネルと同じ角度で傾ける */
+.vl{width:8px;height:104px;background:#E60012;margin:0 0 0 44px;transform:skewX(-20deg)}
+.title{font-weight:900;font-size:84px;line-height:1;letter-spacing:6px;white-space:nowrap;padding-bottom:4px;margin-left:56px}
 
-/* 右側：赤い斜めパネル */
-.panel{position:absolute;top:0;height:180px;left:1590px;width:420px;background:linear-gradient(180deg,#ff1a2b 0%,#E60012 55%,#b5000e 100%);
+/* 右側：赤い斜めパネル（時計オフのときは右端の飾り） */
+.panel{position:absolute;top:0;height:180px;left:1760px;width:400px;background:linear-gradient(180deg,#ff1a2b 0%,#E60012 55%,#b5000e 100%);
   transform:skewX(-20deg);transform-origin:0 100%;z-index:1}
-.panel::before{content:"";position:absolute;left:-46px;top:0;width:18px;height:180px;background:#E60012;opacity:.55}
-.panel::after{content:"";position:absolute;left:-82px;top:0;width:10px;height:180px;background:#E60012;opacity:.3}
+.panel::before{content:"";position:absolute;left:-40px;top:0;width:16px;height:180px;background:#E60012;opacity:.55}
+.panel::after{content:"";position:absolute;left:-72px;top:0;width:9px;height:180px;background:#E60012;opacity:.3}
 
-/* 時計（右端）。時計オンのときだけ表示 */
-.clock{position:absolute;right:58px;top:0;height:174px;width:300px;display:none;flex-direction:column;align-items:flex-end;justify-content:center;z-index:3}
-.clock .d{font-weight:700;font-size:30px;line-height:1;color:#B9BCC6;letter-spacing:1px;margin-bottom:10px;white-space:nowrap}
-.clock .t{font:900 94px/1 'KVS Mont','Montserrat',sans-serif;letter-spacing:1px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.clock .t span{display:inline-block;margin:0 3px;color:#E60012;position:relative;top:-6px;animation:blink 1s steps(1) infinite}
+/* 時計（赤いパネルの上・右端）。時計オンのときだけ表示 */
+.clock{position:absolute;right:64px;top:0;height:174px;width:340px;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:3}
+.clock .d{font-weight:700;font-size:30px;line-height:1;color:#fff;opacity:.92;letter-spacing:2px;margin-bottom:10px;white-space:nowrap}
+.clock .t{font:900 96px/1 'KVS Mont','Montserrat',sans-serif;letter-spacing:1px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.clock .t span{display:inline-block;margin:0 4px;color:#fff;position:relative;top:-6px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .nodate .clock .d{display:none}
 
 html.clock-on .clock{display:flex}
-html.clock-on .panel{left:1228px;width:300px}
-html.clock-on .panel::before{left:auto;right:-46px}
-html.clock-on .panel::after{left:auto;right:-82px}
+html.clock-on .panel{left:1500px;width:600px}
 @media (prefers-reduced-motion:reduce){.clock .t span{animation:none}}
 </style>
 </head>
