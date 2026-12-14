@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>関内ビジョン 上帯（1920×180）</title>
+<title>関内アビバビジョン 上帯（1920×180）</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="../fonts.css">
 <style>
 /* 上帯 1920×180。SPG の枠の大きさに合わせて比率を保って拡大縮小する
-   黒系の背景＋アビバ赤。左に白いAVIVAロゴと「関内ビジョン」、右に赤い斜めパネルとアビわん。
+   黒系の背景＋アビバ赤。左に白いAVIVAロゴと「関内アビバビジョン」、その右に赤い縦線、右に赤い斜めパネルとアビわん。
    時計オン（?clock=1 か config.js の clock:true）のときだけ右端に時計を出し、アビわんはその左へ移る */
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 *{box-sizing:border-box}
@@ -24,8 +24,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .logo{display:flex;flex-direction:column;align-items:flex-start}
 .logo img{display:block;height:64px;width:284px}
 .logo i{display:block;margin-top:12px;font:800 19px/1 'KVS Mont','Montserrat',sans-serif;font-style:normal;letter-spacing:7.6px;color:#fff;white-space:nowrap}
-.vl{width:6px;height:100px;background:#E60012;margin:0 44px 0 46px}
-.title{font-weight:900;font-size:82px;line-height:1;letter-spacing:8px;white-space:nowrap;padding-bottom:4px}
+.vl{width:6px;height:100px;background:#E60012;margin:0 0 0 40px}
+.title{font-weight:900;font-size:76px;line-height:1;letter-spacing:4px;white-space:nowrap;padding-bottom:4px;margin-left:54px}
 
 /* 右側：赤い斜めパネル＋アビわん */
 .panel{position:absolute;top:0;height:180px;left:1590px;width:420px;background:linear-gradient(180deg,#ff1a2b 0%,#E60012 55%,#b5000e 100%);
@@ -55,8 +55,8 @@ html.clock-on .abiwan{left:1262px}
   <div class="edge"></div>
   <div class="brand">
     <div class="logo"><img src="img/aviva-logo-white.png" alt="AVIVA"><i>KANNAI VISION</i></div>
+    <div class="title" id="title">関内アビバビジョン</div>
     <div class="vl"></div>
-    <div class="title" id="title">関内ビジョン</div>
   </div>
   <div class="panel"></div>
   <img class="abiwan" src="img/abiwan.png" alt="">
@@ -79,7 +79,7 @@ html.clock-on .abiwan{left:1262px}
   }
   function apply(cfg){
     var h = (cfg && cfg.header) || {};
-    document.getElementById('title').textContent = h.title || '関内ビジョン';
+    document.getElementById('title').textContent = h.title || '関内アビバビジョン';
     var p = KV.param('clock');
     var on = p === null ? !!h.clock : (p === '1' || p === 'true' || p === 'on');
     root.classList.toggle('clock-on', on);

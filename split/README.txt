@@ -29,7 +29,7 @@
   手動ですぐ反映したいときは、GitHub の Actions →「文字放送の自動更新」→ Run workflow
 
 ■ 編集する場所（config.js）
-  header.title        上帯の見出し（関内ビジョン）
+  header.title        上帯の見出し（関内アビバビジョン）
   header.clock        上帯の時計  true＝右端に出す（初期値）／ false＝出さない
   ticker.heading      文字放送の赤い見出し（各お知らせの heading で個別に変更可）
   ticker.seconds      1件の表示秒数（各お知らせの seconds で個別に変更可）
