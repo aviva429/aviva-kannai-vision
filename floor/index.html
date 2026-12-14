@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<script>/* 分割レイアウト用：URL に noclock=1 が付いているときだけ、この画面の時計を隠す（上帯に時刻を集約する運用） */if(/[?&]noclock=1(&|$)/.test(location.search)){document.write('<style>#kvclock,#clock{display:none!important}</style>')}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>関内ビジョン フロアガイド</title>
 <meta name="claude:search" content="店頭LEDビジョン向けのフロアガイド映像ページ。1Fから4Fまでのフロアマップを、エレベーターの扉が開閉する演出で順番に切り替えて表示し、各フロアの目玉売り場をズームで見せる。白地に赤のヘッダー、右上に時刻、自動でループ再生するサイネージ。">
@@ -32,8 +31,6 @@ body{font-family:"KV Noto","Noto Sans JP",sans-serif;color:var(--ink)}
 .vl{width:5px;height:78px;background:var(--red);margin:0 36px}
 .ttl{font-weight:900;font-size:58px;letter-spacing:2px}
 .ttl small{font:800 24px Montserrat,sans-serif;color:var(--red);letter-spacing:3px;margin-left:22px;vertical-align:middle}
-.clock{margin-left:auto;font:800 64px Montserrat,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:1px}
-.clock span{animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .rl{position:absolute;left:0;top:132px;width:1920px;height:8px;background:var(--red);z-index:30}
 .ft{position:absolute;left:0;bottom:0;width:1920px;height:64px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;letter-spacing:2px;z-index:30}
@@ -42,7 +39,6 @@ body{font-family:"KV Noto","Noto Sans JP",sans-serif;color:var(--ink)}
   <div class="logo"><img src="aviva_logo.png" alt="AVIVA"><i>KANNAI VISION</i></div>
   <div class="vl"></div>
   <div class="ttl">フロアガイド<small>FLOOR GUIDE</small></div>
-  <div class="clock" id="clock">--<span>:</span>--</div>
 </header>
 <div class="rl"></div>
 <div class="ft">18歳未満の方の入店はお断りいたします　パチンコ・パチスロは適度に楽しむ遊びです</div>
@@ -183,8 +179,6 @@ const $=id=>document.getElementById(id);
 const st=$('stage'),dw=$('dwrap'),ind=$('ind'),roll=$('roll'),dig=$('dig');
 const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`};
 addEventListener('resize',fit);fit();
-const clk=()=>{const d=new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000);$('clock').innerHTML=String(d.getHours()).padStart(2,'0')+'<span>:</span>'+String(d.getMinutes()).padStart(2,'0')};
-clk();setInterval(clk,5000);
 // 画像を先読み
 F.forEach(f=>{[`map${f.n}.jpg`,`new${f.n}.jpg`].forEach(u=>{const i=new Image();i.src=u})});
 const W=1070,H=824,K=1070/1116;

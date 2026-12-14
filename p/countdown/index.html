@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<script>/* 分割レイアウト用：URL に noclock=1 が付いているときだけ、この画面の時計を隠す（上帯に時刻を集約する運用） */if(/[?&]noclock=1(&|$)/.test(location.search)){document.write('<style>#kvclock,#clock{display:none!important}</style>')}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* 軽量版（?lite=1）の判定。外部ファイルを待たずに、最初の表示から軽量版のCSSを効かせる */
 window.KV_LITE=/[?&]lite=1(&|$)/.test(location.search);document.documentElement.className+=window.KV_LITE?' lite':' anim';</script>
@@ -280,6 +279,5 @@ if (window.KV_LITE) {
 }
 }
 </script>
-<style>/* 現在時刻（日本時間）。全コンテンツ共通で右上に表示 */#hd .en{display:none}#kvclock{position:absolute;right:60px;top:0;height:120px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;z-index:50;pointer-events:none;color:#141414}#kvclock .d{font:800 24px/1 'AV Gothic',sans-serif;color:#4A4F5C}#kvclock .t{font:800 70px/1 'AV Montserrat',sans-serif;letter-spacing:1px;font-variant-numeric:tabular-nums}#kvclock .t span{display:inline-block;margin:0 2px;animation:kvblink 1s steps(1) infinite;color:#E60012}@keyframes kvblink{50%{opacity:0}}</style><script>{const st=document.getElementById('stage');if(st&&!document.getElementById('kvclock')){const c=document.createElement('div');c.id='kvclock';c.innerHTML='<div class="d"></div><div class="t"></div>';st.appendChild(c);const F=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit',hourCycle:'h23'});const tick=()=>{const p={};F.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);c.firstChild.textContent=p.month+'/'+p.day+'（'+p.weekday+'）';c.lastChild.innerHTML=p.hour+'<span>:</span>'+p.minute;};tick();setInterval(tick,1000);}}</script>
 </body>
 </html>

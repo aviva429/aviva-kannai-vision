@@ -35,15 +35,6 @@ button.on{background:#E60012;border-color:#E60012;color:#fff;font-weight:700}
 <body>
 <div id="bar">
   <div class="grp">
-    <h3>時計の表示</h3>
-    <div class="row">
-      <button data-mode="existing">既存画面の時計（初期値）</button>
-      <button data-mode="header">上帯に集約</button>
-      <button data-mode="both">両方（比較用）</button>
-    </div>
-    <div class="note" id="clockNote"></div>
-  </div>
-  <div class="grp">
     <h3>文字放送</h3>
     <div class="row"><button id="prev">◀ 前へ</button><button id="next">次へ ▶</button><span id="tpos" class="note"></span></div>
     <ul id="tlist"></ul>
@@ -73,7 +64,6 @@ button.on{background:#E60012;border-color:#E60012;color:#fff;font-weight:700}
   var $ = function(id){ return document.getElementById(id); };
   var F = { header: $('fHeader'), main: $('fMain'), weather: $('fWeather'), floor: $('fFloor'), ticker: $('fTicker') };
   var NAMES = { header: '上帯', main: 'メイン（まとめ再生）', weather: '右上（天気予報）', floor: '右下（フロア案内）', ticker: '文字放送' };
-  var mode = KV.param('mode') || (cfg.header && cfg.header.clock ? 'header' : 'existing');
 
   /* 窓に合わせて 1920×1080 を縮小 */
   var stage = $('stage'), view = $('view'), K = 1;
@@ -84,32 +74,14 @@ button.on{background:#E60012;border-color:#E60012;color:#fff;font-weight:700}
   }
   addEventListener('resize', fit); fit();
 
-  function url(p, noclock){
-    var u = /^https?:|^\//.test(p) ? p : base + p;
-    return noclock ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'noclock=1' : u;
-  }
+  function url(p){ return /^https?:|^\//.test(p) ? p : base + p; }
   F.ticker.src = 'ticker.html';
 
-  /* ---------- 時計 ----------
-     上帯の時計は header.html?clock=1/0、既存ページの時計は URL の noclock=1 で隠す（SPG に登録するときと同じURL） */
-  var NOTE = {
-    existing: '上帯：時計なし（header.html）／既存画面：時計あり。<br>config.js の clock:false の運用（初期値）。',
-    header:   '上帯：時計あり（header.html?clock=1）／既存画面：<span class="ok">時計なし</span>（各URLに &amp;noclock=1）。<br>SPG でもこのURLで登録すると同じ表示になります。',
-    both:     '上帯：時計あり／既存画面：時計あり。重なり・見え方の比較用。'
-  };
-  function setMode(m){
-    mode = m;
-    [].forEach.call(document.querySelectorAll('[data-mode]'), function(b){ b.classList.toggle('on', b.getAttribute('data-mode') === m); });
-    var nc = m === 'header';
-    F.header.src  = 'header.html?clock=' + (m === 'existing' ? '0' : '1');
-    var u = { main: url(P.main || 'index.html?lite=1', nc), weather: url(P.weather || 'p/weather/index.html?lite=1', nc), floor: url(P.floor || 'floor/index.html', nc) };
-    ['main', 'weather', 'floor'].forEach(function(k){ if (F[k].getAttribute('src') !== u[k]) F[k].src = u[k]; });
-    $('clockNote').innerHTML = NOTE[m];
-  }
-  [].forEach.call(document.querySelectorAll('[data-mode]'), function(b){
-    b.onclick = function(){ setMode(b.getAttribute('data-mode')); };
-  });
-  setMode(mode);
+  /* 時刻は上帯だけに表示（既存ページには時計はない） */
+  F.header.src = 'header.html';
+  F.main.src = url(P.main || 'index.html?lite=1');
+  F.weather.src = url(P.weather || 'p/weather/index.html?lite=1');
+  F.floor.src = url(P.floor || 'floor/index.html');
 
   /* ---------- 文字放送 ---------- */
   $('next').onclick = function(){ F.ticker.contentWindow.postMessage({ kv: 'next' }, '*'); };

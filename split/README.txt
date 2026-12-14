@@ -15,12 +15,7 @@
   文字放送   split/ticker.html                   1920×180  (0, 900)
   どのページも枠の大きさに合わせて比率を保って拡大縮小します。
 
-  時刻を上帯に集約するとき（既存画面の時計を消す）
-  上帯       split/header.html?clock=1           （または config.js の clock を true に）
-  メイン     index.html?lite=1&noclock=1
-  右上       p/weather/index.html?lite=1&noclock=1
-  右下       floor/index.html?noclock=1
-  ※ noclock=1 は分割表示のときだけ付けます。まとめ再生を全画面で流すときは付けません（時計が出たまま）
+  時刻は上帯だけに表示します（まとめ再生・各番組・天気・フロア案内の時計は削除済み）。
 
 ■ 文字放送のお知らせ（番組表から自動）
   Googleスプレッドシート「関内ビジョン 番組表」の「文字放送」タブを書き換えるだけ。
@@ -35,7 +30,7 @@
 
 ■ 編集する場所（config.js）
   header.title        上帯の見出し（関内ビジョン）
-  header.clock        上帯の時計  false＝出さない（初期値）／ true＝右端に出す
+  header.clock        上帯の時計  true＝右端に出す（初期値）／ false＝出さない
   ticker.heading      文字放送の赤い見出し（各お知らせの heading で個別に変更可）
   ticker.seconds      1件の表示秒数（各お知らせの seconds で個別に変更可）
   ticker.items        予備のお知らせ（番組表に流すものがないときだけ表示）
@@ -46,8 +41,6 @@
     split/header.html?clock=0  … 時計なし
 
 ■ 確認方法（preview.html）
-  ・時計の表示：「既存画面の時計（初期値）」「上帯に集約」「両方（比較用）」を切り替え
-    「上帯に集約」では、既存ページを上の noclock=1 付きURLで開きます（SPG登録と同じ表示）
   ・文字放送：前へ／次へで切り替え。お知らせごとに文字サイズと「1行に収まるか」を一覧表示
     ✕ が出たら文を短くしてください（56px 未満まで縮めないと入らない状態）
   ・寸法：「枠と寸法を表示」で各枠のサイズ・位置・16:9 を表示

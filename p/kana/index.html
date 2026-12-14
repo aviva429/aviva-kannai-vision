@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<script>/* 分割レイアウト用：URL に noclock=1 が付いているときだけ、この画面の時計を隠す（上帯に時刻を集約する運用） */if(/[?&]noclock=1(&|$)/.test(location.search)){document.write('<style>#kvclock,#clock{display:none!important}</style>')}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AVIVA KANNAI VISION 神奈川ランキング</title>
 <meta name="claude:search" content="店頭の大型LEDビジョン用の、神奈川・横浜にまつわる公的統計をもとにしたランキング表示ページ。お題ごとに5位から1位まで順番に発表し、横棒グラフと数値で見せ、全国平均や出典も表示する。白地に赤のロゴのデジタルサイネージで、毎週お題を入れ替えて自動更新する。">
@@ -166,17 +165,10 @@ build();
 }
 </script>
 <style>/* ==== AVIVA KANNAI VISION 共通パーツ：現在時刻・コンテンツ別カラー・夜用デザイン ==== */
-#kvclock{position:absolute;right:56px;top:34px;height:134px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;z-index:50;pointer-events:none;color:#1A1D29}
-#kvclock .d{font:700 30px/1 'KV Noto','Noto Sans JP','Noto Sans CJK JP',sans-serif;color:#4A4F5C}
-#kvclock .t{font:900 88px/1 'Montserrat',sans-serif;letter-spacing:1px;font-variant-numeric:tabular-nums}
-#kvclock .t span{display:inline-block;margin:0 2px;animation:kvblink 1s steps(1) infinite;color:var(--cat,#E60012)}
-@keyframes kvblink{50%{opacity:0}}
 .vbar,#rule,#tlab{background:var(--cat,#E60012)!important}
 /* 夜（日没後〜日の出前）は黒基調に */
 html.night #stage{background:#0D0F16!important;color:#EEF0F5}
-html.night h1,html.night .kv,html.night #kvclock{color:#fff}
-html.night .sub,html.night #kvclock .d{color:#AEB4C2}
-html.night .sub b{color:#fff}
+html.night h1,html.night .kv,html.night html.night .sub,html.night html.night .sub b{color:#fff}
 html.night #card,html.night .it,html.night .panel,html.night .day,html.night .bar,html.night .back,html.night .front{background:#1A1D29}
 html.night .it.on{background:#242838;box-shadow:0 8px 30px rgba(230,0,18,.25)}
 html.night .it span,html.night #cnote,html.night .day .p,html.night .pop i,html.night #note,html.night .sm,html.night .lab,html.night .lucky,html.night .back .q,html.night #empty{color:#AEB4C2}
@@ -203,9 +195,6 @@ html.night #opening{background:#0D0F16}
 const st=document.getElementById('stage');
 const me=document.currentScript;
 const cat=me&&me.dataset.cat; if(cat) document.documentElement.style.setProperty('--cat',cat);
-if(st&&!document.getElementById('kvclock')){const c=document.createElement('div');c.id='kvclock';c.innerHTML='<div class="d"></div><div class="t"></div>';st.appendChild(c);
- const F=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit',hourCycle:'h23'});
- const tick=()=>{const p={};F.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);c.firstChild.textContent=p.month+'/'+p.day+'（'+p.weekday+'）';c.lastChild.innerHTML=p.hour+'<span>:</span>'+p.minute;};tick();setInterval(tick,1000);}
 /* 夜用デザイン：横浜の日の入り後〜日の出前に自動で切り替え。URL末尾 #night / #day で確認用に固定できる */
 function sun(){const now=new Date(),j=new Date(now.getTime()+9*3600e3);
  const y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;

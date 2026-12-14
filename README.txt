@@ -22,7 +22,7 @@ index.html?lite=1 を SPG に登録すると軽量版で再生します。番組
 ■ 分割レイアウト（上帯・文字放送）
 split/ フォルダ。上帯 split/header.html、文字放送 split/ticker.html、確認用 split/preview.html。
 編集は split/config.js だけ。詳しくは split/README.txt。
-既存ページ（まとめ再生・各番組・フロア案内）は URL に noclock=1 を付けると時計を隠します（上帯に時刻を集約するとき用）。
+時刻は上帯（split/header.html）だけに表示します。まとめ再生・各番組・フロア案内には時計はありません。
 
 ■ フォルダ構成
 index.html        … 再生プレーヤー（番組の順番・切替演出・時計・夜モード）
