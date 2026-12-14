@@ -1,5 +1,5 @@
 /* 文字放送のお知らせ（tools/update_ticker.py が番組表から自動で作成。手で直さない）
-   更新 2026-12-11 17:53（日本時間） */
+   更新 2026-12-14 14:21（日本時間） */
 window.KV_TICKER_DATA = /*DATA*/{
  "source": "番組表「文字放送」タブ",
  "items": [
@@ -16,7 +16,7 @@ window.KV_TICKER_DATA = /*DATA*/{
    "seconds": 9.0
   },
   {
-   "text": "抽選時間は8時40分です",
+   "text": "脳汁王子WEEK開催中",
    "row": 7,
    "heading": "お願い",
    "seconds": 9.0
@@ -24,4 +24,4 @@ window.KV_TICKER_DATA = /*DATA*/{
  ],
  "warnings": []
 }/*END*/;
-window.KV_TICKER_DATA.updated = "2026-12-11 17:53";
+window.KV_TICKER_DATA.updated = "2026-12-14 14:21";
