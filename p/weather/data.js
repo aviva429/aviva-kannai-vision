@@ -10,7 +10,7 @@ window.KV_WEATHER = {
   updated: "2026-12-15 06:18",
   issued: "12/15 5時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "きょうは雨の可能性があります。折りたたみ傘があると安心です。週末は雨の予報です。",
+  comment: "きょうは雲が多いものの昼からは晴れ間も。最高11℃と冷えるので暖かくしてお出かけを。日曜は雨の予報です。",
   days: [
     { date: "2026-12-15", weather: "くもり 時々 晴れ明け方まで雨", icon: "cloud", sub: "sun", high: 11, low: null, pop: [null, 30, 0, 0], wind: "北の風" },
     { date: "2026-12-16", weather: "くもり 所により 朝から昼前雨", icon: "cloud", sub: "rain", high: 11, low: 6, pop: [10, 20, 10, 10], wind: "北の風" },
