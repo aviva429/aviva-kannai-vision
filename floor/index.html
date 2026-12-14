@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>関内ビジョン フロアガイド</title>
-<meta name="claude:search" content="店頭LEDビジョン向けのフロアガイド映像ページ。1Fから4Fまでのフロアマップを、エレベーターの扉が開閉する演出で順番に切り替えて表示し、各フロアの目玉売り場をズームで見せる。白地に赤のヘッダー、右上に時刻、自動でループ再生するサイネージ。">
+<meta name="claude:search" content="店頭LEDビジョン向けのフロアガイド映像ページ。1Fから4Fまでのフロアマップを、エレベーターの扉が開閉する演出で順番に切り替えて表示し、各フロアの目玉売り場をズームで見せる。白地に赤のヘッダー、自動でループ再生するサイネージ。">
 <link rel="stylesheet" href="fonts.css">
 <style>
 /* VOICE: 店頭サイネージ。遠くから一瞬で読める、元気で清潔
@@ -14,14 +14,15 @@
    LAYOUT: 1920×1080固定ステージを画面に合わせて拡縮 */
 :root{--red:#E60012;--ink:#1a1a1a;--fc:#C8102E}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:#fff;overflow:hidden}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+#wrap{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 body{font-family:"KV Noto","Noto Sans JP",sans-serif;color:var(--ink)}
-#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#fff;overflow:hidden}
+#stage{position:relative;flex:none;width:1920px;height:1080px;transform-origin:center center;background:#fff;overflow:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="wrap"><div id="stage">
 
 <style>
 .hd{position:absolute;left:0;top:0;width:1920px;height:132px;display:flex;align-items:center;padding:0 56px;z-index:30;background:#fff}
@@ -160,7 +161,7 @@ body{font-family:"KV Noto","Noto Sans JP",sans-serif;color:var(--ink)}
   </div>
   <div class="aw" id="aw"><div class="bub" id="bub"></div><div class="awb"><img src="abiwan.png" alt="アビわん"></div></div>
 </div>
-</div>
+</div></div>
 
 <script>
 {
@@ -177,8 +178,9 @@ const F=[
 ];
 const $=id=>document.getElementById(id);
 const st=$('stage'),dw=$('dwrap'),ind=$('ind'),roll=$('roll'),dig=$('dig');
-const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`};
-addEventListener('resize',fit);fit();
+// 枠の大きさに合わせて縮小（ニュース等のページと同じ方式：中央寄せ＋拡大縮小）。SPG側で枠の大きさが後から変わっても追従するよう1秒ごとにも合わせ直す
+const fit=()=>{const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight;if(!w||!h)return;const k=Math.min(w/1920,h/1080);st.style.transform='scale('+k+')'};
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);addEventListener('load',fit);setInterval(fit,1000);fit();
 // 画像を先読み
 F.forEach(f=>{[`map${f.n}.jpg`,`new${f.n}.jpg`].forEach(u=>{const i=new Image();i.src=u})});
 const W=1070,H=824,K=1070/1116;
