@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="../fonts.css">
 <style>
 /* 上帯 1920×180。SPG の枠の大きさに合わせて比率を保って拡大縮小する
-   黒系の背景＋アビバ赤。左に白いAVIVAロゴと「関内アビバビジョン」、その右に赤い縦線、右に赤い斜めパネルとアビわん。
-   時計オン（?clock=1 か config.js の clock:true）のときだけ右端に時計を出し、アビわんはその左へ移る */
+   黒系の背景＋アビバ赤。左に白いAVIVAロゴと「関内アビバビジョン」、その右に赤い縦線、右に赤い斜めパネル（アビわんは他のコンテンツと重なるため上帯には出さない）。
+   時計オン（?clock=1 か config.js の clock:true）のときだけ右端に時計を出し、赤い斜めパネルはその左へ移る */
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 *{box-sizing:border-box}
 #stage{position:absolute;left:0;top:0;width:1920px;height:180px;overflow:hidden;transform-origin:0 0;
@@ -27,12 +27,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .vl{width:6px;height:100px;background:#E60012;margin:0 0 0 40px}
 .title{font-weight:900;font-size:76px;line-height:1;letter-spacing:4px;white-space:nowrap;padding-bottom:4px;margin-left:54px}
 
-/* 右側：赤い斜めパネル＋アビわん */
+/* 右側：赤い斜めパネル */
 .panel{position:absolute;top:0;height:180px;left:1590px;width:420px;background:linear-gradient(180deg,#ff1a2b 0%,#E60012 55%,#b5000e 100%);
   transform:skewX(-20deg);transform-origin:0 100%;z-index:1}
 .panel::before{content:"";position:absolute;left:-46px;top:0;width:18px;height:180px;background:#E60012;opacity:.55}
 .panel::after{content:"";position:absolute;left:-82px;top:0;width:10px;height:180px;background:#E60012;opacity:.3}
-.abiwan{position:absolute;top:12px;left:1648px;width:210px;height:280px;z-index:2}
 
 /* 時計（右端）。時計オンのときだけ表示 */
 .clock{position:absolute;right:58px;top:0;height:174px;width:300px;display:none;flex-direction:column;align-items:flex-end;justify-content:center;z-index:3}
@@ -46,7 +45,6 @@ html.clock-on .clock{display:flex}
 html.clock-on .panel{left:1228px;width:300px}
 html.clock-on .panel::before{left:auto;right:-46px}
 html.clock-on .panel::after{left:auto;right:-82px}
-html.clock-on .abiwan{left:1262px}
 @media (prefers-reduced-motion:reduce){.clock .t span{animation:none}}
 </style>
 </head>
@@ -59,7 +57,6 @@ html.clock-on .abiwan{left:1262px}
     <div class="vl"></div>
   </div>
   <div class="panel"></div>
-  <img class="abiwan" src="img/abiwan.png" alt="">
   <div class="clock" id="clock"><div class="d" id="cd"></div><div class="t" id="ct">--<span>:</span>--</div></div>
 </div>
 <script src="kv-split.js"></script>
