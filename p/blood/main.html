@@ -110,7 +110,7 @@ html.night #bubble{color:#1A1D29}
  <div id="foot"><span>※占いはお楽しみ要素です。パチンコ・パチスロは適度に楽しむ遊びです。</span><span id="no"></span></div>
  <div id="preview"></div>
 </div></div>
-<script src="../../opening.js?v=20261216d" data-title="血液型占い" data-en="FORTUNE" data-color="#E6007E"></script>
+<script src="../../opening.js?v=20261216e" data-title="血液型占い" data-en="FORTUNE" data-color="#E6007E"></script>
 <script>
 (function(){
 var COL={A:'#FF7AA2',B:'#3FA9FF',O:'#FFC93C',AB:'#B57BFF'};
@@ -212,7 +212,7 @@ function load(){
   x.onerror=function(){ setTimeout(load, 30000); };
   x.send();
 }
-setTimeout(load, window.KV_OPEN_DELAY||0);   /* 単体再生のオープニングのあとで始める */
+(window.KV_AFTER_OPEN||function(f){f();})(load);   /* 単体再生のオープニングのあとで始める */
 setInterval(function(){ var j=new Date(Date.now()+9*3600e3); if(j.getUTCHours()===5&&j.getUTCMinutes()===0) location.reload(); }, 60000);
 })();
 </script>

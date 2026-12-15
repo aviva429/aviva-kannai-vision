@@ -1,26 +1,34 @@
 /* AVIVA KANNAI VISION 単体再生用のオープニング（メイン枠 1280×720 の各コンテンツ共通・2026-12-16）
    まとめ再生の切り替え演出（赤い斜めパネル＋ロゴ＋「タイトル」＋アビわん）と同じデザインを、約3秒で見せる。
-   ・まとめ再生から呼ばれたとき（URL に once=1）は出さない（切り替え演出と二重にならないように）
+   ・まとめ再生から呼ばれたとき（URL に once=1）：open=1 が付いていれば、これをまとめ再生の切り替え画面として使う（2026-12-16〜）。
+     読み込んだ時点では赤いパネルで画面を覆ったまま止めておき、まとめ再生から「go」の合図（postMessage {kv:'go'}）が来たら動き出す。
+     open=1 が無いときは出さない（hold=ミリ秒 があれば、その時間だけ本編の開始を待つ）
    ・URL に noopen=1 を付けても出さない
    ※このファイルを直したら、各 main.html の読み込み（opening.js?v=日付）の v を変える（店頭機器・ブラウザが古いファイルを使い続けないように）
    data-big="1" を付けると、大きい枠（幅1000px以上）で単体再生したときだけ出す
    使い方：各ページの #stage の後ろ、ページのスクリプトより前に
      <script src="../../opening.js?v=日付" data-title="ニュース" data-en="NEWS" data-color="#1F4E9C"></script>
-   ページ側は window.KV_OPEN_DELAY（ミリ秒）だけ本編の開始を遅らせる（オープニングの下で本編が進まないように）
+   ページ側は本編の開始を KV_AFTER_OPEN(関数) で包む（オープニングが終わってから始まる。オープニングが無いときはすぐ）
    動きは transform / opacity と clip なしの単純なものだけ（店頭機器 BrightSign・Chrome 87相当で軽く動くように） */
 (function(){
   var me = document.currentScript || {};
   var ds = me.dataset || {};
-  var skip = /[?&](once|noopen)=1(&|$)/.test(location.search);
+  var QS = location.search, ONCE = /[?&]once=1(&|$)/.test(QS), OPEN = ONCE && /[?&]open=1(&|$)/.test(QS);
+  var skip = (ONCE && !OPEN) || /[?&]noopen=1(&|$)/.test(QS);
   /* data-big="1"：右上・右下の小さい枠（幅1000px未満）では出さず、メイン枠など大きく出したときだけ出す（天気など） */
   if (ds.big && (document.documentElement.clientWidth || innerWidth) < 1000) skip = true;
-  window.KV_OPEN_DELAY = skip ? 0 : 2550;
-  /* まとめ再生から呼ばれたとき：切り替え画面（hold ミリ秒）が消えるまで本編を始めない */
-  var hm = location.search.match(/[?&]hold=(\d+)/);
-  if (/[?&]once=1(&|$)/.test(location.search) && hm) window.KV_OPEN_DELAY = +hm[1];
-  if (skip) return;
+  /* 本編の開始を待つしくみ：KV_AFTER_OPEN(f) で渡された関数を、オープニングが終わったら呼ぶ */
+  var queue = [], opened = false, LEN = 2550;
+  function release(){ opened = true; var q = queue; queue = []; q.forEach(function(f){ try{ f(); }catch(e){} }); }
+  window.KV_AFTER_OPEN = function(f){ if (opened) f(); else queue.push(f); };
+  var hm = QS.match(/[?&]hold=(\d+)/);
+  window.KV_OPEN_DELAY = skip ? (ONCE && hm ? +hm[1] : 0) : LEN;   /* 古い書き方のページ用 */
   var stage = document.getElementById('stage');
-  if (!stage || !stage.animate) { window.KV_OPEN_DELAY = 0; return; }
+  if (skip || !stage || !stage.animate){
+    if (ONCE && hm && !OPEN) setTimeout(release, +hm[1]); else release();
+    window.KV_OPEN_DELAY = opened ? 0 : window.KV_OPEN_DELAY;
+    return;
+  }
   var base = (me.src || '').replace(/opening\.js.*$/, '');   /* このファイルの場所（ロゴ・アビわんの画像を同じ場所から読む） */
   var color = ds.color || '#E60012', title = ds.title || '', en = ds.en || '';
 
@@ -56,8 +64,11 @@
   var INOUT = 'cubic-bezier(.7,0,.3,1)', BACK = 'cubic-bezier(.3,1.6,.5,1)', OUT = 'cubic-bezier(.2,.8,.2,1)';
   var pn = q('.pn'), bd = q('.bd'), nx = q('.nx'), ab = q('.ab');
 
-  /* 0.0秒 赤いパネルが右から走り込む（最初から画面を覆っておき、本編が一瞬見えないようにする） */
+  /* 最初から赤いパネルで画面を覆っておく（本編が一瞬見えないように）。文字とアビわんは合図まで隠しておく */
   pn.style.transform = 'translateX(-260px) skewX(-14deg)';
+  bd.style.opacity = 0; nx.style.opacity = 0; ab.style.opacity = 0;
+  function play(){
+  setTimeout(release, LEN);
   A(bd, [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 420, delay: 150, easing: BACK });
   A(nx, [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 300, easing: OUT });
   A(ab, [{ opacity: 0, transform: 'translateY(470px) rotate(8deg)' }, { opacity: 1, transform: 'translateY(0) rotate(-3deg)' }], { duration: 650, delay: 250, easing: BACK });
@@ -73,4 +84,13 @@
       a.onfinish = function(){ if (op.parentNode) op.parentNode.removeChild(op); };
     }, 620);
   }, 1800);
+  }
+  var started = false;
+  function go(){ if (started) return; started = true; play(); }
+  if (OPEN){
+    /* まとめ再生の合図を待つ（届かなくても20秒で始める） */
+    addEventListener('message', function(e){ if (e.data && e.data.kv === 'go') go(); });
+    window.KV_OPEN_GO = go;
+    setTimeout(go, 20000);
+  } else go();
 })();

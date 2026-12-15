@@ -6,6 +6,7 @@
    slot：持ち時間（秒）。2026-12-16〜 1周を毎回ほぼ同じ長さ（約4分50秒）にするため、コンテンツごとに固定。
           ページには slot と turn（何周目か）を渡し、持ち時間に入りきらない分（ニュースの9本目など）は次の周の頭に回す。
           中身が持ち時間より少ないときは、その分だけ早く次へ進む（途中で切ったり、同じものを繰り返したりしない）
+   opening:true＝そのコンテンツのオープニング（赤いパネル＋ロゴ＋名前＋アビわん・約2.7秒）を切り替え画面に使う（2026-12-16〜）
    2026-12-16〜 構成：ニュース → 週末イベント → 神奈川ランキング → エンタメトレンド → 血液型占い（天気は右上の枠に常時表示）
    2026-12-16〜：分割レイアウトのメイン枠（1280×720）用の版（main.html／天気は mini.html）に切り替え。
    ビジョンは P2.5（約1200×675ドット）のため。1画面用の元の版（index.html）もそのまま残している */
@@ -13,11 +14,11 @@ window.KV_PLAYLIST = {
   cycle: 300,
   items: {
     weather:   { title: "天気予報",         en: "WEATHER",       path: "p/weather/mini.html",    sec: 45, color: "#0096D6", fill: true, min: 20 },
-    news:      { title: "ニュース",         en: "NEWS",          path: "p/news/main.html",       sec: 71, slot: 80, color: "#1F4E9C" },
-    events:    { title: "週末イベント",     en: "WEEKEND EVENTS",path: "p/events/main.html",     sec: 41, slot: 60, color: "#1E8A4C" },
-    blood:     { title: "血液型占い",       en: "FORTUNE",       path: "p/blood/main.html",      sec: 20, slot: 20, color: "#E6007E", keep: true },
-    ent:       { title: "エンタメトレンド", en: "ENTERTAINMENT", path: "p/ent/main.html",        sec: 51, slot: 50, color: "#8A3FD1" },
-    kana:      { title: "神奈川ランキング", en: "KANAGAWA RANKING", path: "p/kana/main.html",    sec: 100, slot: 75, color: "#D99A00" },
+    news:      { title: "ニュース",         en: "NEWS",          path: "p/news/main.html",       sec: 71, slot: 80, opening: true, color: "#1F4E9C" },
+    events:    { title: "週末イベント",     en: "WEEKEND EVENTS",path: "p/events/main.html",     sec: 41, slot: 60, opening: true, color: "#1E8A4C" },
+    blood:     { title: "血液型占い",       en: "FORTUNE",       path: "p/blood/main.html",      sec: 20, slot: 20, opening: true, color: "#E6007E", keep: true },
+    ent:       { title: "エンタメトレンド", en: "ENTERTAINMENT", path: "p/ent/main.html",        sec: 51, slot: 50, opening: true, color: "#8A3FD1" },
+    kana:      { title: "神奈川ランキング", en: "KANAGAWA RANKING", path: "p/kana/main.html",    sec: 100, slot: 75, opening: true, color: "#D99A00" },
     countdown: { title: "新台導入カウントダウン", en: "COUNTDOWN", path: "p/countdown/index.html", sec: 30, color: "#E60012", until: "2026-12-28", on: false, keep: true }
   },
   order: [

@@ -292,7 +292,7 @@ function loadLite(frame, item){
     let done = false; const fin = ok => { if (!done){ done = true; res(ok); } };
     frame.onload = () => fin(true); setTimeout(() => fin(false), 20000);
     const t = jst();
-    frame.src = item.path + '?once=1&lite=1&h=' + t.date.replace(/-/g,'') + String(t.h).padStart(2,'0') + slotQ(item) + '&hold=' + (COVER + 400);
+    frame.src = item.path + '?once=1&lite=1&h=' + t.date.replace(/-/g,'') + String(t.h).padStart(2,'0') + slotQ(item) + (item.opening ? '&open=1' : '&hold=' + (COVER + 400));
   });
 }
 const lb = $('lb');
@@ -317,6 +317,7 @@ function hideCover(){
 /* 軽量版の表示秒数：切り替えの時間も含めて1周が cycle 秒（5分）に収まるよう、
    中身で決まる番組（ニュース・イベント・ランキング）の秒数を同じ割合で縮める。
    fill（天気）は最低秒数、keep（血液型占い・カウントダウン）は元の秒数のまま */
+const OPENING = 2.7;  // 各コンテンツのオープニングの長さ（秒）。opening:true のコンテンツはこれを切り替え画面に使う
 const COVER = 3000;   // 切り替え画面を見せる時間（ミリ秒）。2026-12-16 0.7秒→3秒に
 const SWITCH = 4;     // 1回の切り替えにかかる目安（読み込み＋切り替え画面）
 function liteSec(id){
@@ -342,6 +343,25 @@ async function stepLite(first){
     setTimeout(() => stepLite(first), fails >= list().length ? 5000 : 0); return;
   }
   fails = 0;
+  if (s.item.opening){
+    /* 2026-12-16〜：各コンテンツのオープニング（赤いパネル＋ロゴ＋コンテンツ名＋アビわん）を切り替え画面として使う。
+       読み込んだページは赤いパネルで覆ったまま待っているので、0.25秒で重ねて表示し、「go」の合図でオープニングを始める */
+    if (!first) freeze(old);
+    $('hud').style.opacity = 0;
+    nf.style.zIndex = 3; old.style.zIndex = 1;
+    nf.classList.add('on');
+    try { nf.contentWindow.postMessage({ kv: 'go' }, '*'); } catch(e){}
+    nf.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: 'forwards' });
+    await wait(280);
+    old.classList.remove('on'); old.src = 'about:blank';
+    nf.style.zIndex = ''; old.style.zIndex = '';
+    cur = 1 - cur;
+    cache[s.id] = need(s.id, nf) || s.item.sec;
+    const sec = s.item.slot ? slotSec(s.id, s.item, nf) : liteSec(s.id);
+    hud(s.item, s.next, sec + OPENING);
+    setTimeout(() => stepLite(false), Math.max(8, sec + OPENING) * 1000);
+    return;
+  }
   await abReady;
   if (!first) freeze(old);                        // 切り替え演出に入ったら旧番組の動きを止める
   $('hud').style.opacity = 0;
