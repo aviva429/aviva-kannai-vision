@@ -15,6 +15,9 @@
   /* data-big="1"：右上・右下の小さい枠（幅1000px未満）では出さず、メイン枠など大きく出したときだけ出す（天気など） */
   if (ds.big && (document.documentElement.clientWidth || innerWidth) < 1000) skip = true;
   window.KV_OPEN_DELAY = skip ? 0 : 2550;
+  /* まとめ再生から呼ばれたとき：切り替え画面（hold ミリ秒）が消えるまで本編を始めない */
+  var hm = location.search.match(/[?&]hold=(\d+)/);
+  if (/[?&]once=1(&|$)/.test(location.search) && hm) window.KV_OPEN_DELAY = +hm[1];
   if (skip) return;
   var stage = document.getElementById('stage');
   if (!stage || !stage.animate) { window.KV_OPEN_DELAY = 0; return; }
