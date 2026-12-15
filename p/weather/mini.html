@@ -20,28 +20,28 @@ html.framed #stage{border-left:6px solid #16171c;border-bottom:3px solid #16171c
 #hd{position:absolute;left:20px;right:18px;top:12px;height:46px;display:flex;align-items:center;justify-content:space-between}
 #hd h1{margin:0;font-size:34px;font-weight:900;line-height:1;letter-spacing:1px;white-space:nowrap}
 #hd h1 span{color:#E60012}
-#hd .src{font-size:17px;font-weight:700;color:#5A5F6C;white-space:nowrap}
+#hd .src{font-size:21px;font-weight:700;color:#5A5F6C;white-space:nowrap}
 #rule{position:absolute;left:20px;right:18px;top:64px;height:4px;border-radius:2px;background:#0096D6}
 #cards{position:absolute;left:20px;right:18px;top:80px;bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .card{position:relative;border-radius:16px;background:#F2F4F7;padding:12px 14px 10px;display:grid;
-  grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:6px;min-width:0}
+  grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:6px;min-width:0}
 .card.today{background:#FFF1F1}
 .lab{grid-column:1/-1;display:flex;align-items:center;gap:10px;white-space:nowrap}
-.lab b{background:#1A1D29;color:#fff;font-size:21px;font-weight:900;padding:2px 14px;border-radius:999px}
+.lab b{background:#1A1D29;color:#fff;font-size:24px;font-weight:900;padding:2px 14px;border-radius:999px}
 .today .lab b{background:#E60012}
-.lab span{font-size:21px;font-weight:900}
+.lab span{font-size:24px;font-weight:900}
 .ico{display:flex;align-items:center;justify-content:center}
-.ico svg{width:104px;height:104px;display:block}
+.ico svg{width:96px;height:96px;display:block}
 .tmp{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
 .hi,.lo{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
-.hi i,.lo i{font-style:normal;font-size:17px;font-weight:900}
+.hi i,.lo i{font-style:normal;font-size:20px;font-weight:900}
 .hi i{color:#E60012}.lo i{color:#1F6FD6}
 .hi .n{font:900 52px/1 'Montserrat',sans-serif;color:#E60012;letter-spacing:-1px}
 .lo .n{font:900 30px/1 'Montserrat',sans-serif;color:#1F6FD6}
 .n small{font-size:.45em;margin-left:2px}
-.wx{grid-column:1/-1;font-size:20px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pop{margin-top:4px;font-size:17px;font-weight:900;color:#1F6FD6;white-space:nowrap}
-.pop .n{font:900 22px/1 'Montserrat',sans-serif}
+.wx{grid-column:1/-1;font-size:22px;font-weight:900;line-height:1.25;height:2.5em;overflow:hidden}
+.pop{margin-top:4px;font-size:20px;font-weight:900;color:#1F6FD6;white-space:nowrap}
+.pop .n{font:900 24px/1 'Montserrat',sans-serif}
 /* 夜（横浜の日の入り後〜日の出前）はメインの各コンテンツと同じ黒基調に。URL末尾 #night / #day で確認用に固定 */
 html.night #stage{background:#0D0F16;color:#EEF0F5}
 html.night #hd .src{color:#AEB4C2}
