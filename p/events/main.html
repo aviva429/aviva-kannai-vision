@@ -111,6 +111,9 @@ var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, fun
 var WD = ['日','月','火','水','木','金','土'];
 var DUR = 10000, list = [], idx = 0, timer = null, day = '';
 
+/* まとめ再生の持ち時間（slot 秒）と何周目か（turn）。持ち時間に入りきらないときは、周ごとに続きから出す */
+var QS = location.search, SLOT = +((QS.match(/[?&]slot=(\d+)/)||[])[1]||0), TURN = +((QS.match(/[?&]turn=(\d+)/)||[])[1]||0);
+function startAt(n, unitMs){ if (!SLOT || n < 1) return 0; var per = Math.max(1, Math.floor(SLOT*1000/unitMs)); return per >= n ? 0 : (TURN*per) % n; }
 function jst(){ return new Date(Date.now() + 9*3600e3); }
 /* 日付（日本時間）。#preview-20261214 で任意の日を確認できる */
 function today(){
@@ -129,7 +132,8 @@ function build(){
   window.KV_PAGE_SEC = list.length * DUR / 1000 + 1;
   if (!list.length){ $('card').style.display='none'; $('empty').style.display='flex'; return; }
   $('dots').innerHTML = list.map(function(){ return '<i></i>'; }).join('');
-  idx = 0; show();
+  window.KV_PAGE_SEC = list.length * DUR / 1000 + 1;
+  idx = startAt(list.length, DUR); show();
 }
 function show(){
   var e = list[idx], c = COL[e.cat] || '#E60012';

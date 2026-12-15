@@ -199,10 +199,15 @@ function load(frame, item){
     frame.onload = fin; setTimeout(fin, 3500);
     /* 軽量版：同じ1時間のあいだはブラウザに保存したページを使い、時間が変わったら読み直す（血液型占いなど、ページ自体の更新も1時間以内に反映） */
     const t = jst();
-    frame.src = LITE ? item.path + '?once=1&lite=1&h=' + t.date.replace(/-/g,'') + String(t.h).padStart(2,'0') : item.path + '?once=1&t=' + Date.now();
+    frame.src = (LITE ? item.path + '?once=1&lite=1&h=' + t.date.replace(/-/g,'') + String(t.h).padStart(2,'0') : item.path + '?once=1&t=' + Date.now()) + slotQ(item);
   });
 }
 
+/* 持ち時間（slot）があるコンテンツには、持ち時間と「何周目か」を渡す。ページは持ち時間に入る分だけを、周ごとに続きから出す */
+function turnNo(){ return Math.floor(Date.now() / ((P.cycle || 300) * 1000)); }
+function slotQ(item){ return item.slot ? '&slot=' + item.slot + '&turn=' + turnNo() : ''; }
+/* 持ち時間で表示する秒数：中身が少なければその分だけ（＋1秒）、多ければ持ち時間ちょうど */
+function slotSec(id, item, f){ const n = need(id, f); return n ? Math.min(item.slot, n) : item.slot; }
 /* 中身の量から「全部見られる秒数」を計算する（ページ内の件数を読む） */
 const cache = {};
 function need(id, f){
@@ -250,7 +255,7 @@ async function step(first){
   nf.classList.add('on'); frames[cur].classList.remove('on');
   const old = frames[cur]; setTimeout(() => { old.src = 'about:blank'; }, 600);
   cur = 1 - cur;
-  let sec = s.item.fill ? fillSec(s.id, s.item) : (need(s.id, nf) || s.item.sec);
+  let sec = s.item.slot ? slotSec(s.id, s.item, nf) : s.item.fill ? fillSec(s.id, s.item) : (need(s.id, nf) || s.item.sec);
   if (!s.item.fill) cache[s.id] = sec;
   if (first) await STYLES[2].reveal(); else await S.reveal();
   tr.classList.remove('on'); resetLayer();
@@ -277,7 +282,7 @@ function loadLite(frame, item){
     let done = false; const fin = ok => { if (!done){ done = true; res(ok); } };
     frame.onload = () => fin(true); setTimeout(() => fin(false), 20000);
     const t = jst();
-    frame.src = item.path + '?once=1&lite=1&h=' + t.date.replace(/-/g,'') + String(t.h).padStart(2,'0');
+    frame.src = item.path + '?once=1&lite=1&h=' + t.date.replace(/-/g,'') + String(t.h).padStart(2,'0') + slotQ(item);
   });
 }
 const lb = $('lb');
@@ -334,7 +339,7 @@ async function stepLite(first){
   old.src = 'about:blank';
   cur = 1 - cur;
   if (!s.item.fill) cache[s.id] = need(s.id, nf) || s.item.sec;   // 中身から必要な秒数を測る
-  const sec = liteSec(s.id);
+  const sec = s.item.slot ? slotSec(s.id, s.item, nf) : liteSec(s.id);   // 持ち時間があるものは縮めない（ランキングが1位の前で切れないように）
   await wait(700);                                // 約0.7秒見せる
   await hideCover();                              // 約0.15秒で消す
   hud(s.item, s.next, sec);

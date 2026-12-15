@@ -127,6 +127,9 @@ var HL = D.highlight || [];
 var CROWN = '<svg class="crown" viewBox="0 0 100 70"><path d="M8 60 L4 16 L28 36 L50 6 L72 36 L96 16 L92 60 Z" fill="#FFC21A" stroke="#C98A00" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="6" r="6" fill="#FFC21A"/><rect x="8" y="58" width="84" height="10" rx="3" fill="#E8A800"/></svg>';
 var topics = [], ti = 0, timers = [];
 
+/* まとめ再生の持ち時間（slot 秒）と何周目か（turn）。持ち時間に入りきらないときは、周ごとに続きから出す */
+var QS = location.search, SLOT = +((QS.match(/[?&]slot=(\d+)/)||[])[1]||0), TURN = +((QS.match(/[?&]turn=(\d+)/)||[])[1]||0);
+function startAt(n, unitMs){ if (!SLOT || n < 1) return 0; var per = Math.max(1, Math.floor(SLOT*1000/unitMs)); return per >= n ? 0 : (TURN*per) % n; }
 function topicMs(t){ var n = Math.min(5, t.items.length); return TIME.Q + 900 + (n - 1) * TIME.STEP + TIME.PAUSE1 + TIME.HOLD; }
 
 function build(){
@@ -136,7 +139,7 @@ function build(){
   /* 再生側（まとめ再生）に「全部見られる秒数」を伝える */
   window.KV_PAGE_SEC = topics.reduce(function(a,t){ return a + topicMs(t)/1000; }, 0) + 1;
   if (!topics.length){ $('qbig').style.display='none'; $('empty').style.display='flex'; return; }
-  show();
+  ti = startAt(topics.length, topicMs({items:[1,2,3,4,5]})); show();
 }
 
 function at(ms, f){ timers.push(setTimeout(f, ms)); }
