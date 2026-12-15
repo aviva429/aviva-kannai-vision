@@ -94,7 +94,8 @@ html:not(.kvfull) #chip{display:none}
 <div id="hud"><div id="chip"><b>NEXT</b><span class="dot"></span><span id="chipT"></span></div><div id="bar"></div></div>
 
 </div></div>
-<script src="playlist.js"></script>
+<!-- 設定（playlist.js）は毎回いちばん新しいものを読む（ブラウザや店頭機器に古い設定が残って、直した内容が反映されないのを防ぐ。2026-12-16） -->
+<script>document.write('<script src="playlist.js?t=' + Math.floor(Date.now() / 60000) + '"><\/script>')</script>
 <script>
 {
 const P = window.KV_PLAYLIST || {items:{},order:[]};
