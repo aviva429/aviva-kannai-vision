@@ -11,7 +11,7 @@
    ビジョンは P2.5・横約3m（約1200×675ドット）。1920×1080 版をメイン枠に縮めると文字が約4割になり読めないため、
    最初から 1280×720 で組み、1件ずつ大きく出す（見出しの一覧・テロップはなし）。
    目安：漢字は16ドット以上 → このページの寸法で26px以上。見出し60px前後・本文32px・注記26px。
-   データは同じフォルダの data.js（index.html と共通）。1件10秒、件数は #cnum の「n / 件数」で再生側に伝える */
+   データは同じフォルダの data.js（index.html と共通）。1件14秒、件数は #cnum の「n / 件数」で再生側に伝える */
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 *{box-sizing:border-box}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
@@ -103,7 +103,7 @@ var ART = {
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
 var WD = ['日','月','火','水','木','金','土'];
-var DUR = 10000, list = [], idx = 0, timer = null;
+var DUR = 14000, list = [], idx = 0, timer = null;   /* 1件の表示時間。2026-12-16 10秒→14秒（本文を読み切れるように） */
 
 /* まとめ再生の持ち時間（slot 秒）と何周目か（turn）。持ち時間に入りきらないときは、周ごとに続きから出す */
 var QS = location.search, SLOT = +((QS.match(/[?&]slot=(\d+)/)||[])[1]||0), TURN = +((QS.match(/[?&]turn=(\d+)/)||[])[1]||0);

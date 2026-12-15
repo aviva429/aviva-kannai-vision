@@ -14,7 +14,7 @@ window.KV_PLAYLIST = {
   cycle: 300,
   items: {
     weather:   { title: "天気予報",         en: "WEATHER",       path: "p/weather/mini.html",    sec: 45, color: "#0096D6", fill: true, min: 20 },
-    news:      { title: "ニュース",         en: "NEWS",          path: "p/news/main.html",       sec: 71, slot: 80, opening: true, color: "#1F4E9C" },
+    news:      { title: "ニュース",         en: "NEWS",          path: "p/news/main.html",       sec: 99, slot: 112, opening: true, color: "#1F4E9C" },
     events:    { title: "週末イベント",     en: "WEEKEND EVENTS",path: "p/events/main.html",     sec: 41, slot: 60, opening: true, color: "#1E8A4C" },
     blood:     { title: "血液型占い",       en: "FORTUNE",       path: "p/blood/main.html",      sec: 20, slot: 20, opening: true, color: "#E6007E", keep: true },
     ent:       { title: "エンタメトレンド", en: "ENTERTAINMENT", path: "p/ent/main.html",        sec: 51, slot: 50, opening: true, color: "#8A3FD1" },
