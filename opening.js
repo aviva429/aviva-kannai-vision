@@ -1,5 +1,5 @@
 /* AVIVA KANNAI VISION 単体再生用のオープニング（メイン枠 1280×720 の各コンテンツ共通・2026-12-16）
-   まとめ再生の切り替え演出（赤い斜めパネル＋ロゴ＋「タイトル」＋アビわん）と同じデザインを、約2.5秒で見せる。
+   まとめ再生の切り替え演出（赤い斜めパネル＋ロゴ＋「タイトル」＋アビわん）と同じデザインを、約3秒で見せる。
    ・まとめ再生から呼ばれたとき（URL に once=1）は出さない（切り替え演出と二重にならないように）
    ・URL に noopen=1 を付けても出さない
    使い方：各ページの #stage の後ろ、ページのスクリプトより前に
@@ -10,7 +10,7 @@
   var me = document.currentScript || {};
   var ds = me.dataset || {};
   var skip = /[?&](once|noopen)=1(&|$)/.test(location.search);
-  window.KV_OPEN_DELAY = skip ? 0 : 2300;
+  window.KV_OPEN_DELAY = skip ? 0 : 2550;
   if (skip) return;
   var stage = document.getElementById('stage');
   if (!stage || !stage.animate) { window.KV_OPEN_DELAY = 0; return; }
@@ -51,14 +51,16 @@
   A(bd, [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 420, delay: 150, easing: BACK });
   A(nx, [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 300, easing: OUT });
   A(ab, [{ opacity: 0, transform: 'translateY(470px) rotate(8deg)' }, { opacity: 1, transform: 'translateY(0) rotate(-3deg)' }], { duration: 650, delay: 250, easing: BACK });
-  /* 1.8秒 アビわんが飛んでいき、文字が消え、パネルが左へ抜けて本編へ */
+  /* 1.8秒 アビわんが画面の上へ飛んでいき、文字が消える
+     2.4秒 アビわんが画面の外に出きってから、パネルが左へ抜けて本編へ（アビわんが途中で消えないように） */
   setTimeout(function(){
-    A(ab, [{ transform: 'translateY(0) rotate(-3deg)', opacity: 1 }, { transform: 'translate(-200px,-600px) rotate(-20deg)', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.5,0,.8,.4)' });
+    A(ab, [{ transform: 'translateY(0) rotate(-3deg)', opacity: 1 }, { transform: 'translate(-220px,-860px) rotate(-22deg)', opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.5,0,.8,.4)' });
     A(bd, [{ opacity: 1 }, { opacity: 0, transform: 'scale(1.1)' }], { duration: 260 });
     A(nx, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
     setTimeout(function(){
+      ab.style.visibility = 'hidden';
       var a = A(pn, [{ transform: 'translateX(-260px) skewX(-14deg)' }, { transform: 'translateX(-2140px) skewX(-14deg)' }], { duration: 520, easing: INOUT });
       a.onfinish = function(){ if (op.parentNode) op.parentNode.removeChild(op); };
-    }, 250);
+    }, 620);
   }, 1800);
 })();
