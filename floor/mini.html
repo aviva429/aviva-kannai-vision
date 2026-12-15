@@ -15,7 +15,9 @@ html,body{margin:0;height:100%;background:#16171c;overflow:hidden}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;width:640px;height:360px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
   font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1a1a1a;--fc:#C8102E;
-  border-left:6px solid #16171c;border-top:3px solid #16171c}
+}
+/* 右下枠（小さい枠）で表示するときだけ、メイン枠との境目に黒い区切り線を入れる */
+html.framed #stage{border-left:6px solid #16171c;border-top:3px solid #16171c}
 /* 左：フロア情報（フロア色の帯） */
 #info{position:absolute;left:0;top:0;width:250px;height:357px;background:var(--fc);color:#fff;padding:14px 16px 0 18px;transition:background .5s}
 #info .in{transition:opacity .35s,transform .35s}
@@ -109,6 +111,11 @@ async function loop(){
     await T(450);
   }
 }
+/* 区切り線：枠の幅が1000px未満（右上・右下の枠）なら出す。メイン枠など大きい枠では出さない。
+   URL に frame=1 / frame=0 を付けると、どちらかに固定できる */
+function frame(){ var m=location.search.match(/[?&]frame=([01])/), w=document.documentElement.clientWidth||innerWidth;
+  document.documentElement.classList.toggle('framed', m ? m[1]==='1' : w < 1000); }
+frame(); addEventListener('resize', frame); setInterval(frame, 5000);
 function fit(){ var w=document.documentElement.clientWidth||innerWidth, hh=document.documentElement.clientHeight||innerHeight; if(!w||!hh) return; $('stage').style.transform='scale('+Math.min(w/640,hh/360)+')'; }
 addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
 setTimeout(function(){ location.reload(); }, 60*60*1000);   /* 1時間ごとに読み込み直す（長時間表示の安定のため） */

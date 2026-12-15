@@ -14,7 +14,9 @@ html,body{margin:0;height:100%;background:#16171c;overflow:hidden}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;width:640px;height:360px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
   font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29;
-  border-left:6px solid #16171c;border-bottom:3px solid #16171c}
+}
+/* 右上枠（小さい枠）で表示するときだけ、メイン枠との境目に黒い区切り線を入れる */
+html.framed #stage{border-left:6px solid #16171c;border-bottom:3px solid #16171c}
 #hd{position:absolute;left:20px;right:18px;top:12px;height:46px;display:flex;align-items:center;justify-content:space-between}
 #hd h1{margin:0;font-size:34px;font-weight:900;line-height:1;letter-spacing:1px;white-space:nowrap}
 #hd h1 span{color:#E60012}
@@ -126,6 +128,11 @@ function sun(){var now=new Date(),j=new Date(now.getTime()+9*3600e3);
  return m<rise||m>=set+10;}
 function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
 mode(); setInterval(mode,60000); addEventListener('hashchange',mode);
+/* 区切り線：枠の幅が1000px未満（右上・右下の枠）なら出す。メイン枠など大きい枠では出さない。
+   URL に frame=1 / frame=0 を付けると、どちらかに固定できる */
+function frame(){ var m=location.search.match(/[?&]frame=([01])/), w=document.documentElement.clientWidth||innerWidth;
+  document.documentElement.classList.toggle('framed', m ? m[1]==='1' : w < 1000); }
+frame(); addEventListener('resize', frame); setInterval(frame, 5000);
 function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/640,h/360)+')'; }
 addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
 setInterval(build, 10*60*1000);                  /* 時間帯（降水確率）を10分ごとに更新 */
