@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン ニュース（メイン枠 1280×720）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
+<style>
+/* メイン枠（1280×720）専用のニュース（試作 2026-12-15）。
+   ビジョンは P2.5・横約3m（約1200×675ドット）。1920×1080 版をメイン枠に縮めると文字が約4割になり読めないため、
+   最初から 1280×720 で組み、1件ずつ大きく出す（見出しの一覧・テロップはなし）。
+   目安：漢字は16ドット以上 → このページの寸法で26px以上。見出し60px前後・本文32px・注記26px。
+   データは同じフォルダの data.js（index.html と共通）。1件10秒、件数は #cnum の「n / 件数」で再生側に伝える */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29;--c:#E60012}
+#hd{position:absolute;left:40px;right:40px;top:22px;height:70px;display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:56px;font-weight:900;line-height:1;letter-spacing:2px;white-space:nowrap}
+h1 span{color:#E60012}
+#meta{display:flex;align-items:baseline;gap:22px;white-space:nowrap}
+#date{font-size:30px;font-weight:900;color:#4A4F5C}
+#cnum{font:900 40px/1 'Montserrat',sans-serif;color:var(--c);letter-spacing:1px}
+#rule{position:absolute;left:40px;right:40px;top:104px;height:6px;border-radius:3px;background:var(--c);transition:background .4s}
+
+#card{position:absolute;left:40px;right:40px;top:126px;bottom:66px;border-radius:24px;background:#F3F4F7;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1fr) 210px;column-gap:20px;padding:26px 30px 0 40px}
+#card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--c);transition:background .4s}
+#txt{display:flex;flex-direction:column;min-height:0}
+.pill{align-self:flex-start;background:var(--c);color:#fff;font-size:30px;font-weight:900;line-height:1;padding:9px 24px 10px;border-radius:999px}
+#ttl{margin:18px 0 0;font-size:60px;font-weight:900;line-height:1.2;letter-spacing:1px}
+#bd{margin:18px 0 0;font-size:32px;font-weight:700;line-height:1.55;color:#2A2E3A;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+#src{margin-top:auto;padding:12px 0 18px;font-size:26px;font-weight:700;color:#5A5F6C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#art{display:flex;align-items:center;justify-content:center}
+#art svg{width:210px;height:210px;display:block}
+/* 切り替えの動き（transform / opacity のみ） */
+#card.go #txt,#card.go #art{animation:in .5s cubic-bezier(.2,.8,.3,1) both}
+#card.go #art{animation-delay:.08s}
+@keyframes in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+/* 進み具合（件数ぶんの点）と下の注記 */
+#dots{position:absolute;left:40px;bottom:22px;display:flex;gap:10px}
+#dots i{width:34px;height:10px;border-radius:5px;background:#D5D8DF}
+#dots i.on{background:var(--c)}
+#dots i.done{background:#9AA0AE}
+#foot{position:absolute;right:40px;bottom:16px;font-size:24px;font-weight:700;color:#5A5F6C;white-space:nowrap}
+#empty{position:absolute;inset:126px 40px 66px;display:none;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#5A5F6C}
+
+/* 夜（横浜の日の入り後〜日の出前）は黒基調。URL末尾 #night / #day で確認用に固定 */
+html.night #stage{background:#0D0F16;color:#EEF0F5}
+html.night #date,html.night #src,html.night #foot{color:#AEB4C2}
+html.night #card{background:#1A1D29}
+html.night #bd{color:#DDE1EA}
+html.night #dots i{background:#2A2E3C}
+html.night #dots i.done{background:#5A5F6C}
+html.night #dots i.on{background:var(--c)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="hd"><h1>きょうの<span>ニュース</span></h1><div id="meta"><span id="date"></span><span id="cnum"></span></div></div>
+ <div id="rule"></div>
+ <div id="card"><div id="txt"><div class="pill" id="pill"></div><h2 id="ttl"></h2><p id="bd"></p><div id="src"></div></div><div id="art"></div></div>
+ <div id="empty">ニュースを読み込んでいます</div>
+ <div id="dots"></div>
+ <div id="foot">※各報道・公式発表をもとに要約<span id="upd"></span></div>
+</div></div>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+(function(){
+var D = window.KV_NEWS || {items:[]};
+var COL = {sports:'#2F5BEA',weather:'#0096D6',local:'#E60012',topic:'#8A3FD1',economy:'#1E8A4C',culture:'#F08A00'};
+/* ジャンルの絵柄（index.html と同じ形） */
+var ART = {
+ sports:function(c){return '<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="90" ry="12" fill="#00000014"/><circle cx="150" cy="150" r="110" fill="'+c+'"/><path d="M40 150 H260 M150 40 V260 M72 72 q60 78 0 156 M228 72 q-60 78 0 156" stroke="#fff" stroke-width="7" fill="none" opacity=".85"/><circle cx="112" cy="100" r="24" fill="#ffffff44"/></svg>';},
+ weather:function(c){return '<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="100" ry="12" fill="#00000014"/><g stroke="#FFB400" stroke-width="12" stroke-linecap="round"><path d="M118 34v26M118 196v-6M46 118h26M190 118h-6M67 67l18 18M169 67l-18 18M67 169l18-18"/></g><circle cx="118" cy="118" r="46" fill="#FFC21A"/><path d="M96 238 a46 46 0 0 1 14-90 a62 62 0 0 1 116 12 a40 40 0 0 1 6 78 Z" fill="#fff" stroke="'+c+'" stroke-width="8"/><path d="M110 238 h112" stroke="'+c+'" stroke-width="8"/></svg>';},
+ local:function(c){return '<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="80" ry="12" fill="#00000014"/><path d="M150 268 C150 268 64 176 64 116 a86 86 0 0 1 172 0 C236 176 150 268 150 268Z" fill="'+c+'"/><path d="M150 268 C150 268 236 176 236 116 a86 86 0 0 0 -54 -80 C214 80 200 180 150 268Z" fill="#00000022"/><circle cx="150" cy="116" r="38" fill="#fff"/></svg>';},
+ topic:function(c){return '<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="100" ry="12" fill="#00000014"/><path d="M50 60 h200 a20 20 0 0 1 20 20 v110 a20 20 0 0 1 -20 20 h-110 l-50 46 v-46 h-40 a20 20 0 0 1 -20 -20 v-110 a20 20 0 0 1 20 -20Z" fill="'+c+'"/><circle cx="100" cy="136" r="14" fill="#fff"/><circle cx="150" cy="136" r="14" fill="#fff"/><circle cx="200" cy="136" r="14" fill="#fff"/></svg>';},
+ economy:function(c){return '<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="110" ry="12" fill="#00000014"/><rect x="52" y="170" width="44" height="96" rx="6" fill="'+c+'" opacity=".55"/><rect x="128" y="120" width="44" height="146" rx="6" fill="'+c+'" opacity=".8"/><rect x="204" y="64" width="44" height="202" rx="6" fill="'+c+'"/><path d="M50 140 L130 92 L170 110 L246 40" stroke="#FFC21A" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';},
+ culture:function(c){return '<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="96" ry="12" fill="#00000014"/><polygon points="150,30 184,108 268,114 204,170 224,252 150,208 76,252 96,170 32,114 116,108" fill="'+c+'"/><polygon points="150,30 184,108 268,114 204,170 224,252 150,208" fill="#00000018"/></svg>';}
+};
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+var WD = ['日','月','火','水','木','金','土'];
+var DUR = 10000, list = [], idx = 0, timer = null;
+
+function jst(){ return new Date(Date.now() + 9*3600e3); }
+function build(){
+  list = (D.items||[]).filter(function(n){ return n && n.headline; });
+  var j = jst();
+  $('date').textContent = (j.getUTCMonth()+1)+'/'+j.getUTCDate()+'（'+WD[j.getUTCDay()]+'）';
+  if (D.updated){ var m = D.updated.match(/\d{4}-(\d{2})-(\d{2})\s*(\d{1,2}:\d{2})?/); if (m) $('upd').textContent = '　更新 '+(+m[1])+'/'+(+m[2])+(m[3]?' '+m[3]:''); }
+  if (!list.length){ $('card').style.display='none'; $('empty').style.display='flex'; return; }
+  $('dots').innerHTML = list.map(function(){ return '<i></i>'; }).join('');
+  idx = 0; show();
+}
+function show(){
+  var n = list[idx], c = COL[n.cat] || '#E60012';
+  $('stage').style.setProperty('--c', c);
+  $('pill').textContent = n.catLabel || 'ニュース';
+  var parts = n.headline.split('　'), L = Math.max.apply(null, parts.map(function(t){ return t.length; }));
+  $('ttl').innerHTML = parts.map(esc).join('<br>');
+  $('ttl').style.fontSize = L > 15 ? '52px' : L > 13 ? '56px' : '60px';   /* 1行に入る大きさ（幅約900px） */
+  $('bd').textContent = n.body || '';
+  $('src').textContent = [n.date || '', n.source ? '出典：'+n.source : ''].filter(Boolean).join('　');
+  $('art').innerHTML = (ART[n.cat] || ART.topic)(c);
+  $('cnum').textContent = (idx+1) + ' / ' + list.length;
+  [].forEach.call($('dots').children, function(d,i){ d.className = i === idx ? 'on' : i < idx ? 'done' : ''; });
+  var card = $('card'); card.classList.remove('go'); void card.offsetWidth; card.classList.add('go');
+  clearTimeout(timer);
+  timer = setTimeout(function(){ idx = (idx+1) % list.length; show(); }, DUR);
+}
+
+/* 夜用デザイン（各コンテンツと同じ計算：横浜の日の出・日の入り） */
+function sun(){var j=jst(),y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ var g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ var de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ var ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ var rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode(); setInterval(mode,60000); addEventListener('hashchange',mode);
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/1280,h/720)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+setTimeout(function(){ location.reload(); }, 30*60*1000);   /* 朝・夕の更新を拾うため30分ごとに読み込み直す */
+build();
+})();
+</script>
+</body>
+</html>
