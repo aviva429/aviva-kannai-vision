@@ -3,6 +3,7 @@
    ・まとめ再生から呼ばれたとき（URL に once=1）は出さない（切り替え演出と二重にならないように）
    ・URL に noopen=1 を付けても出さない
    ※このファイルを直したら、各 main.html の読み込み（opening.js?v=日付）の v を変える（店頭機器・ブラウザが古いファイルを使い続けないように）
+   data-big="1" を付けると、大きい枠（幅1000px以上）で単体再生したときだけ出す
    使い方：各ページの #stage の後ろ、ページのスクリプトより前に
      <script src="../../opening.js?v=日付" data-title="ニュース" data-en="NEWS" data-color="#1F4E9C"></script>
    ページ側は window.KV_OPEN_DELAY（ミリ秒）だけ本編の開始を遅らせる（オープニングの下で本編が進まないように）
@@ -11,6 +12,8 @@
   var me = document.currentScript || {};
   var ds = me.dataset || {};
   var skip = /[?&](once|noopen)=1(&|$)/.test(location.search);
+  /* data-big="1"：右上・右下の小さい枠（幅1000px未満）では出さず、メイン枠など大きく出したときだけ出す（天気など） */
+  if (ds.big && (document.documentElement.clientWidth || innerWidth) < 1000) skip = true;
   window.KV_OPEN_DELAY = skip ? 0 : 2550;
   if (skip) return;
   var stage = document.getElementById('stage');
@@ -36,6 +39,9 @@
 
   var L = title.length, fs = L > 9 ? 72 : L > 6 ? 86 : 100;
   var op = document.createElement('div'); op.id = 'kvop';
+  /* 1280×720 で作ってあるので、ほかの大きさのページ（640×360 など）では縮めて重ねる */
+  var sc = (stage.clientWidth || 1280) / 1280;
+  if (Math.abs(sc - 1) > .01) op.style.cssText = 'right:auto;bottom:auto;width:1280px;height:720px;transform-origin:0 0;transform:scale(' + sc + ')';
   op.innerHTML = '<div class="pn"></div>' +
     '<div class="bd"><img src="' + base + 'logo.png" alt="AVIVA"><div class="kvt">KANNAI VISION</div></div>' +
     '<div class="nx"><div class="lb"><i>' + (en || 'AVIVA') + '</i></div><div class="ti" style="font-size:' + fs + 'px">' + title.replace(/[&<>]/g, '') + '</div></div>' +

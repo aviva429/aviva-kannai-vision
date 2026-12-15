@@ -60,6 +60,7 @@ html.night .lo i,html.night .lo .n,html.night .pop{color:#5FA8FF}
  <div id="cards"><div class="card today" id="c1"></div><div class="card" id="c2"></div></div>
  <div id="empty">ただいま天気を読み込んでいます</div>
 </div></div>
+<script src="../../opening.js?v=20261216c" data-title="天気予報" data-en="WEATHER" data-color="#0096D6" data-big="1"></script>
 <script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 (function(){
@@ -137,7 +138,7 @@ function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=docume
 addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
 setInterval(build, 10*60*1000);                  /* 時間帯（降水確率）を10分ごとに更新 */
 setTimeout(function(){ location.reload(); }, 30*60*1000);   /* 新しい予報を30分ごとに読み込み直す */
-build();
+setTimeout(build, window.KV_OPEN_DELAY||0);   /* 大きい枠で単体再生したときはオープニングのあとで始める */
 })();
 </script>
 </body>
