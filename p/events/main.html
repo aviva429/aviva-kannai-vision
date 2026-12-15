@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン 週末イベント（メイン枠 1280×720）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
+<style>
+/* メイン枠（1280×720）専用の週末イベント（2026-12-15）。ニュースのメイン枠版と同じ作り。
+   ビジョンは P2.5・横約3m（約1200×675ドット）。1920×1080 版をメイン枠に縮めると文字が約4割になり読めないため、
+   最初から 1280×720 で組み、1件ずつ大きく出す（見出しの一覧・テロップはなし）。
+   目安：漢字は16ドット以上 → このページの寸法で26px以上。見出し60px前後・本文32px・注記26px。
+   データは同じフォルダの data.js（index.html と共通・毎週木曜に更新）。1件10秒。秒数は KV_PAGE_SEC で再生側に伝える */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29;--c:#E60012}
+#hd{position:absolute;left:40px;right:40px;top:22px;height:70px;display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:56px;font-weight:900;line-height:1;letter-spacing:2px;white-space:nowrap}
+h1 span{color:#E60012}
+#meta{display:flex;align-items:baseline;gap:22px;white-space:nowrap}
+#date{font-size:30px;font-weight:900;color:#4A4F5C}
+#cnum{font:900 40px/1 'Montserrat',sans-serif;color:var(--c);letter-spacing:1px}
+#rule{position:absolute;left:40px;right:40px;top:104px;height:6px;border-radius:3px;background:var(--c);transition:background .4s}
+
+#card{position:absolute;left:40px;right:40px;top:126px;bottom:66px;border-radius:24px;background:#F3F4F7;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1fr) 210px;column-gap:20px;padding:26px 30px 0 40px}
+#card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--c);transition:background .4s}
+#txt{display:flex;flex-direction:column;min-height:0}
+.pill{align-self:flex-start;background:var(--c);color:#fff;font-size:30px;font-weight:900;line-height:1;padding:9px 24px 10px;border-radius:999px}
+#ttl{margin:16px 0 0;font-size:54px;font-weight:900;line-height:1.18;letter-spacing:1px;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.rw{display:flex;align-items:flex-start;gap:16px;margin-top:14px;font-size:32px;font-weight:700;line-height:1.3}
+.rw:first-of-type{margin-top:20px}
+.rw i{flex:none;font-style:normal;width:92px;text-align:center;background:#1A1D29;color:#fff;font-size:24px;font-weight:900;border-radius:8px;padding:4px 0;margin-top:3px}
+.rw span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#rdate span{color:#E60012;font-weight:900}
+#src{margin-top:auto;padding:10px 0 16px;font-size:26px;font-weight:700;color:#5A5F6C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#art{display:flex;align-items:center;justify-content:center}
+#art svg{width:210px;height:210px;display:block}
+/* 切り替えの動き（transform / opacity のみ） */
+#card.go #txt,#card.go #art{animation:in .5s cubic-bezier(.2,.8,.3,1) both}
+#card.go #art{animation-delay:.08s}
+@keyframes in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+/* 進み具合（件数ぶんの点）と下の注記 */
+#dots{position:absolute;left:40px;bottom:22px;display:flex;gap:10px}
+#dots i{width:34px;height:10px;border-radius:5px;background:#D5D8DF}
+#dots i.on{background:var(--c)}
+#dots i.done{background:#9AA0AE}
+#foot{position:absolute;right:40px;bottom:16px;font-size:24px;font-weight:700;color:#5A5F6C;white-space:nowrap}
+#empty{position:absolute;inset:126px 40px 66px;display:none;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#5A5F6C}
+
+/* 夜（横浜の日の入り後〜日の出前）は黒基調。URL末尾 #night / #day で確認用に固定 */
+html.night #stage{background:#0D0F16;color:#EEF0F5}
+html.night #date,html.night #src,html.night #foot{color:#AEB4C2}
+html.night #card{background:#1A1D29}
+html.night .rw i{background:#3A3F52}
+html.night #rdate span{color:#FF5A66}
+html.night #dots i{background:#2A2E3C}
+html.night #dots i.done{background:#5A5F6C}
+html.night #dots i.on{background:var(--c)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="hd"><h1 id="h1">関内周辺の<span>開催中イベント</span></h1><div id="meta"><span id="date"></span><span id="cnum"></span></div></div>
+ <div id="rule"></div>
+ <div id="card"><div id="txt"><div class="pill" id="pill"></div><h2 id="ttl"></h2><div class="rw" id="rdate"><i>日にち</i><span id="cdate"></span></div><div class="rw" id="rtime"><i>時間</i><span id="ctime"></span></div><div class="rw" id="rvenue"><i>場所</i><span id="cvenue"></span></div><div class="rw" id="rprice"><i>料金</i><span id="cprice"></span></div><div id="src"></div></div><div id="art"></div></div>
+ <div id="empty">イベント情報を準備中です</div>
+ <div id="dots"></div>
+ <div id="foot">※内容は変更になる場合があります<span id="upd"></span></div>
+</div></div>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+(function(){
+var D = window.KV_EVENTS || {events:[]};
+var COL = {xmas:'#1E8A4C',music:'#2F5BEA',market:'#6E9E1F',family:'#F08A00',sports:'#E60012',art:'#8A3FD1',food:'#D9480F'};
+/* ジャンルの絵柄（index.html と同じ形） */
+const ART = {
+ xmas:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="96" ry="12" fill="#00000014"/><rect x="134" y="232" width="32" height="40" rx="4" fill="#7A4A2A"/><polygon points="150,30 236,150 64,150" fill="${c}"/><polygon points="150,90 256,236 44,236" fill="${c}"/><polygon points="150,90 256,236 200,236" fill="#00000022"/><polygon points="150,8 158,28 180,28 162,40 170,62 150,48 130,62 138,40 120,28 142,28" fill="#FFC21A"/><circle cx="118" cy="190" r="11" fill="#E60012"/><circle cx="182" cy="168" r="11" fill="#FFC21A"/><circle cx="150" cy="212" r="11" fill="#fff"/><circle cx="128" cy="120" r="9" fill="#fff"/><circle cx="170" cy="112" r="9" fill="#E60012"/></svg>`,
+ music:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="96" ry="12" fill="#00000014"/><polygon points="109,62 247,32 247,68 109,98" fill="${c}"/><rect x="109" y="62" width="18" height="166" fill="${c}"/><rect x="229" y="32" width="18" height="170" fill="${c}"/><ellipse cx="92" cy="230" rx="40" ry="30" fill="${c}" transform="rotate(-18 92 230)"/><ellipse cx="212" cy="204" rx="40" ry="30" fill="${c}" transform="rotate(-18 212 204)"/><ellipse cx="80" cy="222" rx="12" ry="7" fill="#ffffff66" transform="rotate(-18 80 222)"/><ellipse cx="200" cy="196" rx="12" ry="7" fill="#ffffff66" transform="rotate(-18 200 196)"/></svg>`,
+ market:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="110" ry="12" fill="#00000014"/><rect x="58" y="120" width="184" height="148" rx="10" fill="#fff" stroke="#D5D8DF" stroke-width="4"/><rect x="86" y="176" width="56" height="92" fill="#E9EBEF"/><rect x="160" y="170" width="58" height="44" rx="6" fill="#E9EBEF"/><path d="M40 120 L70 60 H230 L260 120 Z" fill="${c}"/><path d="M40 120 q23 30 46 0 q23 30 44 0 q22 30 44 0 q22 30 44 0 q23 30 42 0" fill="${c}"/><path d="M86 60 L70 120 M130 60 L128 120 M172 60 L174 120 M214 60 L218 120" stroke="#ffffff88" stroke-width="12"/></svg>`,
+ family:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="100" ry="12" fill="#00000014"/><rect x="40" y="98" width="220" height="150" rx="26" fill="${c}"/><rect x="104" y="70" width="92" height="40" rx="12" fill="${c}"/><circle cx="150" cy="172" r="54" fill="#fff"/><circle cx="150" cy="172" r="38" fill="#1A1D29"/><circle cx="136" cy="158" r="11" fill="#ffffffaa"/><rect x="204" y="118" width="34" height="18" rx="6" fill="#FFE7C2"/></svg>`,
+ sports:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="90" ry="12" fill="#00000014"/><circle cx="150" cy="150" r="110" fill="${c}"/><path d="M40 150 H260 M150 40 V260 M72 72 q60 78 0 156 M228 72 q-60 78 0 156" stroke="#1A1D29" stroke-width="7" fill="none"/><circle cx="112" cy="100" r="24" fill="#ffffff44"/></svg>`,
+ art:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="100" ry="12" fill="#00000014"/><path d="M150 40 C70 40 36 110 46 166 C56 222 120 226 126 196 C132 168 160 176 162 204 C164 240 266 226 262 148 C258 84 220 40 150 40 Z" fill="${c}"/><circle cx="96" cy="118" r="18" fill="#FFC21A"/><circle cx="150" cy="86" r="18" fill="#fff"/><circle cx="208" cy="116" r="18" fill="#E60012"/><circle cx="216" cy="176" r="18" fill="#2F5BEA"/></svg>`,
+ food:c=>`<svg viewBox="0 0 300 300"><ellipse cx="150" cy="276" rx="110" ry="12" fill="#00000014"/><path d="M40 150 H260 Q252 250 150 250 Q48 250 40 150 Z" fill="${c}"/><path d="M200 150 H260 Q252 250 150 250 Q230 220 200 150Z" fill="#00000022"/><path d="M110 120 q-20 -30 0 -60 M150 120 q-20 -30 0 -60 M190 120 q-20 -30 0 -60" stroke="#C9CDD6" stroke-width="10" fill="none" stroke-linecap="round"/></svg>`
+};
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+var WD = ['日','月','火','水','木','金','土'];
+var DUR = 10000, list = [], idx = 0, timer = null, day = '';
+
+function jst(){ return new Date(Date.now() + 9*3600e3); }
+/* 日付（日本時間）。#preview-20261214 で任意の日を確認できる */
+function today(){
+  var m = location.hash.match(/preview-(\d{4})(\d{2})(\d{2})/);
+  if (m) return m[1]+'-'+m[2]+'-'+m[3];
+  var j = jst(); return j.toISOString().slice(0,10);
+}
+function build(){
+  day = today();
+  list = (D.events||[]).filter(function(e){ return e && e.title && (!e.until || e.until >= day); });
+  var wk = D.weekend || {}, inWeek = wk.end && day <= wk.end;
+  $('h1').innerHTML = inWeek ? '今週末の<span>関内イベント</span>' : '関内周辺の<span>開催中イベント</span>';
+  var j = jst();
+  $('date').textContent = inWeek && wk.label ? wk.label : (j.getUTCMonth()+1)+'/'+j.getUTCDate()+'（'+WD[j.getUTCDay()]+'）';
+  if (D.updated){ var u = D.updated.split('-'); $('upd').textContent = '　更新 '+(+u[1])+'/'+(+u[2]); }
+  window.KV_PAGE_SEC = list.length * DUR / 1000 + 1;
+  if (!list.length){ $('card').style.display='none'; $('empty').style.display='flex'; return; }
+  $('dots').innerHTML = list.map(function(){ return '<i></i>'; }).join('');
+  idx = 0; show();
+}
+function show(){
+  var e = list[idx], c = COL[e.cat] || '#E60012';
+  $('stage').style.setProperty('--c', c);
+  $('pill').textContent = e.catLabel || 'イベント';
+  $('ttl').textContent = e.title;
+  $('ttl').style.fontSize = e.title.length > 24 ? '46px' : e.title.length > 16 ? '50px' : '56px';
+  $('cdate').textContent = e.date || '';
+  $('ctime').innerHTML = (e.time||'').split('／').map(function(t){ return esc(t.trim()); }).join('<br>'); $('rtime').style.display = e.time ? 'flex' : 'none';
+  $('cvenue').textContent = e.venue || ''; $('rvenue').style.display = e.venue ? 'flex' : 'none';
+  $('cprice').textContent = e.price || ''; $('rprice').style.display = e.price ? 'flex' : 'none';
+  $('src').textContent = e.note || '';
+  $('art').innerHTML = (ART[e.cat] || ART.xmas)(c);
+  $('cnum').textContent = (idx+1) + ' / ' + list.length;
+  [].forEach.call($('dots').children, function(d,i){ d.className = i === idx ? 'on' : i < idx ? 'done' : ''; });
+  var card = $('card'); card.classList.remove('go'); void card.offsetWidth; card.classList.add('go');
+  clearTimeout(timer);
+  timer = setTimeout(function(){ idx = (idx+1) % list.length; if (idx === 0 && today() !== day) build(); else show(); }, DUR);
+}
+
+/* 夜用デザイン（各コンテンツと同じ計算：横浜の日の出・日の入り） */
+function sun(){var j=jst(),y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ var g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ var de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ var ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ var rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode(); setInterval(mode,60000); addEventListener('hashchange',mode);
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/1280,h/720)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+addEventListener('hashchange', build);
+setInterval(function(){ var j=jst(); if (j.getUTCHours()===5 && j.getUTCMinutes()===0) location.reload(); }, 60000);   /* 毎朝5時に読み込み直す */
+build();
+})();
+</script>
+</body>
+</html>

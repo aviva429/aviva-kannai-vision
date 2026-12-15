@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン 血液型占い（メイン枠 1280×720）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
+<style>
+/* メイン枠（1280×720）専用の血液型占い（2026-12-15）。
+   ビジョンは P2.5・横約3m（約1200×675ドット）なので、最初から 1280×720 で組み、カードの文字を大きくする。
+   占いの文・機種リスト・日別の機種指定は index.html の PATTERNS / MACHINES / SCHEDULE をそのまま読み込んで使う
+   （毎月の機種反映は index.html だけ直せば、このページにも反映される）。
+   流れ（20秒）：カードが並ぶ → 4位から順にめくる → 1位に王冠と赤い光 → 「今日の1位は◯型だワン！」。
+   まとめ再生から呼ばれたとき（?once=1）は最後の画面で止める。動きは transform / opacity のみ */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29}
+#hd{position:absolute;left:40px;right:40px;top:22px;height:70px;display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:56px;font-weight:900;line-height:1;letter-spacing:2px;white-space:nowrap}
+h1 span{color:#E60012}
+#date{font-size:30px;font-weight:900;color:#4A4F5C;white-space:nowrap}
+#rule{position:absolute;left:40px;right:40px;top:104px;height:6px;border-radius:3px;background:#E6007E}
+
+#grid{position:absolute;left:40px;right:40px;top:128px;bottom:60px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;perspective:1600px}
+.slot{position:relative;opacity:0;transform:translateY(60px);transition:opacity .5s,transform .6s cubic-bezier(.2,1.2,.4,1)}
+.slot.in{opacity:1;transform:none}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.6,0,.3,1)}
+.slot.open .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:20px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.back{background:#F3F4F7;border:5px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.back .bt{font:900 110px/1 'Montserrat',sans-serif}
+.back .bt span,.band .bt span{font-family:'KV Noto','Noto Sans JP',sans-serif;font-size:.45em}
+.back .q{font-size:40px;font-weight:900;color:#4A4F5C}
+.front{transform:rotateY(180deg);background:#F3F4F7;display:flex;flex-direction:column}
+.band{background:var(--c);padding:12px 16px 10px;color:#1A1D29}
+.bandrow{display:flex;align-items:center;justify-content:space-between}
+.band .bt{font:900 64px/1 'Montserrat',sans-serif}
+.badge{width:76px;height:76px;border-radius:50%;background:#1A1D29;color:#fff;display:flex;align-items:baseline;justify-content:center;padding-top:14px}
+.badge b{font:900 42px/1 'Montserrat',sans-serif}.badge i{font-style:normal;font-size:20px;font-weight:900}
+.badge.top{background:#E60012}
+.stars{margin-top:4px;font-size:28px;letter-spacing:2px;line-height:1}
+.body{flex:1;display:flex;flex-direction:column;padding:10px 16px 10px;min-height:0}
+.msg{margin:0;font-size:27px;font-weight:900;line-height:1.38;min-height:4.14em}
+.lab{margin-top:2px;font-size:22px;font-weight:900;color:#5A5F6C}
+.mc{margin-top:4px}
+.pill{display:inline-block;background:var(--c);color:#1A1D29;font-size:21px;font-weight:900;padding:2px 12px;border-radius:999px}
+.box{margin-top:3px;background:#fff;border:3px solid var(--c);border-radius:10px;padding:2px 10px;font-size:32px;font-weight:900;white-space:nowrap;overflow:hidden;line-height:1.3}
+.lucky{margin-top:auto;padding-top:6px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.lucky small{flex:none;font-size:18px;font-weight:900;color:#5A5F6C;line-height:1.1;align-self:center}
+.lucky span{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:26px;color:#1A1D29;font-weight:900}
+/* 1位：赤い光と王冠 */
+.glow{position:absolute;inset:-8px;border-radius:26px;border:7px solid #E60012;opacity:0;transition:opacity .5s;pointer-events:none}
+.slot.win .glow{opacity:1;animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.55}to{opacity:1}}
+.crown{position:absolute;right:16px;top:-40px;width:70px;z-index:5;opacity:0;transform:translateY(-60px) rotate(-20deg);transition:opacity .3s,transform .6s cubic-bezier(.2,1.5,.4,1)}
+.slot.win .crown{opacity:1;transform:none}
+/* 「今日の1位は◯型だワン！」 */
+#bubble{position:absolute;right:36px;top:12px;z-index:10;transform-origin:100% 50%;background:#fff;border:6px solid #E60012;border-radius:22px;padding:6px 24px;font-size:38px;font-weight:900;white-space:nowrap;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:0;transform:scale(.6);transition:opacity .3s,transform .5s cubic-bezier(.2,1.5,.4,1)}
+#bubble.on{opacity:1;transform:none}
+#date{transition:opacity .3s}
+#stage.won #date{opacity:0}
+#bubble em{font-style:normal;color:#E60012}
+#foot{position:absolute;left:40px;right:40px;bottom:14px;height:34px;display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:700;color:#5A5F6C;white-space:nowrap}
+#preview{position:absolute;left:10px;top:6px;z-index:20;background:#1A1D29;color:#fff;font-size:18px;font-weight:700;padding:4px 10px;border-radius:6px;display:none}
+
+/* 夜（横浜の日の入り後〜日の出前）は黒基調。URL末尾 #night / #day で確認用に固定 */
+html.night #stage{background:#0D0F16;color:#EEF0F5}
+html.night #date,html.night #foot,html.night .lab{color:#AEB4C2}
+html.night .back,html.night .front{background:#1A1D29}
+html.night .back .q{color:#AEB4C2}
+html.night .box{background:#10121A;color:#fff}
+html.night .lucky small{color:#AEB4C2}html.night .lucky span{color:#fff}
+html.night #bubble{color:#1A1D29}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="hd"><h1>本日の<span>血液型占い</span></h1><div id="date"></div></div>
+ <div id="rule"></div>
+ <div id="grid"></div>
+ <div id="bubble"></div>
+ <div id="foot"><span>※占いはお楽しみ要素です。パチンコ・パチスロは適度に楽しむ遊びです。</span><span id="no"></span></div>
+ <div id="preview"></div>
+</div></div>
+<script>
+(function(){
+var COL={A:'#FF7AA2',B:'#3FA9FF',O:'#FFC93C',AB:'#B57BFF'};
+var ORDER=['A','B','O','AB'];
+var STARS={1:'★★★★★',2:'★★★★☆',3:'★★★☆☆',4:'★★☆☆☆'};
+var PH='［ 機種名 ］', WD=['日','月','火','水','木','金','土'];
+var CYCLE=20000;
+var ONCE=/[?&]once=1/.test(location.search);   /* まとめ再生から呼ばれたときは1回だけ再生して最後の画面で止める */
+var REVEAL={4:4000,3:6200,2:8400,1:11000};     /* 何位を何ミリ秒にめくるか */
+var CROWN='<svg class="crown" viewBox="0 0 96 70"><path d="M6 60 L10 18 L32 40 L48 6 L64 40 L86 18 L90 60 Z" fill="#FFC93C" stroke="#1A1D29" stroke-width="5" stroke-linejoin="round"/><circle cx="48" cy="6" r="6" fill="#FFC93C" stroke="#1A1D29" stroke-width="4"/></svg>';
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var P=null, M=null, S=null, timers=[];
+window.KV_PAGE_SEC = 20;
+
+/* 日本時間の日付（YYYY-MM-DD）。#preview-20270101 で任意の日を確認できる */
+function todayKey(){
+  var m=location.hash.match(/preview-(\d{4})(\d{2})(\d{2})/);
+  if(m) return m[1]+'-'+m[2]+'-'+m[3];
+  return new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+}
+/* 日付ごとに固定の乱数（index.html と同じ計算。同じ日は同じ機種になる） */
+function seeded(str){var h=1779033703^str.length;for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;
+    var t=(h+=0x6D2B79F5);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function pickMachines(key){
+  var day=S[key]||{}, out={};ORDER.forEach(function(b){out[b]={};});
+  [['p','pachinko'],['s','slot']].forEach(function(kk){
+    var k=kk[0], kind=kk[1];
+    var fixed=ORDER.map(function(b){return (day[b]&&day[b][k]&&day[b][k]!=='ランダム')?day[b][k]:null;});
+    var pool=M[kind].filter(function(m){return m.random&&fixed.indexOf(m.name)<0;}).map(function(m){return m.name;});
+    var rnd=seeded(key+kind);
+    for(var i=pool.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
+    var n=0;
+    ORDER.forEach(function(b,i){out[b][k]=fixed[i]||(pool.length?pool[n++%pool.length]:PH);});
+  });
+  return out;
+}
+
+function build(){
+  timers.forEach(clearTimeout); timers=[];
+  var key=todayKey(), d=+key.slice(8,10), pat=P[d-1], mach=pickMachines(key);
+  var dt=new Date(key+'T00:00:00Z');
+  $('date').textContent=(dt.getUTCMonth()+1)+'/'+dt.getUTCDate()+'（'+WD[dt.getUTCDay()]+'）';
+  $('no').textContent='No.'+(d<10?'0':'')+d;
+  if(/preview-/.test(location.hash)){$('preview').style.display='block';$('preview').textContent='確認表示：'+key;}
+  $('grid').innerHTML=ORDER.map(function(bt){
+    var r=pat[bt], rank=r[0], m=mach[bt];
+    return '<div class="slot" style="--c:'+COL[bt]+'" data-rank="'+rank+'"><div class="flip">'
+      +'<div class="face back"><div class="bt">'+bt+'<span>型</span></div><div class="q">第 ? 位</div></div>'
+      +'<div class="face front"><div class="band"><div class="bandrow"><div class="bt">'+bt+'<span>型</span></div><div class="badge'+(rank==1?' top':'')+'"><b>'+rank+'</b><i>位</i></div></div><div class="stars">'+STARS[rank]+'</div></div>'
+      +'<div class="body"><p class="msg">'+esc(r[1])+'</p><div class="lab">相性のいい機種</div>'
+      +'<div class="mc"><span class="pill">パチンコ</span><div class="box">'+esc(m.p)+'</div></div>'
+      +'<div class="mc"><span class="pill">スロット</span><div class="box">'+esc(m.s)+'</div></div>'
+      +'<div class="lucky"><small>ラッキー<br>カラー</small><span>'+esc(r[2])+'</span></div></div></div></div>'
+      +(rank==1?'<div class="glow"></div>'+CROWN:'')+'</div>';
+  }).join('');
+  /* 長い機種名は枠に収まるよう文字を縮める（最小24px） */
+  [].forEach.call(document.querySelectorAll('.box'),function(b){var fs=32;while(b.scrollWidth>b.clientWidth&&fs>24){fs-=2;b.style.fontSize=fs+'px';}});
+  var win=ORDER.filter(function(b){return pat[b][0]===1;})[0];
+  $('bubble').innerHTML='今日の1位は<em>'+win+'型</em>だワン！';
+  $('bubble').classList.remove('on'); $('stage').classList.remove('won');
+  var slots=[].slice.call(document.querySelectorAll('.slot'));
+  slots.forEach(function(s,i){ timers.push(setTimeout(function(){ s.classList.add('in'); }, 600+i*150)); });
+  slots.forEach(function(s){ var rk=+s.dataset.rank; timers.push(setTimeout(function(){ s.classList.add('open'); if(rk===1) timers.push(setTimeout(function(){ s.classList.add('win'); },700)); }, REVEAL[rk])); });
+  timers.push(setTimeout(function(){ $('bubble').classList.add('on'); $('stage').classList.add('won'); }, REVEAL[1]+1500));
+  if(!ONCE) timers.push(setTimeout(build, CYCLE));
+}
+
+/* 夜用デザイン（各コンテンツと同じ計算：横浜の日の出・日の入り） */
+function sun(){var j=new Date(Date.now()+9*3600e3),y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ var g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ var de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ var ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ var rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode(); setInterval(mode,60000); addEventListener('hashchange',function(){ mode(); if(P) build(); });
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/1280,h/720)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+
+/* 占いの文・機種は index.html から読み込む（データを1か所で管理するため） */
+function load(){
+  var x=new XMLHttpRequest();
+  x.open('GET','index.html?t='+Date.now());
+  x.onload=function(){
+    try{
+      var s=x.responseText, g=function(k){ var m=s.match(new RegExp('^const '+k+'=(.*?);\\s*$','m')); return JSON.parse(m[1]); };
+      P=g('PATTERNS'); M=g('MACHINES'); S=g('SCHEDULE'); build();
+    }catch(e){ setTimeout(load, 30000); }
+  };
+  x.onerror=function(){ setTimeout(load, 30000); };
+  x.send();
+}
+load();
+setInterval(function(){ var j=new Date(Date.now()+9*3600e3); if(j.getUTCHours()===5&&j.getUTCMinutes()===0) location.reload(); }, 60000);
+})();
+</script>
+</body>
+</html>

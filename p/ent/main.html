@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン エンタメトレンド（メイン枠 1280×720）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
+<style>
+/* メイン枠（1280×720）専用のランキング（2026-12-15）。神奈川ランキング・エンタメトレンド共通の作り。
+   ビジョンは P2.5・横約3m（約1200×675ドット）なので、最初から 1280×720 で組み、文字を大きくする（漢字16ドット以上＝26px以上）。
+   進め方：① お題だけを大きく出す → ② 5位から順にゆっくり発表（1位の前はひと呼吸おく） → ③ ひとことを出して少し見せる。
+   秒数は TIME で調整。1周の秒数は window.KV_PAGE_SEC で再生側（まとめ再生）に伝える。データは同じフォルダの data.js */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29;--c:#8A3FD1}
+#hd{position:absolute;left:40px;right:40px;top:22px;height:70px;display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:56px;font-weight:900;line-height:1;letter-spacing:2px;white-space:nowrap}
+h1 span{color:#E60012}
+#qno{font:900 34px/1 'KV Noto','Noto Sans JP',sans-serif;color:var(--c);white-space:nowrap}
+#qno b{font-family:'Montserrat',sans-serif}
+#rule{position:absolute;left:40px;right:40px;top:104px;height:6px;border-radius:3px;background:var(--c)}
+
+/* ① お題（大きく）→ ② 上の帯に小さくなる。どちらも transform / opacity だけで動かす */
+#qbig{position:absolute;left:40px;right:40px;top:126px;bottom:66px;border-radius:24px;background:#1A1D29;color:#fff;
+  display:flex;flex-direction:column;justify-content:center;padding:0 60px;border-top:14px solid var(--c);
+  transition:opacity .5s,transform .6s cubic-bezier(.6,0,.3,1)}
+#qbig .k{font-size:32px;font-weight:900;color:#FFD84A;letter-spacing:2px}
+#qbig h2{margin:18px 0 0;font-size:76px;font-weight:900;line-height:1.25}
+#qbig .lab{margin-top:24px;font-size:30px;font-weight:700;color:#C9CDD6;line-height:1.45}
+#qbig.out{opacity:0;transform:scale(.94)}
+#qline{position:absolute;left:40px;right:40px;top:122px;height:64px;display:flex;align-items:center;gap:18px;opacity:0;transform:translateY(-12px);transition:opacity .4s,transform .4s}
+#qline.on{opacity:1;transform:none}
+#qline i{flex:none;font-style:normal;background:var(--c);color:#fff;font-size:26px;font-weight:900;padding:6px 18px;border-radius:999px}
+#qline b{font-size:40px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ② 順位 */
+#rows{position:absolute;left:40px;right:40px;top:214px;bottom:62px;display:flex;flex-direction:column;justify-content:space-between}
+.r{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:16px;height:82px;opacity:0;transform:translateX(50px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.r.on{opacity:1;transform:none}
+.rk{width:82px;height:82px;border-radius:50%;background:#E9EBEF;display:flex;align-items:baseline;justify-content:center;padding-top:15px;position:relative}
+.rk b{font:900 46px/1 'Montserrat',sans-serif}.rk i{font-style:normal;font-size:22px;font-weight:900}
+.r1 .rk{background:#E60012;color:#fff}.r2 .rk{background:#1A1D29;color:#fff}.r3 .rk{background:#4A4F5C;color:#fff}
+.crown{position:absolute;top:-24px;left:50%;width:48px;margin-left:-24px;opacity:0;transform:translateY(8px);transition:opacity .5s .4s,transform .5s .4s}
+.r1.on .crown{opacity:1;transform:none}
+.bar{position:relative;height:100%;background:#F3F4F7;border-radius:16px;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;width:100%;background:#D9DDE5;border-radius:16px;transform:translateX(-100%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1) .15s;will-change:transform}
+.r1 .fill{background:#FFD5D8}
+.r.hl .bar{box-shadow:inset 0 0 0 5px #E60012}
+.r.hl .fill{background:#FFB3BA}
+.bt{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 26px;gap:18px}
+.nm{font-size:42px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:12px;min-width:0}
+.nm .sm{font-size:26px;font-weight:700;color:#4A4F5C;flex:none}
+.nm .tag{font-size:24px;background:#E60012;color:#fff;border-radius:999px;padding:2px 14px;flex:none}
+.vl{flex:none;font-size:28px;font-weight:700;white-space:nowrap}
+.vl .num{font-size:44px;font-weight:900;font-family:'KV Noto','Noto Sans JP',sans-serif}
+.vl .num .dg{font-family:'Montserrat','KV Noto','Noto Sans JP',sans-serif}
+.r1 .nm{font-size:46px}
+/* 1位の発表：赤く光らせる（opacity だけ） */
+.r1 .bar::after{content:"";position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 0 5px #E60012,0 0 0 0 transparent;opacity:0;transition:opacity .6s .5s}
+.r1.on .bar::after{opacity:1}
+
+/* ③ ひとこと（1位の発表のあと、上のお題の帯と入れ替わる） */
+#note{position:absolute;left:40px;right:40px;top:122px;height:64px;border-radius:14px;background:#1A1D29;color:#fff;
+  display:flex;align-items:center;gap:16px;padding:0 20px;opacity:0;transform:translateY(-12px);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+#note.on{opacity:1;transform:none}
+#note i{flex:none;font-style:normal;background:#FFD84A;color:#1A1D29;font-size:24px;font-weight:900;padding:6px 16px;border-radius:999px}
+#note span{font-size:32px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#foot{position:absolute;left:40px;right:40px;bottom:16px;height:36px;display:flex;align-items:center;justify-content:space-between;gap:24px;font-size:22px;font-weight:700;color:#5A5F6C;white-space:nowrap}
+#src{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#empty{position:absolute;inset:126px 40px 66px;display:none;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#5A5F6C}
+
+/* 夜（横浜の日の入り後〜日の出前）は黒基調。URL末尾 #night / #day で確認用に固定 */
+html.night #stage{background:#0D0F16;color:#EEF0F5}
+html.night #qbig{background:#1A1D29}
+html.night .bar{background:#1A1D29}
+html.night .fill{background:#3A3F52}
+html.night .r1 .fill{background:#5A1820}
+html.night .r.hl .fill{background:#7A1C28}
+html.night .rk{background:#2A2E3C}
+html.night .r1 .rk{background:#E60012}
+html.night .nm .sm{color:#AEB4C2}
+html.night #note{background:#242838}
+html.night #foot{color:#AEB4C2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="hd"><h1 id="ttl"></h1><div id="qno"></div></div>
+ <div id="rule"></div>
+ <div id="qline"><i id="qlk"></i><b id="qlt"></b></div>
+ <div id="rows"></div>
+ <div id="note"><i>ひとこと</i><span id="nt"></span></div>
+ <div id="qbig"><div class="k" id="qk"></div><h2 id="qt"></h2><div class="lab" id="ql"></div></div>
+ <div id="empty">ランキングを準備中です</div>
+ <div id="foot"><span id="src"></span><span id="upd"></span></div>
+</div></div>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+(function(){
+var D = window.KV_RANK || {topics:[]};
+/* 秒数（ミリ秒）。Q＝お題だけを見せる時間、STEP＝5位〜2位の発表の間隔、PAUSE1＝1位の前の溜め、HOLD＝1位発表後に見せる時間 */
+var TIME = { Q: 4500, STEP: 2400, PAUSE1: 1800, HOLD: 8000 };
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+var digits = function(h){ return String(h).replace(/\d[\d,.]*/g, function(m){ return '<span class="dg">' + m + '</span>'; }); };
+var fmt = function(v){ return typeof v === 'number' ? v.toLocaleString('ja-JP', {maximumFractionDigits: 2}) : esc(v); };
+var HL = D.highlight || [];
+var CROWN = '<svg class="crown" viewBox="0 0 100 70"><path d="M8 60 L4 16 L28 36 L50 6 L72 36 L96 16 L92 60 Z" fill="#FFC21A" stroke="#C98A00" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="6" r="6" fill="#FFC21A"/><rect x="8" y="58" width="84" height="10" rx="3" fill="#E8A800"/></svg>';
+var topics = [], ti = 0, timers = [];
+
+function topicMs(t){ var n = Math.min(5, t.items.length); return TIME.Q + 900 + (n - 1) * TIME.STEP + TIME.PAUSE1 + TIME.HOLD; }
+
+function build(){
+  topics = (D.topics||[]).filter(function(t){ return t && Array.isArray(t.items) && t.items.length; });
+  $('ttl').innerHTML = esc(D.titleHead||'エンタメ')+'<span>'+esc(D.titleRed||'トレンド')+'</span>';
+  if (D.updated){ var m=D.updated.match(/\d{4}-(\d{2})-(\d{2})/); if(m) $('upd').textContent='更新 '+(+m[1])+'/'+(+m[2]); }
+  /* 再生側（まとめ再生）に「全部見られる秒数」を伝える */
+  window.KV_PAGE_SEC = topics.reduce(function(a,t){ return a + topicMs(t)/1000; }, 0) + 1;
+  if (!topics.length){ $('qbig').style.display='none'; $('empty').style.display='flex'; return; }
+  show();
+}
+
+function at(ms, f){ timers.push(setTimeout(f, ms)); }
+function show(){
+  timers.forEach(clearTimeout); timers = [];
+  var t = topics[ti % topics.length], no = ti % topics.length + 1;
+  $('qno').innerHTML = 'お題 <b>' + no + ' / ' + topics.length + '</b>';
+  /* ① お題 */
+  var qtxt = String(t.q || '');
+  $('qk').textContent = 'お題 ' + no;
+  $('qt').innerHTML = esc(qtxt).replace(/([！？])\s+/g,'$1<br>');
+  var L = Math.max.apply(null, qtxt.split(/[！？]\s+/).map(function(x){ return x.length; }));
+  $('qt').style.fontSize = L > 15 ? '60px' : L > 12 ? '68px' : '76px';
+  $('ql').textContent = t.label || '';
+  $('qbig').classList.remove('out'); $('qline').classList.remove('on'); $('note').classList.remove('on');
+  $('qlk').textContent = 'お題 ' + no; $('qlt').textContent = qtxt.replace(/\s+/g, ' ');
+  $('src').textContent = t.source ? '出典：' + t.source : '';
+  /* ② 順位（5位→1位） */
+  var its = t.items.slice(0,5), max = Math.max.apply(null, its.map(function(i){ return +i.value || 0; })) || 1;
+  $('rows').innerHTML = its.map(function(it,i){
+    var hl = HL.indexOf(it.name) >= 0, w = Math.max(8,(+it.value||0)/max*100);
+    var val = it.disp != null ? esc(it.disp) : fmt(it.value);
+    return '<div class="r r'+(i+1)+(hl?' hl':'')+'" id="r'+i+'"><div class="rk">'+(i===0?CROWN:'')+'<b>'+(i+1)+'</b><i>位</i></div>'
+      + '<div class="bar"><div class="fill" data-w="'+w+'"></div>'
+      + '<div class="bt"><div class="nm">'+esc(it.name)+(it.sub?'<span class="sm">'+esc(it.sub)+'</span>':'')+(hl?'<span class="tag">'+esc(D.hlLabel||'横浜')+'</span>':'')+'</div>'
+      + '<div class="vl"><span class="num">'+digits(val)+'</span>'+esc(t.unit||'')+'</div></div></div></div>';
+  }).join('');
+  at(TIME.Q, function(){ $('qbig').classList.add('out'); $('qline').classList.add('on'); });
+  var base = TIME.Q + 900, n = its.length;
+  var t1 = base + (n - 1) * TIME.STEP + TIME.PAUSE1;      /* 1位を出す時刻（2位のあと STEP＋PAUSE1 待つ） */
+  for (var k = n - 1, s = 0; k >= 0; k--, s++) (function(k, when){
+    at(when, function(){ var r = $('r'+k); r.classList.add('on'); var f = r.querySelector('.fill'); f.style.transform = 'translateX(' + (f.dataset.w - 100) + '%)'; });
+  })(k, k === 0 ? t1 : base + s * TIME.STEP);
+  if (t.note) at(t1 + 2600, function(){ $('nt').textContent = t.note; $('note').classList.add('on'); $('qline').classList.remove('on'); });
+  at(topicMs(t), function(){ ti++; show(); });
+}
+
+/* 夜用デザイン（各コンテンツと同じ計算：横浜の日の出・日の入り） */
+function sun(){var j=new Date(Date.now()+9*3600e3),y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ var g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ var de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ var ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ var rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode(); setInterval(mode,60000); addEventListener('hashchange',mode);
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/1280,h/720)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+setInterval(function(){ var j=new Date(Date.now()+9*3600e3); if (j.getUTCHours()===5 && j.getUTCMinutes()===0) location.reload(); }, 60000);
+build();
+})();
+</script>
+</body>
+</html>

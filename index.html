@@ -68,6 +68,8 @@ html.lite #lb{display:block;position:absolute;inset:0;z-index:5;opacity:0;visibi
 #chip b{font:900 22px/1 'Montserrat',sans-serif;letter-spacing:3px;background:#fff;color:#E60012;padding:6px 12px;border-radius:6px}
 #chip .dot{width:14px;height:14px;border-radius:50%;background:var(--ncat,#fff);box-shadow:0 0 0 3px rgba(255,255,255,.8)}
 #bar{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--ncat,#E60012)}
+/* 分割レイアウト（メイン枠）では下の出典行と重なるため、左下の「NEXT」表示は出さない（切り替え時の大きな NEXT 表示はそのまま）。URL に full=1 で表示 */
+html:not(.kvfull) #chip{display:none}
 </style>
 <div id="tr">
  <div class="pn" id="pA"></div>
@@ -87,6 +89,7 @@ html.lite #lb{display:block;position:absolute;inset:0;z-index:5;opacity:0;visibi
 {
 const P = window.KV_PLAYLIST || {items:{},order:[]};
 const LITE = /[?&]lite=1(&|$)/.test(location.search);
+if (/[?&]full=1(&|$)/.test(location.search)) document.documentElement.classList.add('kvfull');
 if (LITE) document.documentElement.classList.add('lite');
 const $ = id => document.getElementById(id);
 const st = $('stage'), tr = $('tr');
@@ -205,6 +208,8 @@ const cache = {};
 function need(id, f){
   try{
     const d = f.contentDocument, w = f.contentWindow;
+    /* メイン枠版のページは、全部見られる秒数を自分で知らせる（KV_PAGE_SEC） */
+    if (w.KV_PAGE_SEC) return +w.KV_PAGE_SEC;
     if (id === 'news' || id === 'events'){
       const m = ((d.getElementById('cnum')||{}).textContent||'').match(/\/\s*(\d+)/);
       if (m) return +m[1] * (id === 'news' ? 10 : 9) + 1.5;
