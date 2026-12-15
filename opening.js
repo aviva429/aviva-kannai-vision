@@ -2,8 +2,9 @@
    まとめ再生の切り替え演出（赤い斜めパネル＋ロゴ＋「タイトル」＋アビわん）と同じデザインを、約3秒で見せる。
    ・まとめ再生から呼ばれたとき（URL に once=1）は出さない（切り替え演出と二重にならないように）
    ・URL に noopen=1 を付けても出さない
+   ※このファイルを直したら、各 main.html の読み込み（opening.js?v=日付）の v を変える（店頭機器・ブラウザが古いファイルを使い続けないように）
    使い方：各ページの #stage の後ろ、ページのスクリプトより前に
-     <script src="../../opening.js" data-title="ニュース" data-en="NEWS" data-color="#1F4E9C"></script>
+     <script src="../../opening.js?v=日付" data-title="ニュース" data-en="NEWS" data-color="#1F4E9C"></script>
    ページ側は window.KV_OPEN_DELAY（ミリ秒）だけ本編の開始を遅らせる（オープニングの下で本編が進まないように）
    動きは transform / opacity と clip なしの単純なものだけ（店頭機器 BrightSign・Chrome 87相当で軽く動くように） */
 (function(){
