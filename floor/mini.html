@@ -11,7 +11,7 @@
    右にそのフロアのマップ（目玉売り場へズーム）を表示する。
    流れは1920×1080版（index.html）と同じエレベーター演出（2026-12-16 に戻した）：
    扉が閉まった状態でタイトル「アビバ関内店 フロアガイド」→「まもなく1Fです」→ 扉が開いて1F → 扉が閉まり「2Fへ上がります」→ … → 4F
-   → フィナーレ「4フロアで楽しさいっぱい 総台数1170台」。扉の前でアビわんが案内する。1周 約60秒
+   → フィナーレ「4フロアで楽しさいっぱい 総台数1170台」。扉の前でアビわんが案内する。1周 約85秒（2026-12-16 ゆっくりに）
    動きは transform / opacity だけ（店頭機器でも軽い） */
 html,body{margin:0;height:100%;background:#16171c;overflow:hidden}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -38,17 +38,17 @@ html.framed #stage{border-left:6px solid #16171c;border-top:3px solid #16171c}
 .btns div{width:50px;height:34px;border-radius:17px;border:3px solid rgba(255,255,255,.5);display:grid;place-items:center;font:900 19px 'Montserrat',sans-serif;color:rgba(255,255,255,.75)}
 .btns div.on{background:#fff;border-color:#fff;color:var(--fc)}
 /* 右：マップ */
-#map{position:absolute;left:250px;top:0;width:384px;height:357px;overflow:hidden;background:#eee}
-#map img{position:absolute;left:0;top:0;width:1116px;height:858px;transform-origin:0 0;transition:transform 1.4s cubic-bezier(.65,0,.25,1),opacity .4s;will-change:transform}
+#map{position:absolute;left:250px;top:0;width:384px;height:357px;overflow:hidden;background:#fff}
+#map img{position:absolute;left:0;top:0;width:1116px;height:858px;transform-origin:0 0;transition:transform 2s cubic-bezier(.65,0,.25,1),opacity .4s;will-change:transform}
 #map.out img{opacity:0}
 .call{position:absolute;left:12px;bottom:12px;right:12px;background:#fff;border-left:8px solid var(--fc);border-radius:6px;padding:8px 12px 9px;
-  box-shadow:0 6px 18px rgba(0,0,0,.3);transform:translateY(140%);transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
-.call.on{transform:none}
+  box-shadow:0 6px 18px rgba(0,0,0,.3);transform:translateY(180%);opacity:0;transition:transform .6s cubic-bezier(.2,1.3,.4,1),opacity .3s}
+.call.on{transform:none;opacity:1}
 .call b{display:block;font-size:25px;font-weight:900;line-height:1.25;color:var(--fc)}
 .call span{display:block;font-size:20px;font-weight:700;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ===== エレベーターの扉と階数表示（扉が閉まっているあいだだけ見える） ===== */
 #dw{position:absolute;inset:0;z-index:20;pointer-events:none}
-.door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#f4f4f4,#e2e2e2 40%,#fafafa 60%,#e6e6e6);transition:transform .9s cubic-bezier(.7,0,.2,1);will-change:transform}
+.door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#f4f4f4,#e2e2e2 40%,#fafafa 60%,#e6e6e6);transition:transform 1.3s cubic-bezier(.7,0,.2,1);will-change:transform}
 .door::after{content:"";position:absolute;top:0;bottom:0;width:7px;background:#E60012}
 .dl{left:0}.dl::after{right:0}
 .dr{right:0}.dr::after{left:0}
@@ -66,7 +66,7 @@ html.framed #stage{border-left:6px solid #16171c;border-top:3px solid #16171c}
 @keyframes eup{to{transform:translateY(-7px)}}
 @keyframes edn{to{transform:translateY(7px)}}
 .dig{position:relative;width:132px;height:96px;overflow:hidden}
-.roll{position:absolute;left:0;top:0;width:100%;transition:transform .7s cubic-bezier(.7,0,.3,1)}
+.roll{position:absolute;left:0;top:0;width:100%;transition:transform 1s cubic-bezier(.7,0,.3,1)}
 .roll div{height:96px;font:900 92px/96px 'Montserrat',sans-serif;color:#ff3b3b;text-shadow:0 0 14px rgba(255,59,59,.8);text-align:center}
 .elab{margin-top:12px;font-size:26px;font-weight:900;color:#1a1a1a;background:rgba(255,255,255,.92);padding:4px 18px;border-radius:8px;white-space:nowrap}
 .elab b{color:#E60012;font:900 30px 'Montserrat',sans-serif}
@@ -125,14 +125,16 @@ var F=[
 ];
 var $=function(id){return document.getElementById(id);};
 var MW=384, MH=357, IW=1116, IH=858;
-var BASE=Math.max(MW/IW, MH/IH);          /* マップ全体が枠を埋める倍率 */
+var BASE=Math.max(MW/IW, MH/IH);          /* マップが枠を埋める倍率（ズームの基準） */
+var FIT=Math.min(MW/IW, MH/IH);           /* マップ全体が枠に収まる倍率（全体表示。上下に少し余白が出る） */
 F.forEach(function(f){ var i=new Image(); i.src='map'+f.n+'.jpg'; });
 var K = 1;                                 /* 枠に合わせた拡大率（fit で更新） */
 function view(z){                          /* z なし：全体表示／z あり：目玉売り場へズーム */
   /* マップ画像（1116×858）を元の大きさ以上に引き伸ばすとぼやけるため、画面上で等倍までしかズームしない
      （メイン枠など大きい枠では寄りが少し控えめになる。高解像度の画像に差し替えたら IW・IH を変える） */
-  var s = z ? Math.max(BASE, Math.min(BASE*z.s, 1/K)) : BASE;
-  var cx = z ? z.f[0] : IW/2, cy = z ? z.f[1] : IH/2;
+  if (!z){ var f = FIT; $('mapimg').style.transform = 'translate('+((MW-IW*f)/2)+'px,'+((MH-IH*f)/2)+'px) scale('+f+')'; return; }
+  var s = Math.max(BASE, Math.min(BASE*z.s, 1/K));
+  var cx = z.f[0], cy = z.f[1];
   var tx = MW/2 - cx*s, ty = MH/2 - cy*s;
   tx = Math.min(0, Math.max(MW - IW*s, tx)); ty = Math.min(0, Math.max(MH - IH*s, ty));
   $('mapimg').style.transform = 'translate('+tx+'px,'+ty+'px) scale('+s+')';
@@ -172,16 +174,16 @@ function bigText(html){ ind.classList.add('op'); $('ebig').innerHTML = html; }
 async function floor(i){
   var f = F[i];
   doorsOpen();
-  await T(1300);
+  await T(3200);                 /* まずフロア全体を見せる */
   for (var k=0;k<f.z.length;k++){
     var z=f.z[k];
     $('cb').textContent=z.call; $('cs').textContent=z.sub;
-    view(z); await T(900); $('call').classList.add('on');
+    view(z); await T(1600); $('call').classList.add('on');
     if (still) return true;
-    await T(f.z.length>1 ? 3300 : 4300);
-    $('call').classList.remove('on'); await T(400);
+    await T(f.z.length>1 ? 4500 : 5800);
+    $('call').classList.remove('on'); await T(600);
   }
-  view(null); await T(900);
+  view(null); await T(2200);
   return false;
 }
 async function loop(){
@@ -189,24 +191,24 @@ async function loop(){
     /* オープニング：扉が閉まった状態でタイトル */
     doorsClose(); setFloor(F[start]);
     await T(300); showInd(); bigText('<p>FLOOR GUIDE</p><h1>アビバ関内店<br><em>フロアガイド</em></h1>');
-    await T(400); awOn('ご案内するワン！');
-    await T(2800);
+    await T(500); awOn('ご案内するワン！');
+    await T(3800);
     showDigit(start+1, start+1, 'まもなく <b>'+(start+1)+'F</b> です'); awOn('まずは<b>'+(start+1)+'F</b>だワン！');
-    await T(1800); awOff();
+    await T(2800); awOff(); await T(300);
     for (var i=start;i<4;i++){
       setFloor(F[i]);
       if (await floor(i)) return;
-      doorsClose(); await T(1000);
+      doorsClose(); await T(1600);
       if (i<3){
         setFloor(F[i+1]);
         showDigit(i+1, i+2, '<b>'+(i+2)+'F</b> へ上がります'); showInd(); awOn('<b>'+(i+2)+'F</b>へ上がるワン！');
-        await T(2000); awOff(); await T(200);
+        await T(3000); awOff(); await T(300);
       }
     }
     /* フィナーレ */
     showInd(); bigText('<p>ALL FLOORS</p><h1>4フロアで<br><em>楽しさいっぱい</em></h1><h2>総台数<b>1170</b>台</h2>');
     awOn('ご来店お待ちしてるワン！');
-    await T(4200); awOff(); await T(300); start = 0;
+    await T(5800); awOff(); await T(400); start = 0;
   }
 }
 /* 区切り線：枠の幅が1000px未満（右上・右下の枠）なら出す。メイン枠など大きい枠では出さない。
