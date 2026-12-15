@@ -41,8 +41,25 @@ h1 span{color:#E60012}
 #art{display:flex;align-items:center;justify-content:center}
 #art svg{width:210px;height:210px;display:block}
 /* 切り替えの動き（transform / opacity のみ） */
-#card.go #txt,#card.go #art{animation:in .5s cubic-bezier(.2,.8,.3,1) both}
-#card.go #art{animation-delay:.08s}
+#card.go #art{animation:in .5s cubic-bezier(.2,.8,.3,1) .2s both}
+/* 中身の時間差登場：ジャンル名 → 見出し → 本文（各行）→ 出典 が少しずつずれて出る */
+#card.go #txt>*{animation:in .55s cubic-bezier(.2,.8,.3,1) both}
+#card.go #txt>*:nth-child(2){animation-delay:.15s}#card.go #txt>*:nth-child(3){animation-delay:.3s}
+#card.go #txt>*:nth-child(4){animation-delay:.42s}#card.go #txt>*:nth-child(5){animation-delay:.54s}
+#card.go #txt>*:nth-child(6){animation-delay:.66s}#card.go #txt>*:nth-child(7){animation-delay:.78s}
+/* 絵柄：登場したあと、ゆっくり上下にふわふわ */
+#art svg{animation:float 3.2s ease-in-out .9s infinite alternate}
+@keyframes float{from{transform:translateY(0) rotate(0)}to{transform:translateY(-12px) rotate(-2deg)}}
+/* 進み具合のバー：カードの下の端で、次の切り替えまでの時間を示す */
+#pbar{position:absolute;left:0;right:0;bottom:0;height:7px;background:rgba(0,0,0,.06);overflow:hidden}
+#pbar i{position:absolute;inset:0;background:var(--c);transform-origin:0 50%;transform:scaleX(0)}
+html.night #pbar{background:rgba(255,255,255,.08)}
+/* 見出し下の線に光が流れる（約5秒ごと）。transform だけで動かす */
+#rule{overflow:hidden}
+#rule::after{content:"";position:absolute;top:0;bottom:0;left:0;width:160px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));
+  transform:translateX(-200px);animation:shine 5s cubic-bezier(.5,0,.5,1) 1.2s infinite}
+@keyframes shine{0%{transform:translateX(-200px)}30%,100%{transform:translateX(1400px)}}
+
 @keyframes in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 /* 進み具合（件数ぶんの点）と下の注記 */
 #dots{position:absolute;left:40px;bottom:22px;display:flex;gap:10px}
@@ -68,7 +85,7 @@ html.night #dots i.on{background:var(--c)}
 <div id="wrap"><div id="stage">
  <div id="hd"><h1 id="h1">関内周辺の<span>開催中イベント</span></h1><div id="meta"><span id="date"></span><span id="cnum"></span></div></div>
  <div id="rule"></div>
- <div id="card"><div id="txt"><div class="pill" id="pill"></div><h2 id="ttl"></h2><div class="rw" id="rdate"><i>日にち</i><span id="cdate"></span></div><div class="rw" id="rtime"><i>時間</i><span id="ctime"></span></div><div class="rw" id="rvenue"><i>場所</i><span id="cvenue"></span></div><div class="rw" id="rprice"><i>料金</i><span id="cprice"></span></div><div id="src"></div></div><div id="art"></div></div>
+ <div id="card"><div id="txt"><div class="pill" id="pill"></div><h2 id="ttl"></h2><div class="rw" id="rdate"><i>日にち</i><span id="cdate"></span></div><div class="rw" id="rtime"><i>時間</i><span id="ctime"></span></div><div class="rw" id="rvenue"><i>場所</i><span id="cvenue"></span></div><div class="rw" id="rprice"><i>料金</i><span id="cprice"></span></div><div id="src"></div></div><div id="art"></div><div id="pbar"><i></i></div></div>
  <div id="empty">イベント情報を準備中です</div>
  <div id="dots"></div>
  <div id="foot">※内容は変更になる場合があります<span id="upd"></span></div>
@@ -129,6 +146,8 @@ function show(){
   $('cnum').textContent = (idx+1) + ' / ' + list.length;
   [].forEach.call($('dots').children, function(d,i){ d.className = i === idx ? 'on' : i < idx ? 'done' : ''; });
   var card = $('card'); card.classList.remove('go'); void card.offsetWidth; card.classList.add('go');
+  var pb = $('pbar').firstChild; pb.style.transition = 'none'; pb.style.transform = 'scaleX(0)'; void pb.offsetWidth;
+  pb.style.transition = 'transform ' + DUR + 'ms linear'; pb.style.transform = 'scaleX(1)';
   clearTimeout(timer);
   timer = setTimeout(function(){ idx = (idx+1) % list.length; if (idx === 0 && today() !== day) build(); else show(); }, DUR);
 }
