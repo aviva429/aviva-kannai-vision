@@ -11,7 +11,7 @@
    ビジョンは P2.5・横約3m（約1200×675ドット）なので、最初から 1280×720 で組み、カードの文字を大きくする。
    占いの文・機種リスト・日別の機種指定は index.html の PATTERNS / MACHINES / SCHEDULE をそのまま読み込んで使う
    （毎月の機種反映は index.html だけ直せば、このページにも反映される）。
-   流れ（20秒）：カードが並ぶ → 4位から順にめくる → 1位に王冠と赤い光 → 「今日の1位は◯型だワン！」。
+   流れ（20秒）：カードが並ぶ → 4位から順にめくる → 1位に王冠と赤い光 → アビわんが1位のカードの横に登場「今日の1位は◯型だワン！」。
    まとめ再生から呼ばれたとき（?once=1）は最後の画面で止める。動きは transform / opacity のみ */
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 *{box-sizing:border-box}
@@ -64,6 +64,15 @@ h1 span{color:#E60012}
 #date{transition:opacity .3s}
 #stage.won #date{opacity:0}
 #bubble em{font-style:normal;color:#E60012}
+/* アビわん：1位のカードの横に下から登場し、ぴょこぴょこ弾む（1位が左半分なら右側、右半分なら左側に出る） */
+#ab{position:absolute;bottom:-6px;width:212px;height:282px;z-index:8;opacity:0;transform:translateY(360px);transition:opacity .2s,transform .6s cubic-bezier(.3,1.5,.5,1)}
+#ab.on{opacity:1;transform:none}
+#ab img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
+#ab.on img{animation:hop .55s ease-in-out .7s infinite alternate}
+#ab.l img{transform:scaleX(-1)}
+#ab.l.on img{animation-name:hopl}
+@keyframes hop{to{transform:translateY(-14px) rotate(-3deg)}}
+@keyframes hopl{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-14px) rotate(-3deg)}}
 #foot{position:absolute;left:40px;right:40px;bottom:14px;height:34px;display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:700;color:#5A5F6C;white-space:nowrap}
 #preview{position:absolute;left:10px;top:6px;z-index:20;background:#1A1D29;color:#fff;font-size:18px;font-weight:700;padding:4px 10px;border-radius:6px;display:none}
 
@@ -84,9 +93,11 @@ html.night #bubble{color:#1A1D29}
  <div id="rule"></div>
  <div id="grid"></div>
  <div id="bubble"></div>
+ <div id="ab"><img src="../../abiwan.png" alt=""></div>
  <div id="foot"><span>※占いはお楽しみ要素です。パチンコ・パチスロは適度に楽しむ遊びです。</span><span id="no"></span></div>
  <div id="preview"></div>
 </div></div>
+<script src="../../opening.js" data-title="血液型占い" data-en="FORTUNE" data-color="#E6007E"></script>
 <script>
 (function(){
 var COL={A:'#FF7AA2',B:'#3FA9FF',O:'#FFC93C',AB:'#B57BFF'};
@@ -148,10 +159,15 @@ function build(){
   [].forEach.call(document.querySelectorAll('.box'),function(b){var fs=32;while(b.scrollWidth>b.clientWidth&&fs>24){fs-=2;b.style.fontSize=fs+'px';}});
   var win=ORDER.filter(function(b){return pat[b][0]===1;})[0];
   $('bubble').innerHTML='今日の1位は<em>'+win+'型</em>だワン！';
-  $('bubble').classList.remove('on'); $('stage').classList.remove('won');
+  $('bubble').classList.remove('on'); $('stage').classList.remove('won'); $('ab').classList.remove('on');
+  /* アビわんの位置：1位のカードの外側（となりのカードに少し重ねる） */
+  var wi=ORDER.indexOf(win), cw=(1200-3*16)/4, cl=40+wi*(cw+16), ab=$('ab');
+  if(wi<=1){ ab.style.left=(cl+cw-56)+'px'; ab.classList.remove('l'); }
+  else { ab.style.left=(cl-212+56)+'px'; ab.classList.add('l'); }
   var slots=[].slice.call(document.querySelectorAll('.slot'));
   slots.forEach(function(s,i){ timers.push(setTimeout(function(){ s.classList.add('in'); }, 600+i*150)); });
   slots.forEach(function(s){ var rk=+s.dataset.rank; timers.push(setTimeout(function(){ s.classList.add('open'); if(rk===1) timers.push(setTimeout(function(){ s.classList.add('win'); },700)); }, REVEAL[rk])); });
+  timers.push(setTimeout(function(){ $('ab').classList.add('on'); }, REVEAL[1]+900));
   timers.push(setTimeout(function(){ $('bubble').classList.add('on'); $('stage').classList.add('won'); }, REVEAL[1]+1500));
   if(!ONCE) timers.push(setTimeout(build, CYCLE));
 }
@@ -183,7 +199,7 @@ function load(){
   x.onerror=function(){ setTimeout(load, 30000); };
   x.send();
 }
-load();
+setTimeout(load, window.KV_OPEN_DELAY||0);   /* 単体再生のオープニングのあとで始める */
 setInterval(function(){ var j=new Date(Date.now()+9*3600e3); if(j.getUTCHours()===5&&j.getUTCMinutes()===0) location.reload(); }, 60000);
 })();
 </script>

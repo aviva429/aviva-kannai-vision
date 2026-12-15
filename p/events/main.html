@@ -73,6 +73,7 @@ html.night #dots i.on{background:var(--c)}
  <div id="dots"></div>
  <div id="foot">※内容は変更になる場合があります<span id="upd"></span></div>
 </div></div>
+<script src="../../opening.js" data-title="週末イベント" data-en="WEEKEND EVENTS" data-color="#1E8A4C"></script>
 <script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 (function(){
@@ -147,7 +148,7 @@ function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=docume
 addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
 addEventListener('hashchange', build);
 setInterval(function(){ var j=jst(); if (j.getUTCHours()===5 && j.getUTCMinutes()===0) location.reload(); }, 60000);   /* 毎朝5時に読み込み直す */
-build();
+setTimeout(build, window.KV_OPEN_DELAY||0);   /* 単体再生のオープニングのあとで始める */
 })();
 </script>
 </body>

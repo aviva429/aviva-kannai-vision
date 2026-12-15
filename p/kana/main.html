@@ -99,6 +99,7 @@ html.night #foot{color:#AEB4C2}
  <div id="empty">ランキングを準備中です</div>
  <div id="foot"><span id="src"></span><span id="upd"></span></div>
 </div></div>
+<script src="../../opening.js" data-title="神奈川ランキング" data-en="KANAGAWA RANKING" data-color="#D99A00"></script>
 <script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 (function(){
@@ -174,7 +175,7 @@ mode(); setInterval(mode,60000); addEventListener('hashchange',mode);
 function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/1280,h/720)+')'; }
 addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
 setInterval(function(){ var j=new Date(Date.now()+9*3600e3); if (j.getUTCHours()===5 && j.getUTCMinutes()===0) location.reload(); }, 60000);
-build();
+setTimeout(build, window.KV_OPEN_DELAY||0);   /* 単体再生のオープニングのあとで始める */
 })();
 </script>
 </body>
