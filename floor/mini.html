@@ -74,8 +74,11 @@ var $=function(id){return document.getElementById(id);};
 var MW=384, MH=357, IW=1116, IH=858;
 var BASE=Math.max(MW/IW, MH/IH);          /* マップ全体が枠を埋める倍率 */
 F.forEach(function(f){ var i=new Image(); i.src='map'+f.n+'.jpg'; });
+var K = 1;                                 /* 枠に合わせた拡大率（fit で更新） */
 function view(z){                          /* z なし：全体表示／z あり：目玉売り場へズーム */
-  var s = z ? BASE*z.s : BASE;
+  /* マップ画像（1116×858）を元の大きさ以上に引き伸ばすとぼやけるため、画面上で等倍までしかズームしない
+     （メイン枠など大きい枠では寄りが少し控えめになる。高解像度の画像に差し替えたら IW・IH を変える） */
+  var s = z ? Math.max(BASE, Math.min(BASE*z.s, 1/K)) : BASE;
   var cx = z ? z.f[0] : IW/2, cy = z ? z.f[1] : IH/2;
   var tx = MW/2 - cx*s, ty = MH/2 - cy*s;
   tx = Math.min(0, Math.max(MW - IW*s, tx)); ty = Math.min(0, Math.max(MH - IH*s, ty));
@@ -116,7 +119,7 @@ async function loop(){
 function frame(){ var m=location.search.match(/[?&]frame=([01])/), w=document.documentElement.clientWidth||innerWidth;
   document.documentElement.classList.toggle('framed', m ? m[1]==='1' : w < 1000); }
 frame(); addEventListener('resize', frame); setInterval(frame, 5000);
-function fit(){ var w=document.documentElement.clientWidth||innerWidth, hh=document.documentElement.clientHeight||innerHeight; if(!w||!hh) return; $('stage').style.transform='scale('+Math.min(w/640,hh/360)+')'; }
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, hh=document.documentElement.clientHeight||innerHeight; if(!w||!hh) return; K=Math.min(w/640,hh/360); $('stage').style.transform='scale('+K+')'; }
 addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
 setTimeout(function(){ location.reload(); }, 60*60*1000);   /* 1時間ごとに読み込み直す（長時間表示の安定のため） */
 loop();
