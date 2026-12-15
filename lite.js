@@ -8,6 +8,22 @@
 (function(){
   var LITE = /[?&]lite=1(&|$)/.test(location.search);
   window.KV_LITE = LITE;
+
+  /* 分割レイアウト（基本の表示）：画面の下に文字放送の帯があるため、各コンテンツの下帯
+     （黒いテロップ・赤い注意書き）を出さない。注意書き・出典・更新時刻は、白地に細い1行で残す。
+     URL に full=1 を付けると、1画面で流していたときの下帯ありの表示に戻る（2026-12-15） */
+  if (!/[?&]full=1(&|$)/.test(location.search)) {
+    document.documentElement.classList.add('kvsplit');
+    var sp = document.createElement('style');
+    sp.textContent =
+      'html.kvsplit #ticker{display:none!important}' +
+      'html.kvsplit #footer{background:transparent!important;height:50px!important;flex:none;border-top:3px solid #E6E8EC;margin:0 56px}' +
+      'html.kvsplit #footer p{color:#5A5F6C!important;font-size:26px!important;font-weight:700!important}' +
+      'html.kvsplit #footer #upd,html.kvsplit #footer #no{right:0!important;color:#5A5F6C!important;opacity:1!important;font-size:24px!important}' +
+      'html.night.kvsplit #footer{border-top-color:#2A2E3C}' +
+      'html.night.kvsplit #footer p,html.night.kvsplit #footer #upd,html.night.kvsplit #footer #no{color:#AEB4C2!important}';
+    document.head.appendChild(sp);
+  }
   if (!LITE) return;
   document.documentElement.classList.add('lite');
   var css = document.createElement('style');

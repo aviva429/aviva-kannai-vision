@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン 天気（右上枠 640×360）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<style>
+/* 分割レイアウトの右上枠（640×360）専用の天気予報。
+   1920×1080 版を縮めると文字が読めないため、きょう・あしたの天気と気温だけを大きく出す。
+   データは同じフォルダの data.js（気象庁の発表から自動更新）をそのまま使う */
+html,body{margin:0;height:100%;background:#16171c;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:640px;height:360px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29;
+  border-left:6px solid #16171c;border-bottom:3px solid #16171c}
+#hd{position:absolute;left:20px;right:18px;top:12px;height:46px;display:flex;align-items:center;justify-content:space-between}
+#hd h1{margin:0;font-size:34px;font-weight:900;line-height:1;letter-spacing:1px;white-space:nowrap}
+#hd h1 span{color:#E60012}
+#hd .src{font-size:17px;font-weight:700;color:#5A5F6C;white-space:nowrap}
+#rule{position:absolute;left:20px;right:18px;top:64px;height:4px;border-radius:2px;background:#0096D6}
+#cards{position:absolute;left:20px;right:18px;top:80px;bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{position:relative;border-radius:16px;background:#F2F4F7;padding:12px 14px 10px;display:grid;
+  grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:6px;min-width:0}
+.card.today{background:#FFF1F1}
+.lab{grid-column:1/-1;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.lab b{background:#1A1D29;color:#fff;font-size:21px;font-weight:900;padding:2px 14px;border-radius:999px}
+.today .lab b{background:#E60012}
+.lab span{font-size:21px;font-weight:900}
+.ico{display:flex;align-items:center;justify-content:center}
+.ico svg{width:104px;height:104px;display:block}
+.tmp{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.hi,.lo{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.hi i,.lo i{font-style:normal;font-size:17px;font-weight:900}
+.hi i{color:#E60012}.lo i{color:#1F6FD6}
+.hi .n{font:900 52px/1 'Montserrat',sans-serif;color:#E60012;letter-spacing:-1px}
+.lo .n{font:900 30px/1 'Montserrat',sans-serif;color:#1F6FD6}
+.n small{font-size:.45em;margin-left:2px}
+.wx{grid-column:1/-1;font-size:20px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pop{margin-top:4px;font-size:17px;font-weight:900;color:#1F6FD6;white-space:nowrap}
+.pop .n{font:900 22px/1 'Montserrat',sans-serif}
+/* 夜（横浜の日の入り後〜日の出前）はメインの各コンテンツと同じ黒基調に。URL末尾 #night / #day で確認用に固定 */
+html.night #stage{background:#0D0F16;color:#EEF0F5}
+html.night #hd .src{color:#AEB4C2}
+html.night .card{background:#1A1D29}
+html.night .card.today{background:#2A1418}
+html.night .lab b{background:#3A3F52}
+html.night .today .lab b{background:#E60012}
+html.night .lo i,html.night .lo .n,html.night .pop{color:#5FA8FF}
+#empty{position:absolute;left:0;right:0;top:80px;bottom:16px;display:none;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#5A5F6C}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="hd"><h1>横浜の<span>天気</span></h1><div class="src" id="src">気象庁</div></div>
+ <div id="rule"></div>
+ <div id="cards"><div class="card today" id="c1"></div><div class="card" id="c2"></div></div>
+ <div id="empty">ただいま天気を読み込んでいます</div>
+</div></div>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+(function(){
+var D = window.KV_WEATHER || {days:[]};
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+var WD = ['日','月','火','水','木','金','土'];
+
+/* 天気マーク（1920版と同じ形・動きなし） */
+function SUN(x,y,r){ var s='<g transform="translate('+x+' '+y+')">'; [0,45,90,135,180,225,270,315].forEach(function(a){ s+='<rect x="'+(-r*0.09)+'" y="'+(-r*1.55)+'" width="'+(r*0.18)+'" height="'+(r*0.38)+'" rx="'+(r*0.09)+'" fill="#FFB400" transform="rotate('+a+')"/>'; }); return s+'<circle r="'+r+'" fill="#FFC21A"/><circle r="'+(r*0.62)+'" cx="'+(-r*0.22)+'" cy="'+(-r*0.22)+'" fill="#FFD95A"/></g>'; }
+function CLOUD(x,y,s,col){ return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M-70 40 a40 40 0 0 1 10-78 a56 56 0 0 1 104 8 a36 36 0 0 1 8 70 Z" fill="'+(col||'#fff')+'" stroke="#AEB6C6" stroke-width="7" stroke-linejoin="round"/><path d="M-62 40 h112" stroke="#AEB6C6" stroke-width="7"/></g>'; }
+function RAIN(x,y,s){ return '<g transform="translate('+x+' '+y+') scale('+s+')">'+[-44,-6,32].map(function(dx){ return '<path d="M'+dx+' 0 q-12 22 0 30 q12 -8 0 -30Z" fill="#2F7BEA"/>'; }).join('')+'</g>'; }
+function SNOW(x,y,s){ return '<g transform="translate('+x+' '+y+') scale('+s+')">'+[-40,0,40].map(function(dx){ return '<circle cx="'+dx+'" cy="10" r="11" fill="#fff" stroke="#8FB7F0" stroke-width="5"/>'; }).join('')+'</g>'; }
+function icon(main, sub){
+  var g='', s='';
+  if (main==='sun') g = SUN(100,96,52);
+  else if (main==='cloud') g = CLOUD(100,92,1.05,'#fff');
+  else if (main==='rain') g = CLOUD(100,76,1.0,'#E4E8EF') + RAIN(100,140,1);
+  else if (main==='snow') g = CLOUD(100,76,1.0,'#fff') + SNOW(100,138,1);
+  if (sub==='sun') s = SUN(162,150,22);
+  else if (sub==='cloud') s = CLOUD(160,158,0.42,'#fff');
+  else if (sub==='rain') s = '<circle cx="162" cy="158" r="34" fill="#E6F0FD"/>'+RAIN(166,140,0.6);
+  else if (sub==='snow') s = '<circle cx="162" cy="158" r="34" fill="#EEF4FD"/>'+SNOW(162,140,0.55);
+  if (main==='sun' && sub==='cloud') { g = SUN(84,82,46) + CLOUD(120,128,0.8,'#fff'); s=''; }
+  if (main==='cloud' && sub==='sun') { g = SUN(136,64,34) + CLOUD(92,106,1.0,'#fff'); s=''; }
+  return '<svg viewBox="0 0 200 200">'+g+s+'</svg>';
+}
+function jstToday(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
+function jstHour(){ return +new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',hour:'2-digit',hour12:false}).format(new Date()) % 24; }
+function md(iso){ var p=iso.split('-').map(Number), w=new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay(); return {m:p[1],d:p[2],w:w,txt:p[1]+'/'+p[2]+'（'+WD[w]+'）'}; }
+function num(v){ return v==null ? '<span class="n">--</span>' : '<span class="n">'+esc(v)+'<small>℃</small></span>'; }
+/* 降水確率：きょうはこれからの時間帯の最大、ほかは1日の最大 */
+function popOf(day){
+  if (!Array.isArray(day.pop)) return day.pop;
+  var slot = day.date === jstToday() ? Math.floor(jstHour()/6) : 0;
+  var v = day.pop.filter(function(x,i){ return x!=null && i>=slot; });
+  return v.length ? Math.max.apply(null, v) : null;
+}
+function card(el, day, label){
+  var k = md(day.date), p = popOf(day);
+  el.innerHTML = '<div class="lab"><b>'+label+'</b><span>'+k.txt+'</span></div>'
+    + '<div class="ico">'+icon(day.icon, day.sub)+'</div>'
+    + '<div class="tmp">'+(day.high!=null?'<div class="hi"><i>最高</i>'+num(day.high)+'</div>':'')
+    + (day.low!=null?'<div class="lo"><i>最低</i>'+num(day.low)+'</div>':'')
+    + (p!=null ? '<div class="pop">降水確率 <span class="n">'+esc(p)+'</span>%</div>' : '')+'</div>'
+    + '<div class="wx">'+esc(String(day.weather||'').replace(/\s+/g,''))+'</div>';
+}
+function build(){
+  var t = jstToday();
+  var days = (D.days||[]).filter(function(d){ return d.date >= t; });
+  if (!days.length){ $('cards').style.display='none'; $('empty').style.display='flex'; return; }
+  var isToday = days[0].date === t;
+  card($('c1'), days[0], isToday ? 'きょう' : 'あした');
+  if (days[1]) card($('c2'), days[1], isToday ? 'あした' : 'あさって'); else $('c2').style.visibility='hidden';
+  var m = String(D.issued||'').match(/(\d+\/\d+\s*\d+時)/);
+  $('src').textContent = '気象庁' + (m ? '　'+m[1]+'発表' : '');
+}
+/* 夜用デザインの切り替え（各コンテンツと同じ計算：横浜の日の出・日の入り） */
+function sun(){var now=new Date(),j=new Date(now.getTime()+9*3600e3);
+ var y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ var g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ var de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ var ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ var rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode(); setInterval(mode,60000); addEventListener('hashchange',mode);
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/640,h/360)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+setInterval(build, 10*60*1000);                  /* 時間帯（降水確率）を10分ごとに更新 */
+setTimeout(function(){ location.reload(); }, 30*60*1000);   /* 新しい予報を30分ごとに読み込み直す */
+build();
+})();
+</script>
+</body>
+</html>

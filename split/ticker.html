@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="../fonts.css">
 <style>
 /* 文字放送 1920×180。SPG の枠の大きさに合わせて比率を保って拡大縮小する
-   左に赤い見出し、右に白い本文1行。お知らせは横スクロールせず、1件ずつ opacity のフェードで切り替える
-   見出し・本文・秒数は config.js の ticker で編集 */
+   左に赤い見出し、右に白い本文。お知らせは右から左へ一定の速さで流れ続ける（2026-12-15 から。それまでは1件ずつ切替）
+   左の見出しは、いま左側に流れてきたお知らせの見出しに切り替わる。速さは config.js の ticker.speed（1秒あたりのpx） */
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 *{box-sizing:border-box}
 #stage{position:absolute;left:0;top:0;width:1920px;height:180px;overflow:hidden;transform-origin:0 0;display:flex;align-items:stretch;
@@ -18,19 +18,19 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 /* 上の赤いライン（上帯と上下対称） */
 #stage::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:#E60012;z-index:3}
 
-.label{flex:none;position:relative;display:flex;align-items:center;padding:6px 72px 0 56px;
+.label{flex:none;position:relative;z-index:2;display:flex;align-items:center;padding:6px 72px 0 56px;
   background:linear-gradient(180deg,#ff1a2b 0%,#E60012 55%,#b5000e 100%);
   -webkit-clip-path:polygon(0 0,100% 0,calc(100% - 50px) 100%,0 100%);clip-path:polygon(0 0,100% 0,calc(100% - 50px) 100%,0 100%)}
-.label b{text-align:center;font-weight:900;font-size:54px;line-height:1;letter-spacing:4px;white-space:nowrap;transition:opacity .35s}
-
-.body{flex:1 1 auto;min-width:0;position:relative;margin:6px 44px 0 40px;display:flex;align-items:center;overflow:hidden}
-.msg{display:inline-block;white-space:nowrap;font-weight:700;font-size:60px;line-height:1.2;letter-spacing:1px;transition:opacity .35s;will-change:opacity}
+.label b{text-align:center;font-weight:900;font-size:54px;line-height:1;letter-spacing:4px;white-space:nowrap;transition:opacity .3s}
 .out{opacity:0}
 
-/* 表示時間の目安バー（下端）。transform だけで伸ばす */
-.bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.12);z-index:3}
-.bar i{position:absolute;left:0;top:0;width:100%;height:100%;background:#E60012;transform-origin:0 50%;transform:scaleX(0);will-change:transform}
-.single .bar{display:none}
+.body{flex:1 1 auto;min-width:0;position:relative;margin:6px 0 0 -10px;overflow:hidden}
+/* 流れる帯（お知らせ全部を1本につなげ、同じものを2回並べて切れ目なくくり返す）。transform だけで動かす */
+.strip{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;will-change:transform}
+.strip .it{flex:none;font-weight:700;font-size:60px;line-height:1.2;letter-spacing:1px}
+.strip .sep{flex:none;width:8px;height:64px;margin:0 70px;background:#E60012;transform:skewX(-20deg)}
+/* 左右の端をふわっと消す */
+.body::after{content:"";position:absolute;right:0;top:0;bottom:0;width:60px;background:linear-gradient(90deg,rgba(18,18,22,0),#121216);z-index:1}
 
 #measure{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap}
 </style>
@@ -38,8 +38,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <body>
 <div id="stage">
   <div class="label" id="label"><b id="head">店内のご案内</b></div>
-  <div class="body" id="body"><span class="msg" id="msg"></span></div>
-  <div class="bar"><i id="bar"></i></div>
+  <div class="body" id="body"><div class="strip" id="strip"></div></div>
 </div>
 <span id="measure"></span>
 <script src="kv-split.js"></script>
@@ -50,13 +49,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
   var KV = window.KV;
   var stage = document.getElementById('stage');
   KV.fit(stage, 1920, 180);
-  var label = document.getElementById('label'), head = document.getElementById('head');
-  var body = document.getElementById('body'), msg = document.getElementById('msg');
-  var bar = document.getElementById('bar'), meas = document.getElementById('measure');
-  var FLOOR = 40;              // どうしても入らないときの最小（この時は「収まらない」と報告）
-  var T = {}, items = [], idx = 0, timer = null, status = [];
+  var head = document.getElementById('head'), body = document.getElementById('body');
+  var strip = document.getElementById('strip'), meas = document.getElementById('measure');
+  var T = {}, items = [], status = [], source = 'config';
+  var marks = [], W1 = 1, t0 = 0, curHead = '', tick = null;
 
-  var source = 'config';
   /* お知らせは番組表（ticker-data.js：15分おきに自動更新）から。掲載期間内でONのものが1件もないときは config.js の items を予備で流す */
   function sheetItems(){
     var d = window.KV_TICKER_DATA, today = KV.today();
@@ -65,15 +62,13 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
   }
   function load(cfg){
     var t = (cfg && cfg.ticker) || {};
-    T = { heading: t.heading || '店内のご案内', seconds: +t.seconds || 9,
-          size: +t.fontSize || 60, min: +t.minFontSize || 56 };
+    T = { heading: t.heading || '店内のご案内', speed: +t.speed || 200, size: +t.fontSize || 60 };
     var src = sheetItems(); source = src.length ? 'sheet' : 'config';
     if (!src.length) src = t.items || [];
     items = src.filter(function(x){ return x && x.text; }).map(function(x){
-      return { text: String(x.text), heading: x.heading || T.heading, seconds: +x.seconds || T.seconds };
+      return { text: String(x.text), heading: x.heading || T.heading };
     });
-    if (!items.length) items = [{ text: 'AVIVA KANNAI VISION', heading: T.heading, seconds: T.seconds }];
-    stage.classList.toggle('single', items.length < 2);
+    if (!items.length) items = [{ text: 'AVIVA KANNAI VISION', heading: T.heading }];
   }
 
   /* 見出しの幅を、全お知らせの見出しのうち一番長いものに合わせて固定（切り替えで本文の位置が動かないように） */
@@ -85,81 +80,71 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
     head.style.display = 'inline-block'; head.style.minWidth = Math.ceil(w) + 'px';
   }
 
-  /* 本文が1行に入る文字サイズを求める（fontSize → minFontSize の順、入らなければ FLOOR まで） */
-  function fitSize(text){
-    var cs = getComputedStyle(msg), room = body.clientWidth;
-    meas.style.fontFamily = cs.fontFamily; meas.style.fontWeight = cs.fontWeight; meas.style.letterSpacing = cs.letterSpacing;
-    meas.textContent = text;
-    for (var s = T.size; s >= FLOOR; s--) {
-      meas.style.fontSize = s + 'px';
-      if (meas.offsetWidth <= room) return { size: s, over: s < T.min, width: meas.offsetWidth, room: room };
-    }
-    return { size: FLOOR, over: true, width: meas.offsetWidth, room: room };
-  }
-
-  function measureAll(){
+  /* 帯を組み立てて流す。from：最初に左端に来るお知らせの番号 */
+  function build(from){
     sizeLabel();
-    status = items.map(function(it){ var f = fitSize(it.text); f.text = it.text; f.heading = it.heading; f.seconds = it.seconds; return f; });
+    var room = body.clientWidth, set = [], i;
+    for (i = 0; i < items.length; i++) set.push(items[(i + (from || 0)) % items.length]);
+    var html = function(list){ return list.map(function(it){ return '<span class="it" style="font-size:' + T.size + 'px">' + KV.esc(it.text) + '</span><i class="sep"></i>'; }).join(''); };
+    /* 1周分が枠より短いと途中で切れ目が見えるので、枠の幅を超えるまでくり返す */
+    var reps = 1; strip.style.animation = 'none'; strip.innerHTML = html(set);
+    while (strip.scrollWidth < room + 10 && reps < 12) { reps++; strip.innerHTML = html([].concat.apply([], Array(reps).fill(set))); }
+    var one = [].concat.apply([], Array(reps).fill(set));
+    strip.innerHTML = html(one) + html(one);
+    var kids = strip.children; W1 = 0; marks = [];
+    for (i = 0; i < one.length; i++) marks.push({ at: kids[i * 2].offsetLeft, heading: one[i].heading });
+    W1 = kids[one.length * 2].offsetLeft;   // 2回目の先頭の位置＝1周の長さ
+    /* 動かす距離は機器（Chrome 87相当）でも確実に効くよう、数値を書いた @keyframes を作り直して使う */
+    var kf = document.getElementById('kvkf');
+    if (!kf) { kf = document.createElement('style'); kf.id = 'kvkf'; document.head.appendChild(kf); }
+    kf.textContent = '@keyframes kvflow{from{transform:translateX(0)}to{transform:translateX(' + (-W1) + 'px)}}';
+    void strip.offsetWidth;
+    strip.style.animation = 'kvflow ' + (W1 / T.speed) + 's linear infinite';
+    t0 = Date.now(); curHead = ''; label();
+    status = items.map(function(it){ return { text: it.text, heading: it.heading, size: T.size, over: false, seconds: 0 }; });
     report();
   }
 
+  /* いま画面の左側（帯の左から4割まで）に入ってきたお知らせの見出しを出す */
+  function label(){
+    var pos = ((Date.now() - t0) / 1000 * T.speed) % W1, h = marks.length ? marks[0].heading : T.heading;
+    var lead = body.clientWidth * 0.4;
+    for (var i = 0; i < marks.length; i++) if (marks[i].at <= pos + lead) h = marks[i].heading;
+    if (h === curHead) return;
+    curHead = h;
+    if (!head.textContent) { head.textContent = h; return; }
+    head.classList.add('out');
+    setTimeout(function(){ head.textContent = h; head.classList.remove('out'); }, 300);
+  }
+  clearInterval(tick); tick = setInterval(label, 250);
+
   function report(){
-    try { if (window.parent !== window) window.parent.postMessage({ kv: 'ticker', index: idx, total: items.length, items: status, source: source, updated: (window.KV_TICKER_DATA || {}).updated || '', warnings: (window.KV_TICKER_DATA || {}).warnings || [] }, '*'); } catch (e) {}
-  }
-
-  function render(){
-    var it = items[idx], st = status[idx] || fitSize(it.text);
-    head.textContent = it.heading;
-    msg.textContent = it.text;
-    msg.style.fontSize = st.size + 'px';
-    if (st.over && window.console) console.warn('文字放送：1行に収まりません →', it.text);
-  }
-
-  function runBar(sec){
-    bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; void bar.offsetWidth;
-    bar.style.transition = 'transform ' + sec + 's linear'; bar.style.transform = 'scaleX(1)';
-  }
-
-  function show(i, instant){
-    clearTimeout(timer);
-    idx = (i + items.length) % items.length;
-    var it = items[idx];
-    var swap = function(){
-      render();
-      msg.classList.remove('out'); head.classList.remove('out');
-      if (items.length > 1) { runBar(it.seconds); timer = setTimeout(function(){ show(idx + 1); }, it.seconds * 1000); }
-      report();
-    };
-    if (instant) { swap(); return; }
-    var headChange = head.textContent !== it.heading;
-    msg.classList.add('out'); if (headChange) head.classList.add('out');
-    timer = setTimeout(swap, 380);
+    try { if (window.parent !== window) window.parent.postMessage({ kv: 'ticker', index: 0, total: items.length, items: status, source: source, updated: (window.KV_TICKER_DATA || {}).updated || '', warnings: (window.KV_TICKER_DATA || {}).warnings || [] }, '*'); } catch (e) {}
   }
 
   load(window.KV_SPLIT);
-  measureAll();
-  show(0, true);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measureAll(); render(); });
+  build(0);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ build(0); });
 
-  /* 番組表・設定ファイルを10分おきに読み直し、日付が変わったときも含めて、流す内容が変わったら最初のお知らせから流し直す */
+  /* 番組表・設定ファイルを10分おきに読み直し、流す内容が変わったら流し直す（日付が変わったときも） */
   function sig(){ return JSON.stringify([items, T]); }
-  var lastSig = sig();
+  var lastSig = sig(), at = 0;
   function refresh(){
     load(window.KV_SPLIT);
     var now = sig();
     if (now === lastSig) return;
-    lastSig = now; measureAll(); show(0);
+    lastSig = now; build(0);
   }
   setInterval(function(){
     KV.reloadConfig(refresh); KV.reloadConfig(refresh, 'ticker-data.js');
   }, 10 * 60000);
-  setInterval(refresh, 60000);   // 掲載期間の切り替え（日付が変わったとき）
+  setInterval(refresh, 60000);
 
-  /* 全体プレビューからの操作（次へ・前へ・状態の問い合わせ） */
+  /* 全体プレビューからの操作（次へ・前へ：そのお知らせから流し直す） */
   window.addEventListener('message', function(e){
     var d = e.data || {};
-    if (d.kv === 'next') show(idx + 1);
-    else if (d.kv === 'prev') show(idx - 1);
+    if (d.kv === 'next') { at = (at + 1) % items.length; build(at); }
+    else if (d.kv === 'prev') { at = (at - 1 + items.length) % items.length; build(at); }
     else if (d.kv === 'status') report();
   });
 })();

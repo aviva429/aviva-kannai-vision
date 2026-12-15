@@ -21,9 +21,8 @@ window.KV_SPLIT = {
   /* ---------- 文字放送（ticker.html） ---------- */
   ticker: {
     heading: '店内のご案内',   // 番組表で見出しが空欄のときに使う見出し
-    seconds: 9,                // 番組表で秒数が空欄のときの表示秒数（8〜10秒目安）
-    fontSize: 60,              // 本文の文字サイズ（px）。長い文は自動で minFontSize まで縮めて1行に収める
-    minFontSize: 56,
+    speed: 200,                // 流れる速さ（1秒あたりのpx）。遅くしたいときは小さく（150〜250目安）
+    fontSize: 60,              // 本文の文字サイズ（px）。流れるので長い文でも縮めない
 
     /* お知らせは番組表（Googleスプレッドシート「関内ビジョン 番組表」の「文字放送」タブ）から15分おきに自動で読み込む。
        ここの items は予備：番組表に流すお知らせが1件もないとき・読み込めないときだけ表示される */
@@ -38,7 +37,7 @@ window.KV_SPLIT = {
   preview: {
     base: 'https://aviva429.github.io/aviva-kannai-vision/',
     main:    'index.html?lite=1',            // メイン（まとめ再生）
-    weather: 'p/weather/index.html?lite=1',  // 右上（天気予報）
-    floor:   'floor/index.html'              // 右下（フロア案内）
+    weather: 'p/weather/mini.html',          // 右上（天気予報・右上枠専用版）
+    floor:   'floor/mini.html'               // 右下（フロア案内・右下枠専用版）
   }
 };
