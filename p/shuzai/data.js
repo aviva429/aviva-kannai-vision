@@ -1,5 +1,5 @@
 /* 取材告知（tools/update_shuzai.py が番組表「取材告知」タブから自動で作成。手で直さない）
-   更新 2026-12-16 10:44（日本時間） */
+   更新 2026-12-16 10:53（日本時間） */
 window.KV_SHUZAI = /*DATA*/{
  "source": "番組表「取材告知」タブ",
  "items": [
@@ -7,6 +7,7 @@ window.KV_SHUZAI = /*DATA*/{
    "date": "2026-12-21",
    "title": "ナインピース",
    "row": 5,
+   "label": "取材",
    "media": "フェスメディア",
    "note": "アビバ旗艦店合同開催",
    "image": "ninepiece_20261201_kannai.jpg"
@@ -14,4 +15,4 @@ window.KV_SHUZAI = /*DATA*/{
  ],
  "warnings": []
 }/*END*/;
-window.KV_SHUZAI.updated = "2026-12-16 10:44";
+window.KV_SHUZAI.updated = "2026-12-16 10:53";
