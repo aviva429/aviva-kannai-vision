@@ -5,8 +5,8 @@ GitHub Actions（.github/workflows/ticker.yml）が文字放送と一緒に15分
 手元でも  python3 tools/update_shuzai.py  で動きます（--csv ファイル名 で保存済みCSVを使えます）。
 
 ・タブは「ウェブに公開」した CSV を読む（URL は下の CSV_URL。文字放送と同じ公開URLで gid だけ違う）
-・見出し行（「取材名」と書かれた行）を探し、その下の行を取材として読む
-・ON／OFF が OFF の行、取材名か日付が空の行は入れない。きのう以前の行も入れない
+・見出し行（「タイトル」と書かれた行）を探し、その下の行を取材として読む
+・ON／OFF が OFF の行、タイトルか日付が空の行は入れない。ラベルが空欄なら「取材」。きのう以前の行も入れない
 ・表示する時間帯は SPG のスケジュールで決める（ページはその日の取材を一日中出す）
 ・読めないとき・見出し行が見つからないときは、ファイルを変えずに終了コード1で止まる
   （店頭では前の内容のまま。文字放送の更新は止めない）
@@ -28,8 +28,9 @@ IMG = os.path.join(ROOT, 'p', 'shuzai', 'img')
 JST = dt.timezone(dt.timedelta(hours=9))
 
 COLS = {'onoff': ('ON／OFF', 'ON/OFF', 'ON'), 'date': ('日付',),
-        'title': ('取材名',), 'media': ('媒体名',), 'note': ('ひとこと（任意）', 'ひとこと'),
-        'image': ('画像（任意）', '画像')}
+        'label': ('ラベル（空欄は取材）', 'ラベル'),
+        'title': ('タイトル', '取材名'), 'media': ('サブ（媒体名など）', 'サブ', '媒体名'), 'note': ('ひとこと（任意）', 'ひとこと'),
+        'image': ('画像（複数可・「、」か改行で区切る）', '画像（任意）', '画像')}
 
 
 def fetch():
@@ -49,9 +50,9 @@ def date_of(s):
 
 def main():
     rows = list(csv.reader(io.StringIO(fetch())))
-    head = next((i for i, r in enumerate(rows) if any(c.strip() == '取材名' for c in r)), None)
+    head = next((i for i, r in enumerate(rows) if any(c.strip() in ('タイトル', '取材名') for c in r)), None)
     if head is None:
-        print('見出し行（取材名）が見つかりません。タブや公開設定を確認してください', file=sys.stderr)
+        print('見出し行（タイトル）が見つかりません。タブや公開設定を確認してください', file=sys.stderr)
         sys.exit(1)
     hdr = [c.strip() for c in rows[head]]
     col = {k: next((hdr.index(n) for n in names if n in hdr), None) for k, names in COLS.items()}
@@ -71,11 +72,18 @@ def main():
         if d < today:
             continue
         it = {'date': d.isoformat(), 'title': title, 'row': n}
-        for k in ('media', 'note', 'image'):
+        for k in ('label', 'media', 'note'):
             if get(r, k):
                 it[k] = get(r, k)
-        if it.get('image') and not re.match(r'^https?:', it['image']) and not os.path.exists(os.path.join(IMG, it['image'])):
-            warnings.append(f'{n}行目：画像「{it["image"]}」がサイトにありません（文字だけで表示します）')
+        # 画像は「、」「,」改行などで区切って複数入れられる（8秒ごとに順番に切り替え）
+        imgs = [f for f in re.split(r'[,、，\s]+', get(r, 'image')) if f]
+        for f in imgs:
+            if not re.match(r'^https?:', f) and not os.path.exists(os.path.join(IMG, f)):
+                warnings.append(f'{n}行目：画像「{f}」がサイトにありません（その画像は出しません）')
+        if imgs:
+            it['image'] = imgs[0]
+            if len(imgs) > 1:
+                it['images'] = imgs
         items.append(it)
     items.sort(key=lambda x: (x['date'], x['row']))
 

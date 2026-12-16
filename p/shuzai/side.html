@@ -10,7 +10,7 @@
    ・番組表「取材告知」タブに入れた、その日（日本時間）の取材を大きく告知する。表示する時間帯は SPG のスケジュールで決める
      画像（img/ フォルダ）があれば画像中心、なければ文字中心。同じ日に複数あれば12秒ごとに交互
    ・その日の取材が入っていないときは、AVIVAロゴの待機画面を出す（切り替えの設定ミスでも空白にならないように）
-   ・確認用：URL 末尾に ?demo=1（文字中心）／?demo=img（画像中心）／?demo=tall（縦長画像）／?demo=2（2件交互）／?at=2026-12-26（その日として表示）
+   ・確認用：URL 末尾に ?demo=1（文字中心）／?demo=img（画像中心）／?demo=tall（縦長画像）／?demo=multi（画像を複数切り替え）／?demo=2（2件交互）／?at=2026-12-26（その日として表示）
    動きは transform / opacity だけ（店頭機器 BrightSign・Chrome 87相当で軽く動くように） */
 html,body{margin:0;height:100%;background:#16171c;overflow:hidden}
 *{box-sizing:border-box}
@@ -70,6 +70,8 @@ html.event #ev{display:block}
 .slide.img .dt .d{font-size:50px}
 .slide.img .dt .d small{font-size:26px}
 .pic{position:absolute;left:0;right:0;top:112px;height:398px;background:#F2F4F7;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pic .im{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .8s linear}
+.pic .im.on{opacity:1}
 .pic img{display:block;max-width:100%;max-height:100%;animation:zoom 14s ease-in-out infinite alternate}
 @keyframes zoom{from{transform:scale(1)}to{transform:scale(1.045)}}
 .slide.img .lab{top:524px}
@@ -97,7 +99,7 @@ html.event #ev{display:block}
 .slide.tall .side .who{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .slide.tall .side .who b{background:#fff;color:#E60012;font-size:30px;font-weight:900;padding:4px 18px;border-radius:999px;line-height:1.2}
 .slide.tall .side .who span{display:block;max-width:100%;font-size:30px;font-weight:900;line-height:1.2;white-space:nowrap}
-.slide.tall .side .t2{height:64px;display:flex;align-items:center;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden}
+.slide.tall .side .t2{height:104px;display:flex;align-items:center;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;word-break:break-all}
 .slide.tall .side .t2 .in{display:block}
 .slide.tall .side .nt{background:#fff;color:#E60012;border-radius:14px;height:104px;padding:8px 12px;display:flex;align-items:center;justify-content:center;
   text-align:center;font-weight:900;line-height:1.25;overflow:hidden}
@@ -136,6 +138,7 @@ var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, fun
 var WD = ['日','月','火','水','木','金','土'];
 var QS = location.search;
 var SWITCH = 12000;               /* 2件以上のときの切り替え（ミリ秒） */
+var IMG_SEC = 8;                  /* 画像が複数あるときの1枚の表示秒数（その件の表示時間は 枚数×8秒 か12秒の長い方） */
 
 /* ---------- 日付（日本時間）。?at=2026-12-26 で確認用に固定 ---------- */
 var AT = QS.match(/[?&]at=(\d{4}-\d{2}-\d{2})/);
@@ -149,8 +152,10 @@ var DEMO = (QS.match(/[?&]demo=(\w+)/) || [])[1];
 function demoItems(d){
   var a = {date:d, title:'○○○○○取材', media:'（媒体名）', note:'本日 取材日です'};
   var b = {date:d, title:'△△△△ 来店取材', media:'（媒体名）', note:'ご来店をお待ちしております', image:'../../p/countdown-20261221/BG.jpg'};
-  var c = {date:d, title:'ナインピース', media:'フェスメディアX', note:'本日 取材日です', image:'ninepiece_20261201_kannai.jpg'};
-  return DEMO === 'img' ? [b] : DEMO === 'tall' ? [c] : DEMO === '2' ? [a, b] : [a];
+  var c = {date:d, label:'取材', title:'ナインピース', media:'フェスメディアX', note:'本日 取材日です', image:'ninepiece_20261201_kannai.jpg'};
+  var e = {date:d, label:'取材', title:'ナインピース', media:'フェスメディアX', note:'アビバ旗艦店合同開催',
+    images:['kannai','annex_square','shonandai','ebina','tsurumi'].map(function(n){ return 'ninepiece_20261201_'+n+'.jpg'; })};
+  return DEMO === 'img' ? [b] : DEMO === 'tall' ? [c] : DEMO === 'multi' ? [e] : DEMO === '2' ? [a, b] : [a];
 }
 
 /* ---------- きょう出す取材 ---------- */
@@ -163,6 +168,7 @@ function dateLabel(iso){
   var p = iso.split('-').map(Number), w = new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay();
   return p[1]+'/'+p[2]+'<small>（'+WD[w]+'）</small>';
 }
+function imgsOf(it){ var a = it.images || (it.image ? [it.image] : []); return a.filter(Boolean); }
 function imgSrc(f){ if (!f) return ''; return /^(https?:|\.\.?\/)/.test(f) ? f : 'img/' + encodeURIComponent(f); }
 
 /* 文字が枠に収まるまで小さくする */
@@ -176,11 +182,11 @@ function fitText(box, max, min){
 
 var key = '', idx = 0, timer = null;
 function slideHTML(it, d){
-  var img = imgSrc(it.image);
+  var imgs = imgsOf(it);
   return '<div class="hd"><div class="stripe"></div><div class="shine"></div><div class="row">'
     + '<div class="today">本日</div><div class="dt"><div class="en">TODAY</div><div class="d">'+dateLabel(d)+'</div></div></div></div>'
-    + (img ? '<div class="pic"><img src="'+esc(img)+'" alt=""></div>' : '')
-    + '<div class="lab"><b>取材</b><span>'+esc(it.media || '')+'</span></div>'
+    + (imgs.length ? '<div class="pic">' + imgs.map(function(f, i){ return '<div class="im'+(i ? '' : ' on')+'"><img src="'+esc(imgSrc(f))+'" alt=""></div>'; }).join('') + '</div>' : '')
+    + '<div class="lab"><b>'+esc(it.label || '取材')+'</b><span>'+esc(it.media || '')+'</span></div>'
     + '<div class="ttl"><span class="in">'+esc(it.title || '')+'</span></div>'
     + '<div class="uline"><i></i></div>'
     + (it.note ? '<div class="note"><span class="in">'+esc(it.note)+'</span></div>' : '')
@@ -188,7 +194,7 @@ function slideHTML(it, d){
     /* 縦長画像のときの左の列 */
     + '<div class="side"><div class="today">本日</div><div class="dt"><div class="en">TODAY</div><div class="d">'+dateLabel(d)+'</div></div>'
     + '<div class="bar"></div>'
-    + '<div class="who"><b>取材</b>'+(it.media ? '<span>'+esc(it.media)+'</span>' : '')+'</div>'
+    + '<div class="who"><b>'+esc(it.label || '取材')+'</b>'+(it.media ? '<span>'+esc(it.media)+'</span>' : '')+'</div>'
     + '<div class="t2"><span class="in">'+esc(it.title || '')+'</span></div>'
     + (it.note ? '<div class="nt"><span class="in">'+esc(it.note)+'</span></div>' : '')
     + '</div>';
@@ -202,27 +208,52 @@ function showEvent(items){
   var box = $('slides'); box.innerHTML = '';
   items.forEach(function(it){
     var el = document.createElement('div');
-    el.className = 'slide' + (it.image ? ' img' : '');
+    el.className = 'slide' + (imgsOf(it).length ? ' img' : '');
     el.innerHTML = slideHTML(it, d);
     if (!it.media) el.querySelector('.lab span').style.display = 'none';
     box.appendChild(el);
-    var im = el.querySelector('.pic img');
-    if (im) im.onload = function(){ if (im.naturalHeight > im.naturalWidth * 1.3){ el.classList.add('tall'); fits(el); } };
-    if (im) im.onerror = function(){ el.className = 'slide' + (el.className.indexOf(' on') >= 0 ? ' on' : ''); el.querySelector('.pic').style.display = 'none'; fits(el); };
+    /* 1枚目の形で縦長用の画面にするか決める。読めない画像は外す（全部読めなければ文字だけの画面に） */
+    var ims = el.querySelectorAll('.pic img');
+    Array.prototype.forEach.call(ims, function(im, n){
+      if (n === 0) im.onload = function(){ if (im.naturalHeight > im.naturalWidth * 1.3){ el.classList.add('tall'); fits(el); } };
+      im.onerror = function(){
+        var w = im.parentNode; w.parentNode.removeChild(w);
+        var pic = el.querySelector('.pic');
+        if (!pic.children.length){ el.classList.remove('img'); el.classList.remove('tall'); pic.style.display = 'none'; fits(el); }
+        else if (n === 0){ var f = pic.querySelector('img'); if (f.complete && f.naturalHeight > f.naturalWidth * 1.3){ el.classList.add('tall'); fits(el); } else f.onload = function(){ if (f.naturalHeight > f.naturalWidth * 1.3){ el.classList.add('tall'); fits(el); } }; }
+      };
+    });
     fits(el);
   });
   $('dots').innerHTML = items.length > 1 ? items.map(function(){ return '<i></i>'; }).join('') : '';
   $('dots').style.display = items.length > 1 ? 'flex' : 'none';
   go(0);
   clearInterval(timer);
-  if (items.length > 1) timer = setInterval(function(){ go(idx + 1); }, SWITCH);
+  timer = setInterval(tick, 1000);
+}
+/* 1秒ごと：表示中の件の画像を IMG_SEC 秒ごとに切り替え、件の表示時間が過ぎたら次の件へ */
+var elapsed = 0;
+function tick(){
+  var s = $('slides').children; if (!s.length) return;
+  elapsed++;
+  var cur = s[idx], ims = cur.querySelectorAll('.pic .im'), n = ims.length;
+  var dur = Math.max(SWITCH / 1000, n * IMG_SEC);
+  if (s.length > 1 && elapsed >= dur){ go(idx + 1); return; }
+  if (n > 1 && elapsed % IMG_SEC === 0){
+    var k = (elapsed / IMG_SEC) % n;
+    for (var j = 0; j < n; j++) ims[j].classList.toggle('on', j === k);
+  }
 }
 function fits(el){
   var isImg = el.className.indexOf('img') >= 0, tall = el.className.indexOf('tall') >= 0;
   if (tall){   /* 縦長画像の左の列：取材名は1行で入る大きさに、ひとことは枠に入る大きさに */
     var t2 = el.querySelector('.side .t2');
-    for (var z = 56; z >= 24; z -= 2){ t2.style.fontSize = z + 'px'; if (t2.firstChild.scrollWidth <= t2.clientWidth + 1) break; }
-    var md = el.querySelector('.side .who span'), wb = el.querySelector('.side .who');   /* 媒体名も1行に */
+    t2.style.whiteSpace = 'nowrap'; var one = false;
+    for (var z = 56; z >= 28; z -= 2){ t2.style.fontSize = z + 'px'; if (t2.firstChild.scrollWidth <= t2.clientWidth + 1){ one = true; break; } }
+    if (!one){ t2.style.whiteSpace = 'normal'; fitText(t2, 40, 18); }   /* 長いタイトルは2行で */
+    var md = el.querySelector('.side .who span'), wb = el.querySelector('.side .who');   /* ラベル・サブも1行に */
+    var lb = el.querySelector('.side .who b'); lb.style.whiteSpace = 'nowrap';
+    for (var x = 30; x >= 16; x -= 2){ lb.style.fontSize = x + 'px'; if (lb.offsetWidth <= wb.clientWidth + 1) break; }
     if (md) for (var y = 32; y >= 16; y -= 2){ md.style.fontSize = y + 'px'; if (md.scrollWidth <= wb.clientWidth + 1) break; }
     var nt = el.querySelector('.side .nt'); if (nt) fitText(nt, 36, 20);
     return;
@@ -235,7 +266,9 @@ function fitNote(el){
 }
 function go(i){
   var s = $('slides').children; if (!s.length) return;
-  idx = i % s.length;
+  idx = i % s.length; elapsed = 0;
+  var ims = s[idx].querySelectorAll('.pic .im');   /* 1枚目から */
+  for (var m = 0; m < ims.length; m++) ims[m].classList.toggle('on', m === 0);
   for (var j = 0; j < s.length; j++){
     var on = j === idx;
     if (on) s[j].style.visibility = 'visible';
