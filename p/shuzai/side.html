@@ -105,6 +105,37 @@ html.event #ev{display:block}
   text-align:center;font-weight:900;line-height:1.25;overflow:hidden}
 .slide.tall .side .nt .in{display:block}
 
+/* ---------- 動き（2026-12-16 追加。transform / opacity だけ） ---------- */
+/* 縦長画像の左の列：切り替わったときに上から順に左から入る */
+@keyframes inL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.slide.tall.on .side > *{animation:inL .6s cubic-bezier(.2,.8,.2,1) both}
+.slide.tall.on .side > *:nth-child(1){animation:inL .6s cubic-bezier(.2,.8,.2,1) both,pulse 2.4s ease-in-out 1s infinite}
+.slide.tall.on .side > *:nth-child(2){animation-delay:.12s}
+.slide.tall.on .side > *:nth-child(3){animation-delay:.24s}
+.slide.tall.on .side > *:nth-child(4){animation-delay:.36s}
+.slide.tall.on .side > *:nth-child(5){animation:inL .6s cubic-bezier(.2,.8,.2,1) .48s both,pop 7s ease-in-out 2s infinite}
+.slide.tall.on .side > *:nth-child(6){animation:inL .6s cubic-bezier(.2,.8,.2,1) .6s both,pop 7s ease-in-out 5.5s infinite}
+/* タイトル・ひとことがときどき軽く弾む */
+@keyframes pop{0%,86%,100%{transform:scale(1)}90%{transform:scale(1.08)}94%{transform:scale(.98)}}
+/* 区切り線の上を白い光が行き来する */
+.slide.tall .side .bar{position:relative;overflow:hidden;background:rgba(255,255,255,.35)}
+.slide.tall .side .bar i{position:absolute;top:0;bottom:0;left:0;width:45%;background:#fff;border-radius:3px;animation:bar 2.6s ease-in-out infinite alternate}
+/* 画像が切り替わるとき、少し大きいところから戻る */
+@keyframes imgIn{from{opacity:.4;transform:scale(1.06)}to{opacity:1;transform:none}}
+.slide.tall .pic .im.on img{animation:imgIn 1s ease-out both}
+
+/* アビわん：ときどき下から出てきて、ひとこと言って戻る（18秒で1回） */
+#abi{position:absolute;right:6px;bottom:0;width:170px;height:226px;z-index:10;pointer-events:none;display:none}
+html.event #abi{display:block}
+#abi img{position:absolute;right:0;bottom:-6px;width:170px;display:block;transform:translateY(110%);animation:abiUp 18s ease-in-out 2s infinite}
+#abi .bub{position:absolute;right:120px;bottom:178px;white-space:nowrap;background:#fff;color:#E60012;border:4px solid #E60012;border-radius:18px;
+  font-size:26px;font-weight:900;line-height:1.2;padding:8px 16px;opacity:0;transform:scale(.6);transform-origin:right bottom;
+  box-shadow:0 4px 0 rgba(0,0,0,.2);animation:bubUp 18s ease-in-out 2s infinite}
+#abi .bub::after{content:"";position:absolute;right:16px;bottom:-14px;border:10px solid transparent;border-top-color:#E60012;border-bottom:0}
+@keyframes abiUp{0%{transform:translateY(110%)}6%{transform:translateY(0)}8.5%{transform:translateY(-14px)}11%{transform:translateY(0)}
+  20%{transform:translateY(0)}22.5%{transform:translateY(-14px)}25%{transform:translateY(0)}33%{transform:translateY(0)}39%,100%{transform:translateY(110%)}}
+@keyframes bubUp{0%,8%{opacity:0;transform:scale(.6)}11%{opacity:1;transform:scale(1.05)}13%,31%{opacity:1;transform:scale(1)}34%,100%{opacity:0;transform:scale(.6)}}
+
 /* 件数（2件以上のとき） */
 #dots{position:absolute;right:22px;top:16px;display:none;gap:8px;z-index:5}
 #dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.45)}
@@ -129,7 +160,8 @@ html.night .note{color:#FF4D5B;border-color:#E60012}
 <body>
 <div id="wrap"><div id="stage">
  <div id="idle"><img src="../../logo.png" alt=""><p>関内アビバビジョン</p></div>
- <div id="ev"><div id="slides"></div><div id="dots"></div></div>
+ <div id="ev"><div id="slides"></div><div id="dots"></div>
+  <div id="abi"><div class="bub" id="bub">本日開催だワン！</div><img src="../../abiwan.png" alt=""></div></div>
 </div></div>
 <script>
 (function(){
@@ -193,7 +225,7 @@ function slideHTML(it, d){
     + (it.note ? '<div class="sub">'+esc(it.note)+'</div>' : '')
     /* 縦長画像のときの左の列 */
     + '<div class="side"><div class="today">本日</div><div class="dt"><div class="en">TODAY</div><div class="d">'+dateLabel(d)+'</div></div>'
-    + '<div class="bar"></div>'
+    + '<div class="bar"><i></i></div>'
     + '<div class="who"><b>'+esc(it.label || '取材')+'</b>'+(it.media ? '<span>'+esc(it.media)+'</span>' : '')+'</div>'
     + '<div class="t2"><span class="in">'+esc(it.title || '')+'</span></div>'
     + (it.note ? '<div class="nt"><span class="in">'+esc(it.note)+'</span></div>' : '')
@@ -210,6 +242,9 @@ function showEvent(items){
     var el = document.createElement('div');
     el.className = 'slide' + (imgsOf(it).length ? ' img' : '');
     el.innerHTML = slideHTML(it, d);
+    /* アビわんのひとこと：ラベルが取材なら「本日開催」、新台系なら「本日登場」、それ以外は「チェックしてワン」 */
+    var lb = it.label || '取材';
+    el.setAttribute('data-say', /取材/.test(lb) ? '本日開催だワン！' : /新台|最新台|新機種|導入/.test(lb) ? '本日登場だワン！' : 'チェックしてワン！');
     if (!it.media) el.querySelector('.lab span').style.display = 'none';
     box.appendChild(el);
     /* 1枚目の形で縦長用の画面にするか決める。読めない画像は外す（全部読めなければ文字だけの画面に） */
@@ -274,6 +309,7 @@ function go(i){
     if (on) s[j].style.visibility = 'visible';
     s[j].classList.toggle('on', on);
   }
+  $('bub').textContent = s[idx].getAttribute('data-say') || '本日開催だワン！';
   var dots = $('dots').children;
   for (var k = 0; k < dots.length; k++) dots[k].className = k === idx ? 'on' : '';
   /* フェードが終わったら前の方は見えなくする（裏の動きを止めて軽くする） */
