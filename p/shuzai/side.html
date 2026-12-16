@@ -108,13 +108,13 @@ html.event #ev{display:block}
 /* ---------- 動き（2026-12-16 追加。transform / opacity だけ） ---------- */
 /* 縦長画像の左の列：切り替わったときに上から順に左から入る */
 @keyframes inL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
-.slide.tall.on .side > *{animation:inL .6s cubic-bezier(.2,.8,.2,1) both}
-.slide.tall.on .side > *:nth-child(1){animation:inL .6s cubic-bezier(.2,.8,.2,1) both,pulse 2.4s ease-in-out 1s infinite}
+.slide.tall.on .side > *{animation:inL .6s cubic-bezier(.2,.8,.2,1) backwards}
+.slide.tall.on .side > *:nth-child(1){animation:inL .6s cubic-bezier(.2,.8,.2,1) backwards,pulse 2.4s ease-in-out 1s infinite}
 .slide.tall.on .side > *:nth-child(2){animation-delay:.12s}
 .slide.tall.on .side > *:nth-child(3){animation-delay:.24s}
 .slide.tall.on .side > *:nth-child(4){animation-delay:.36s}
-.slide.tall.on .side > *:nth-child(5){animation:inL .6s cubic-bezier(.2,.8,.2,1) .48s both,pop 7s ease-in-out 2s infinite}
-.slide.tall.on .side > *:nth-child(6){animation:inL .6s cubic-bezier(.2,.8,.2,1) .6s both,pop 7s ease-in-out 5.5s infinite}
+.slide.tall.on .side > *:nth-child(5){animation:inL .6s cubic-bezier(.2,.8,.2,1) .48s backwards,pop 7s ease-in-out 2s infinite}
+.slide.tall.on .side > *:nth-child(6){animation:inL .6s cubic-bezier(.2,.8,.2,1) .6s backwards,pop 7s ease-in-out 5.5s infinite}
 /* タイトル・ひとことがときどき軽く弾む */
 @keyframes pop{0%,86%,100%{transform:scale(1)}90%{transform:scale(1.08)}94%{transform:scale(.98)}}
 /* 区切り線の上を白い光が行き来する */
@@ -124,27 +124,42 @@ html.event #ev{display:block}
 @keyframes imgIn{from{opacity:.4;transform:scale(1.06)}to{opacity:1;transform:none}}
 .slide.tall .pic .im.on img{animation:imgIn 1s ease-out both}
 
-/* アビわん：ときどき下から出てきて、ひとこと言って戻る（18秒で1回） */
-#abi{position:absolute;right:6px;bottom:0;width:170px;height:226px;z-index:10;pointer-events:none;display:none}
+/* アビわん：18秒に1回、約6秒だけ出る。画像には重ねない（2026-12-16 修正）
+   出ている間は、その場所の文字（縦長＝左の列のタイトルとひとこと／文字中心＝ひとこと／横長画像＝下の文字）をいったん消す
+   出す・消すは JS が html に abi クラスを付け外しする */
+#abi{position:absolute;z-index:10;pointer-events:none;display:none;overflow:hidden}
 html.event #abi{display:block}
-#abi img{position:absolute;right:0;bottom:-6px;width:170px;display:block;transform:translateY(110%);animation:abiUp 18s ease-in-out 2s infinite}
-#abi .bub{position:absolute;right:120px;bottom:178px;white-space:nowrap;background:#fff;color:#E60012;border:4px solid #E60012;border-radius:18px;
-  font-size:26px;font-weight:900;line-height:1.2;padding:8px 16px;opacity:0;transform:scale(.6);transform-origin:right bottom;
-  box-shadow:0 4px 0 rgba(0,0,0,.2);animation:bubUp 18s ease-in-out 2s infinite}
-#abi .bub::after{content:"";position:absolute;right:16px;bottom:-14px;border:10px solid transparent;border-top-color:#E60012;border-bottom:0}
-@keyframes abiUp{0%{transform:translateY(110%)}6%{transform:translateY(0)}8.5%{transform:translateY(-14px)}11%{transform:translateY(0)}
-  20%{transform:translateY(0)}22.5%{transform:translateY(-14px)}25%{transform:translateY(0)}33%{transform:translateY(0)}39%,100%{transform:translateY(110%)}}
-@keyframes bubUp{0%,8%{opacity:0;transform:scale(.6)}11%{opacity:1;transform:scale(1.05)}13%,31%{opacity:1;transform:scale(1)}34%,100%{opacity:0;transform:scale(.6)}}
-
+#abi img{position:absolute;display:block;transform:translateY(110%);transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+html.abi #abi img{transform:none;animation:hop 1.1s ease-in-out .6s 3}
+@keyframes hop{0%,100%{transform:none}50%{transform:translateY(-12px)}}
+#abi .bub{position:absolute;background:#fff;color:#E60012;border:4px solid #E60012;border-radius:16px;font-weight:900;line-height:1.2;
+  padding:8px 12px;opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+html.abi #abi .bub{opacity:1;transform:none;transition-delay:.45s}
+#abi .bub::after{content:"";position:absolute;border:10px solid transparent}
+/* 縦長画像：左の列の下半分（タイトル・ひとことの場所） */
+#ev[data-mode=tall] #abi{left:0;bottom:0;width:236px;height:290px}
+#ev[data-mode=tall] #abi img{right:6px;bottom:-4px;width:150px}
+#ev[data-mode=tall] #abi .bub{left:14px;top:6px;width:208px;font-size:26px;text-align:center;transform-origin:center bottom}
+#ev[data-mode=tall] #abi .bub::after{left:44px;bottom:-14px;border-top-color:#E60012;border-bottom:0}
+/* 文字中心・横長画像：下の文字の場所 */
+#ev[data-mode=text] #abi,#ev[data-mode=img] #abi{left:6px;right:0;bottom:0;height:196px}
+#ev[data-mode=text] #abi img,#ev[data-mode=img] #abi img{right:30px;bottom:-4px;width:140px}
+#ev[data-mode=text] #abi .bub,#ev[data-mode=img] #abi .bub{right:180px;bottom:50px;font-size:34px;white-space:nowrap;transform-origin:right center;padding:10px 22px}
+#ev[data-mode=text] #abi .bub::after,#ev[data-mode=img] #abi .bub::after{right:-18px;top:50%;margin-top:-10px;border-left-color:#E60012;border-right:0}
+/* 出ている間に消す文字 */
+.slide .side .t2,.slide .side .nt,.slide .note,.slide .uline,.slide.img .lab,.slide.img .ttl,.slide.img .sub{transition:opacity .4s}
+html.abi .slide.tall .side .t2,html.abi .slide.tall .side .nt,
+html.abi #ev[data-mode=text] .slide .note,html.abi #ev[data-mode=text] .slide .uline,
+html.abi #ev[data-mode=img] .slide.img .lab,html.abi #ev[data-mode=img] .slide.img .ttl,html.abi #ev[data-mode=img] .slide.img .sub{opacity:0}
 /* 件数（2件以上のとき） */
 #dots{position:absolute;right:22px;top:16px;display:none;gap:8px;z-index:5}
 #dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.45)}
 #dots i.on{background:#fff}
 
 /* 切り替わったときの動き */
-.slide.on .ttl .in{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
-.slide.on .lab{animation:up .6s cubic-bezier(.2,.8,.2,1) .1s both}
-.slide.on .note,.slide.on .sub{animation:up .6s cubic-bezier(.2,.8,.2,1) .25s both}
+.slide.on .ttl .in{animation:up .7s cubic-bezier(.2,.8,.2,1) backwards}
+.slide.on .lab{animation:up .6s cubic-bezier(.2,.8,.2,1) .1s backwards}
+.slide.on .note,.slide.on .sub{animation:up .6s cubic-bezier(.2,.8,.2,1) .25s backwards}
 @keyframes up{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 
 /* 夜（横浜の日の入り後〜日の出前）。朝の告知が中心なので通常は昼の配色。URL末尾 #night / #day で確認用に固定 */
@@ -279,8 +294,25 @@ function tick(){
     for (var j = 0; j < n; j++) ims[j].classList.toggle('on', j === k);
   }
 }
+/* アビわんの出る場所を、表示中の件の形（縦長画像・横長画像・文字中心）に合わせる */
+function setMode(){
+  var s = $('slides').children, c = s[idx]; if (!c) return;
+  var m = c.classList.contains('tall') ? 'tall' : c.classList.contains('img') ? 'img' : 'text';
+  $('ev').setAttribute('data-mode', m);
+  /* セリフ：縦長画像のときは列が狭いので「本日開催／だワン！」のように2行に分ける */
+  var say = c.getAttribute('data-say') || '本日開催だワン！';
+  $('bub').innerHTML = m === 'tall' ? esc(say).replace(/(だワン|してワン)/, '<br>$1') : esc(say);
+}
+/* アビわん：18秒に1回、6秒だけ出す（読み込みから4秒後に最初の1回） */
+var abiT = 0, ABI_EVERY = 18, ABI_SHOW = 6, ABI_FIRST = 4;
+setInterval(function(){
+  abiT++;
+  var on = document.documentElement.classList.contains('event') && abiT >= ABI_FIRST && ((abiT - ABI_FIRST) % ABI_EVERY) < ABI_SHOW;
+  document.documentElement.classList.toggle('abi', on);
+}, 1000);
 function fits(el){
   var isImg = el.className.indexOf('img') >= 0, tall = el.className.indexOf('tall') >= 0;
+  setMode();
   if (tall){   /* 縦長画像の左の列：取材名は1行で入る大きさに、ひとことは枠に入る大きさに */
     var t2 = el.querySelector('.side .t2');
     t2.style.whiteSpace = 'nowrap'; var one = false;
@@ -309,7 +341,7 @@ function go(i){
     if (on) s[j].style.visibility = 'visible';
     s[j].classList.toggle('on', on);
   }
-  $('bub').textContent = s[idx].getAttribute('data-say') || '本日開催だワン！';
+  setMode();
   var dots = $('dots').children;
   for (var k = 0; k < dots.length; k++) dots[k].className = k === idx ? 'on' : '';
   /* フェードが終わったら前の方は見えなくする（裏の動きを止めて軽くする） */
