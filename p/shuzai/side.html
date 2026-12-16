@@ -10,7 +10,7 @@
    ・番組表「取材告知」タブに入れた、その日（日本時間）の取材を大きく告知する。表示する時間帯は SPG のスケジュールで決める
      画像（img/ フォルダ）があれば画像中心、なければ文字中心。同じ日に複数あれば12秒ごとに交互
    ・その日の取材が入っていないときは、AVIVAロゴの待機画面を出す（切り替えの設定ミスでも空白にならないように）
-   ・確認用：URL 末尾に ?demo=1（文字中心）／?demo=img（画像中心）／?demo=2（2件交互）／?at=2026-12-26（その日として表示）
+   ・確認用：URL 末尾に ?demo=1（文字中心）／?demo=img（画像中心）／?demo=tall（縦長画像）／?demo=2（2件交互）／?at=2026-12-26（その日として表示）
    動きは transform / opacity だけ（店頭機器 BrightSign・Chrome 87相当で軽く動くように） */
 html,body{margin:0;height:100%;background:#16171c;overflow:hidden}
 *{box-sizing:border-box}
@@ -80,6 +80,22 @@ html.event #ev{display:block}
 .sub{display:none}
 .slide.img .sub{display:block}
 
+/* 縦長の画像（ナインピースの告知画像 720×1280 など）：画像を高さいっぱいに右へ、左の赤い列に本日・日付・取材名 */
+.slide.tall .hd{height:auto;bottom:0;width:236px}
+.slide.tall .hd .row{flex-direction:column;align-items:flex-start;justify-content:flex-start;left:20px;right:12px;top:30px;bottom:auto;gap:18px}
+.slide.tall .today{font-size:66px;padding:10px 18px 14px}
+.slide.tall .dt .en{font-size:20px}
+.slide.tall .dt .d{font-size:50px}
+.slide.tall .dt .d small{display:block;font-size:30px;margin:8px 0 0}
+.slide.tall .pic{left:236px;right:0;top:0;height:720px;background:#16171c}
+.slide.tall .pic img{animation:none}
+.slide.tall .lab{left:20px;right:auto;width:200px;top:318px;flex-direction:column;align-items:flex-start;gap:10px;white-space:normal}
+.slide.tall .lab b{background:#fff;color:#E60012;font-size:28px}
+.slide.tall .lab span{color:#fff;font-size:26px;line-height:1.25;overflow:visible}
+.slide.tall .ttl{left:20px;right:auto;width:200px;top:440px;height:190px;color:#fff;text-align:left;justify-content:flex-start;line-height:1.2}
+.slide.tall .sub{left:20px;right:auto;width:200px;top:640px;height:66px;color:#fff;text-align:left;white-space:normal;font-size:24px;line-height:1.3;text-overflow:clip}
+html.night .slide.tall .ttl{color:#fff}
+
 /* 件数（2件以上のとき） */
 #dots{position:absolute;right:22px;top:16px;display:none;gap:8px;z-index:5}
 #dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.45)}
@@ -126,7 +142,8 @@ var DEMO = (QS.match(/[?&]demo=(\w+)/) || [])[1];
 function demoItems(d){
   var a = {date:d, title:'○○○○○取材', media:'（媒体名）', note:'本日 取材日です'};
   var b = {date:d, title:'△△△△ 来店取材', media:'（媒体名）', note:'ご来店をお待ちしております', image:'../../p/countdown-20261221/BG.jpg'};
-  return DEMO === 'img' ? [b] : DEMO === '2' ? [a, b] : [a];
+  var c = {date:d, title:'ナインピース', media:'フェスメディアX', note:'本日 取材日です', image:'ninepiece_20261201_kannai.jpg'};
+  return DEMO === 'img' ? [b] : DEMO === 'tall' ? [c] : DEMO === '2' ? [a, b] : [a];
 }
 
 /* ---------- きょう出す取材 ---------- */
@@ -176,6 +193,7 @@ function showEvent(items){
     if (!it.media) el.querySelector('.lab span').style.display = 'none';
     box.appendChild(el);
     var im = el.querySelector('.pic img');
+    if (im) im.onload = function(){ if (im.naturalHeight > im.naturalWidth * 1.3){ el.classList.add('tall'); fits(el); } };
     if (im) im.onerror = function(){ el.className = 'slide' + (el.className.indexOf(' on') >= 0 ? ' on' : ''); el.querySelector('.pic').style.display = 'none'; fits(el); };
     fits(el);
   });
@@ -186,8 +204,18 @@ function showEvent(items){
   if (items.length > 1) timer = setInterval(function(){ go(idx + 1); }, SWITCH);
 }
 function fits(el){
-  var isImg = el.className.indexOf('img') >= 0;
-  fitText(el.querySelector('.ttl'), isImg ? 52 : 96, isImg ? 26 : 40);
+  var isImg = el.className.indexOf('img') >= 0, tall = el.className.indexOf('tall') >= 0;
+  var t = el.querySelector('.ttl');
+  t.style.whiteSpace = '';
+  if (tall){   /* 縦長画像の左列は幅が狭いので、まず1行に収まるか試す（「ナインピ／ース」のような折り返しを避ける） */
+    t.style.whiteSpace = 'nowrap';
+    for (var z = 46; z >= 30; z -= 2){ t.style.fontSize = z + 'px'; if (t.firstChild.scrollWidth <= t.clientWidth + 1) return fitNote(el); }
+    t.style.whiteSpace = '';
+  }
+  fitText(t, tall ? 46 : isImg ? 52 : 96, tall ? 22 : isImg ? 26 : 40);
+  fitNote(el);
+}
+function fitNote(el){
   var n = el.querySelector('.note'); if (n) fitText(n, 44, 24);
 }
 function go(i){
