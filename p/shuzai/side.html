@@ -96,12 +96,10 @@ html.event #ev{display:block}
 .slide.tall .side .dt .d{font-size:62px}
 .slide.tall .side .dt .d small{display:block;font-size:36px;margin:8px 0 0}
 .slide.tall .side .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.85)}
-.slide.tall .side .who{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.slide.tall .side .who b{background:#fff;color:#E60012;font-size:30px;font-weight:900;padding:4px 18px;border-radius:999px;line-height:1.2}
-.slide.tall .side .who span{display:block;max-width:100%;font-size:30px;font-weight:900;line-height:1.2;white-space:nowrap}
-.slide.tall .side .t2{height:104px;display:flex;align-items:center;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;word-break:break-all}
-.slide.tall .side .t2 .in{display:block}
-.slide.tall .side .nt{background:#fff;color:#E60012;border-radius:14px;height:104px;padding:8px 12px;display:flex;align-items:center;justify-content:center;
+.slide.tall .side .tb{background:#fff;color:#E60012;border-radius:16px;height:112px;padding:8px 12px;display:flex;align-items:center;justify-content:center;
+  text-align:center;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;word-break:break-all;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.slide.tall .side .tb .in{display:block}
+.slide.tall .side .nt{background:transparent;color:#fff;border:4px solid #fff;border-radius:14px;height:104px;padding:8px 12px;display:flex;align-items:center;justify-content:center;
   text-align:center;font-weight:900;line-height:1.25;overflow:hidden}
 .slide.tall .side .nt .in{display:block}
 
@@ -112,9 +110,8 @@ html.event #ev{display:block}
 .slide.tall.on .side > *:nth-child(1){animation:inL .6s cubic-bezier(.2,.8,.2,1) backwards,pulse 2.4s ease-in-out 1s infinite}
 .slide.tall.on .side > *:nth-child(2){animation-delay:.12s}
 .slide.tall.on .side > *:nth-child(3){animation-delay:.24s}
-.slide.tall.on .side > *:nth-child(4){animation-delay:.36s}
-.slide.tall.on .side > *:nth-child(5){animation:inL .6s cubic-bezier(.2,.8,.2,1) .48s backwards,pop 7s ease-in-out 2s infinite}
-.slide.tall.on .side > *:nth-child(6){animation:inL .6s cubic-bezier(.2,.8,.2,1) .6s backwards,pop 7s ease-in-out 5.5s infinite}
+.slide.tall.on .side > *:nth-child(4){animation:inL .6s cubic-bezier(.2,.8,.2,1) .36s backwards,pop 7s ease-in-out 2s infinite}
+.slide.tall.on .side > *:nth-child(5){animation:inL .6s cubic-bezier(.2,.8,.2,1) .48s backwards,pop 7s ease-in-out 5.5s infinite}
 /* タイトル・ひとことがときどき軽く弾む */
 @keyframes pop{0%,86%,100%{transform:scale(1)}90%{transform:scale(1.08)}94%{transform:scale(.98)}}
 /* 区切り線の上を白い光が行き来する */
@@ -147,8 +144,8 @@ html.abi #abi .bub{opacity:1;transform:none;transition-delay:.45s}
 #ev[data-mode=text] #abi .bub,#ev[data-mode=img] #abi .bub{right:180px;bottom:50px;font-size:34px;white-space:nowrap;transform-origin:right center;padding:10px 22px}
 #ev[data-mode=text] #abi .bub::after,#ev[data-mode=img] #abi .bub::after{right:-18px;top:50%;margin-top:-10px;border-left-color:#E60012;border-right:0}
 /* 出ている間に消す文字 */
-.slide .side .t2,.slide .side .nt,.slide .note,.slide .uline,.slide.img .lab,.slide.img .ttl,.slide.img .sub{transition:opacity .4s}
-html.abi .slide.tall .side .t2,html.abi .slide.tall .side .nt,
+.slide .side .tb,.slide .side .nt,.slide .note,.slide .uline,.slide.img .lab,.slide.img .ttl,.slide.img .sub{transition:opacity .4s}
+html.abi .slide.tall .side .tb,html.abi .slide.tall .side .nt,
 html.abi #ev[data-mode=text] .slide .note,html.abi #ev[data-mode=text] .slide .uline,
 html.abi #ev[data-mode=img] .slide.img .lab,html.abi #ev[data-mode=img] .slide.img .ttl,html.abi #ev[data-mode=img] .slide.img .sub{opacity:0}
 /* 件数（2件以上のとき） */
@@ -241,8 +238,7 @@ function slideHTML(it, d){
     /* 縦長画像のときの左の列 */
     + '<div class="side"><div class="today">本日</div><div class="dt"><div class="en">TODAY</div><div class="d">'+dateLabel(d)+'</div></div>'
     + '<div class="bar"><i></i></div>'
-    + '<div class="who"><b>'+esc(it.label || '取材')+'</b>'+(it.media ? '<span>'+esc(it.media)+'</span>' : '')+'</div>'
-    + '<div class="t2"><span class="in">'+esc(it.title || '')+'</span></div>'
+    + '<div class="tb"><span class="in">'+esc(it.title || '')+'</span></div>'   /* タイトル（ラベル・サブは出さない） */
     + (it.note ? '<div class="nt"><span class="in">'+esc(it.note)+'</span></div>' : '')
     + '</div>';
 }
@@ -260,7 +256,7 @@ function showEvent(items){
     /* アビわんのひとこと：ラベルが取材なら「本日開催」、新台系なら「本日登場」、それ以外は「チェックしてワン」 */
     var lb = it.label || '取材';
     el.setAttribute('data-say', /取材/.test(lb) ? '本日開催だワン！' : /新台|最新台|新機種|導入/.test(lb) ? '本日登場だワン！' : 'チェックしてワン！');
-    if (!it.media) el.querySelector('.lab span').style.display = 'none';
+    el.querySelector('.lab span').style.display = 'none';   /* サブ（媒体名など）は出さない（2026-12-16） */
     box.appendChild(el);
     /* 1枚目の形で縦長用の画面にするか決める。読めない画像は外す（全部読めなければ文字だけの画面に） */
     var ims = el.querySelectorAll('.pic img');
@@ -314,14 +310,10 @@ function fits(el){
   var isImg = el.className.indexOf('img') >= 0, tall = el.className.indexOf('tall') >= 0;
   setMode();
   if (tall){   /* 縦長画像の左の列：取材名は1行で入る大きさに、ひとことは枠に入る大きさに */
-    var t2 = el.querySelector('.side .t2');
-    t2.style.whiteSpace = 'nowrap'; var one = false;
-    for (var z = 56; z >= 28; z -= 2){ t2.style.fontSize = z + 'px'; if (t2.firstChild.scrollWidth <= t2.clientWidth + 1){ one = true; break; } }
-    if (!one){ t2.style.whiteSpace = 'normal'; fitText(t2, 40, 18); }   /* 長いタイトルは2行で */
-    var md = el.querySelector('.side .who span'), wb = el.querySelector('.side .who');   /* ラベル・サブも1行に */
-    var lb = el.querySelector('.side .who b'); lb.style.whiteSpace = 'nowrap';
-    for (var x = 30; x >= 16; x -= 2){ lb.style.fontSize = x + 'px'; if (lb.offsetWidth <= wb.clientWidth + 1) break; }
-    if (md) for (var y = 32; y >= 16; y -= 2){ md.style.fontSize = y + 'px'; if (md.scrollWidth <= wb.clientWidth + 1) break; }
+    var tb = el.querySelector('.side .tb');   /* タイトルは1行で入る大きさに。長ければ2行 */
+    tb.style.whiteSpace = 'nowrap'; var one = false;
+    for (var z = 48; z >= 28; z -= 2){ tb.style.fontSize = z + 'px'; if (tb.firstChild.scrollWidth <= tb.clientWidth + 1){ one = true; break; } }
+    if (!one){ tb.style.whiteSpace = 'normal'; fitText(tb, 40, 18); }
     var nt = el.querySelector('.side .nt'); if (nt) fitText(nt, 36, 20);
     return;
   }
