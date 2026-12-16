@@ -80,21 +80,28 @@ html.event #ev{display:block}
 .sub{display:none}
 .slide.img .sub{display:block}
 
-/* 縦長の画像（ナインピースの告知画像 720×1280 など）：画像を高さいっぱいに右へ、左の赤い列に本日・日付・取材名 */
+/* 縦長の画像（ナインピースの告知画像 720×1280 など）：画像を高さいっぱいに右へ、左の赤い列に本日・日付・取材名
+   左の列は上から下まで均等に並べて空白を作らない（2026-12-16） */
+.side{display:none}
 .slide.tall .hd{height:auto;bottom:0;width:236px}
-.slide.tall .hd .row{flex-direction:column;align-items:flex-start;justify-content:flex-start;left:20px;right:12px;top:30px;bottom:auto;gap:18px}
-.slide.tall .today{font-size:66px;padding:10px 18px 14px}
-.slide.tall .dt .en{font-size:20px}
-.slide.tall .dt .d{font-size:50px}
-.slide.tall .dt .d small{display:block;font-size:30px;margin:8px 0 0}
+.slide.tall .hd .row,.slide.tall .lab,.slide.tall .ttl,.slide.tall .sub,.slide.tall .note,.slide.tall .uline{display:none}
 .slide.tall .pic{left:236px;right:0;top:0;height:720px;background:#16171c}
 .slide.tall .pic img{animation:none}
-.slide.tall .lab{left:20px;right:auto;width:200px;top:318px;flex-direction:column;align-items:flex-start;gap:10px;white-space:normal}
-.slide.tall .lab b{background:#fff;color:#E60012;font-size:28px}
-.slide.tall .lab span{color:#fff;font-size:26px;line-height:1.25;overflow:visible}
-.slide.tall .ttl{left:20px;right:auto;width:200px;top:440px;height:190px;color:#fff;text-align:left;justify-content:flex-start;line-height:1.2}
-.slide.tall .sub{left:20px;right:auto;width:200px;top:640px;height:66px;color:#fff;text-align:left;white-space:normal;font-size:24px;line-height:1.3;text-overflow:clip}
-html.night .slide.tall .ttl{color:#fff}
+.slide.tall .side{display:flex;flex-direction:column;justify-content:space-between;position:absolute;left:0;top:0;bottom:0;width:236px;
+  padding:26px 16px 24px 20px;color:#fff;z-index:2}
+.slide.tall .side .today{align-self:flex-start;font-size:82px;padding:10px 18px 14px}
+.slide.tall .side .dt .en{font-size:20px;margin:0 0 6px}
+.slide.tall .side .dt .d{font-size:62px}
+.slide.tall .side .dt .d small{display:block;font-size:36px;margin:8px 0 0}
+.slide.tall .side .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.85)}
+.slide.tall .side .who{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.slide.tall .side .who b{background:#fff;color:#E60012;font-size:30px;font-weight:900;padding:4px 18px;border-radius:999px;line-height:1.2}
+.slide.tall .side .who span{display:block;max-width:100%;font-size:30px;font-weight:900;line-height:1.2;white-space:nowrap}
+.slide.tall .side .t2{height:64px;display:flex;align-items:center;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden}
+.slide.tall .side .t2 .in{display:block}
+.slide.tall .side .nt{background:#fff;color:#E60012;border-radius:14px;height:104px;padding:8px 12px;display:flex;align-items:center;justify-content:center;
+  text-align:center;font-weight:900;line-height:1.25;overflow:hidden}
+.slide.tall .side .nt .in{display:block}
 
 /* 件数（2件以上のとき） */
 #dots{position:absolute;right:22px;top:16px;display:none;gap:8px;z-index:5}
@@ -177,7 +184,14 @@ function slideHTML(it, d){
     + '<div class="ttl"><span class="in">'+esc(it.title || '')+'</span></div>'
     + '<div class="uline"><i></i></div>'
     + (it.note ? '<div class="note"><span class="in">'+esc(it.note)+'</span></div>' : '')
-    + (it.note ? '<div class="sub">'+esc(it.note)+'</div>' : '');
+    + (it.note ? '<div class="sub">'+esc(it.note)+'</div>' : '')
+    /* 縦長画像のときの左の列 */
+    + '<div class="side"><div class="today">本日</div><div class="dt"><div class="en">TODAY</div><div class="d">'+dateLabel(d)+'</div></div>'
+    + '<div class="bar"></div>'
+    + '<div class="who"><b>取材</b>'+(it.media ? '<span>'+esc(it.media)+'</span>' : '')+'</div>'
+    + '<div class="t2"><span class="in">'+esc(it.title || '')+'</span></div>'
+    + (it.note ? '<div class="nt"><span class="in">'+esc(it.note)+'</span></div>' : '')
+    + '</div>';
 }
 function showEvent(items){
   var d = now().date;
@@ -205,14 +219,15 @@ function showEvent(items){
 }
 function fits(el){
   var isImg = el.className.indexOf('img') >= 0, tall = el.className.indexOf('tall') >= 0;
-  var t = el.querySelector('.ttl');
-  t.style.whiteSpace = '';
-  if (tall){   /* 縦長画像の左列は幅が狭いので、まず1行に収まるか試す（「ナインピ／ース」のような折り返しを避ける） */
-    t.style.whiteSpace = 'nowrap';
-    for (var z = 46; z >= 30; z -= 2){ t.style.fontSize = z + 'px'; if (t.firstChild.scrollWidth <= t.clientWidth + 1) return fitNote(el); }
-    t.style.whiteSpace = '';
+  if (tall){   /* 縦長画像の左の列：取材名は1行で入る大きさに、ひとことは枠に入る大きさに */
+    var t2 = el.querySelector('.side .t2');
+    for (var z = 56; z >= 24; z -= 2){ t2.style.fontSize = z + 'px'; if (t2.firstChild.scrollWidth <= t2.clientWidth + 1) break; }
+    var md = el.querySelector('.side .who span'), wb = el.querySelector('.side .who');   /* 媒体名も1行に */
+    if (md) for (var y = 32; y >= 16; y -= 2){ md.style.fontSize = y + 'px'; if (md.scrollWidth <= wb.clientWidth + 1) break; }
+    var nt = el.querySelector('.side .nt'); if (nt) fitText(nt, 36, 20);
+    return;
   }
-  fitText(t, tall ? 46 : isImg ? 52 : 96, tall ? 22 : isImg ? 26 : 40);
+  fitText(el.querySelector('.ttl'), isImg ? 52 : 96, isImg ? 26 : 40);
   fitNote(el);
 }
 function fitNote(el){
