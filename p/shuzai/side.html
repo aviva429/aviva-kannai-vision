@@ -6,12 +6,11 @@
 <title>関内アビバビジョン 取材告知（右側 640×720）</title>
 <link rel="stylesheet" href="../../fonts.css">
 <style>
-/* 分割レイアウトの右側（右上＋右下をまとめた 640×720）に登録するページ。
-   ・番組表「取材告知」タブに入れた取材の日の「表示開始〜表示終了」（空欄は 8:00〜10:00）だけ、取材を大きく告知する
-     画像（img/ フォルダ）があれば画像中心、なければ文字中心。同じ時間に複数あれば12秒ごとに交互
-   ・それ以外の時間は、いつもの天気（上）とフロア案内（下）をこのページの中に並べて出す
-     → SPG にはこのページを 640×720 の1枠で登録しっぱなしでよい
-   ・確認用：URL 末尾に ?demo=1（文字中心）／?demo=img（画像中心）／?demo=2（2件交互）／?at=2026-12-26T08:30（その日時として表示）
+/* 取材告知（640×720）。分割レイアウトの右側（右上＋右下をまとめた枠）に、SPG のスケジュールで当日の朝だけ切り替えて出す独立ページ。
+   ・番組表「取材告知」タブに入れた、その日（日本時間）の取材を大きく告知する。表示する時間帯は SPG のスケジュールで決める
+     画像（img/ フォルダ）があれば画像中心、なければ文字中心。同じ日に複数あれば12秒ごとに交互
+   ・その日の取材が入っていないときは、AVIVAロゴの待機画面を出す（切り替えの設定ミスでも空白にならないように）
+   ・確認用：URL 末尾に ?demo=1（文字中心）／?demo=img（画像中心）／?demo=2（2件交互）／?at=2026-12-26（その日として表示）
    動きは transform / opacity だけ（店頭機器 BrightSign・Chrome 87相当で軽く動くように） */
 html,body{margin:0;height:100%;background:#16171c;overflow:hidden}
 *{box-sizing:border-box}
@@ -19,15 +18,16 @@ html,body{margin:0;height:100%;background:#16171c;overflow:hidden}
 #stage{position:relative;width:640px;height:720px;flex:none;overflow:hidden;background:#16171c;transform-origin:center center;
   font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29}
 
-/* ---------- いつもの表示（天気＋フロア案内） ---------- */
-#normal{position:absolute;inset:0}
-#normal iframe{position:absolute;left:0;width:640px;height:360px;border:0;display:block;background:#fff}
-#fw{top:0}#ff{top:360px}
+/* ---------- 待機画面（その日の取材がないとき） ---------- */
+#idle{position:absolute;inset:0;background:#fff;border-left:6px solid #16171c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+#idle img{width:400px;display:block}
+#idle p{margin:0;font-size:40px;font-weight:900;letter-spacing:2px}
+html.event #idle{display:none}
+html.night #idle{background:#0D0F16;color:#EEF0F5}
 
 /* ---------- 取材告知 ---------- */
 #ev{position:absolute;inset:0;display:none;background:#fff;border-left:6px solid #16171c;overflow:hidden}
 html.event #ev{display:block}
-html.event #normal{display:none}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity .6s linear}
 .slide.on{opacity:1}
 
@@ -103,7 +103,7 @@ html.night .note{color:#FF4D5B;border-color:#E60012}
 </head>
 <body>
 <div id="wrap"><div id="stage">
- <div id="normal"></div>
+ <div id="idle"><img src="../../logo.png" alt=""><p>関内アビバビジョン</p></div>
  <div id="ev"><div id="slides"></div><div id="dots"></div></div>
 </div></div>
 <script>
@@ -113,17 +113,13 @@ var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, fun
 var WD = ['日','月','火','水','木','金','土'];
 var QS = location.search;
 var SWITCH = 12000;               /* 2件以上のときの切り替え（ミリ秒） */
-var DEF_START = '08:00', DEF_END = '10:00';
 
-/* ---------- 日時（日本時間）。?at=2026-12-26T08:30 で確認用に固定 ---------- */
-var AT = (QS.match(/[?&]at=(\d{4}-\d{2}-\d{2})T?(\d{1,2}:\d{2})?/) || null);
+/* ---------- 日付（日本時間）。?at=2026-12-26 で確認用に固定 ---------- */
+var AT = QS.match(/[?&]at=(\d{4}-\d{2}-\d{2})/);
 function now(){
-  if (AT) return {date: AT[1], hm: pad(AT[2] || '08:30')};
-  var f = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
-  var g = {}; f.forEach(function(p){ g[p.type] = p.value; });
-  return {date: g.year+'-'+g.month+'-'+g.day, hm: (('0'+(+g.hour % 24)).slice(-2))+':'+g.minute};
+  if (AT) return {date: AT[1]};
+  return {date: new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())};
 }
-function pad(hm){ var p = String(hm||'').split(':'); return ('0'+(+p[0]||0)).slice(-2)+':'+('0'+(+p[1]||0)).slice(-2); }
 
 /* ---------- 確認用のサンプル ---------- */
 var DEMO = (QS.match(/[?&]demo=(\w+)/) || [])[1];
@@ -133,15 +129,11 @@ function demoItems(d){
   return DEMO === 'img' ? [b] : DEMO === '2' ? [a, b] : [a];
 }
 
-/* ---------- 今の時間に出す取材 ---------- */
+/* ---------- きょう出す取材 ---------- */
 function active(){
   var t = now();
   var list = DEMO ? demoItems(t.date) : ((window.KV_SHUZAI || {}).items || []);
-  return list.filter(function(it){
-    if (it.date !== t.date) return false;
-    var s = pad(it.start || DEF_START), e = pad(it.end || DEF_END);
-    return DEMO || (t.hm >= s && t.hm < e);
-  });
+  return list.filter(function(it){ return it.date === t.date; });
 }
 function dateLabel(iso){
   var p = iso.split('-').map(Number), w = new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay();
@@ -174,7 +166,6 @@ function showEvent(items){
   var d = now().date;
   var k = JSON.stringify(items);
   document.documentElement.classList.add('event');
-  dropNormal();
   if (k === key) return;
   key = k; idx = 0;
   var box = $('slides'); box.innerHTML = '';
@@ -213,17 +204,13 @@ function go(i){
   setTimeout(function(){ for (var j = 0; j < s.length; j++) if (j !== idx) s[j].style.visibility = 'hidden'; }, 700);
 }
 
-/* ---------- いつもの表示（天気＋フロア案内）。告知中は読み込まない（機器を軽くするため） ---------- */
-function showNormal(){
+/* ---------- 待機画面 ---------- */
+function showIdle(){
   document.documentElement.classList.remove('event');
   if (key){ key = ''; clearInterval(timer); $('slides').innerHTML = ''; }
-  if ($('fw')) return;
-  $('normal').innerHTML = '<iframe id="fw" src="../weather/mini.html?frame=1" scrolling="no"></iframe>'
-                        + '<iframe id="ff" src="../../floor/mini.html?frame=1" scrolling="no"></iframe>';
 }
-function dropNormal(){ if ($('fw')) $('normal').innerHTML = ''; }
 
-function check(){ var a = active(); if (a.length) showEvent(a); else showNormal(); }
+function check(){ var a = active(); if (a.length) showEvent(a); else showIdle(); }
 
 /* ---------- データ（data.js）を5分ごとに読み直す（ページは読み直さない） ---------- */
 function reloadData(){
@@ -253,7 +240,7 @@ addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit,
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ var s=$('slides').children; for (var i=0;i<s.length;i++) fits(s[i]); });
 
 reloadData();                                   /* 最初の読み込み */
-setInterval(check, 20000);                      /* 表示開始・終了の時刻を20秒ごとに確認 */
+setInterval(check, 60000);                      /* 日付が変わったときのために1分ごとに確認 */
 setInterval(reloadData, 5*60*1000);             /* 番組表の変更を5分ごとに取り込む */
 setTimeout(function(){ location.reload(); }, 3*60*60*1000);   /* 長時間表示の安定のため3時間ごとに読み直す */
 })();

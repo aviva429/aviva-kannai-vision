@@ -7,7 +7,7 @@ GitHub Actions（.github/workflows/ticker.yml）が文字放送と一緒に15分
 ・タブは「ウェブに公開」した CSV を読む（URL は下の CSV_URL。文字放送と同じ公開URLで gid だけ違う）
 ・見出し行（「取材名」と書かれた行）を探し、その下の行を取材として読む
 ・ON／OFF が OFF の行、取材名か日付が空の行は入れない。きのう以前の行も入れない
-・表示開始・表示終了が空欄なら、ページ側で 8:00〜10:00 として扱う
+・表示する時間帯は SPG のスケジュールで決める（ページはその日の取材を一日中出す）
 ・読めないとき・見出し行が見つからないときは、ファイルを変えずに終了コード1で止まる
   （店頭では前の内容のまま。文字放送の更新は止めない）
 """
@@ -27,7 +27,7 @@ OUT = os.path.join(ROOT, 'p', 'shuzai', 'data.js')
 IMG = os.path.join(ROOT, 'p', 'shuzai', 'img')
 JST = dt.timezone(dt.timedelta(hours=9))
 
-COLS = {'onoff': ('ON／OFF', 'ON/OFF', 'ON'), 'date': ('日付',), 'start': ('表示開始',), 'end': ('表示終了',),
+COLS = {'onoff': ('ON／OFF', 'ON/OFF', 'ON'), 'date': ('日付',),
         'title': ('取材名',), 'media': ('媒体名',), 'note': ('ひとこと（任意）', 'ひとこと'),
         'image': ('画像（任意）', '画像')}
 
@@ -45,17 +45,6 @@ def date_of(s):
     if not m:
         raise ValueError(s)
     return dt.date(int(m[1]), int(m[2]), int(m[3]))
-
-
-def time_of(s):
-    """'8:00' '8:00:00' '08:30' '8時' → 'HH:MM'。空欄は None"""
-    s = (s or '').strip()
-    if not s:
-        return None
-    m = re.match(r'^(\d{1,2})(?:[:：時](\d{1,2})?)?', s)
-    if not m or int(m[1]) > 24:
-        raise ValueError(s)
-    return f'{int(m[1]):02d}:{int(m[2] or 0):02d}'
 
 
 def main():
@@ -82,25 +71,13 @@ def main():
         if d < today:
             continue
         it = {'date': d.isoformat(), 'title': title, 'row': n}
-        ok = True
-        for k, name in (('start', '表示開始'), ('end', '表示終了')):
-            try:
-                v = time_of(get(r, k))
-            except ValueError:
-                warnings.append(f'{n}行目：{name}「{get(r, k)}」が時刻ではないため、この行は入れていません')
-                ok = False
-                break
-            if v:
-                it[k] = v
-        if not ok:
-            continue
         for k in ('media', 'note', 'image'):
             if get(r, k):
                 it[k] = get(r, k)
         if it.get('image') and not re.match(r'^https?:', it['image']) and not os.path.exists(os.path.join(IMG, it['image'])):
             warnings.append(f'{n}行目：画像「{it["image"]}」がサイトにありません（文字だけで表示します）')
         items.append(it)
-    items.sort(key=lambda x: (x['date'], x.get('start', '08:00'), x['row']))
+    items.sort(key=lambda x: (x['date'], x['row']))
 
     data = {'source': '番組表「取材告知」タブ', 'items': items, 'warnings': warnings}
     body = json.dumps(data, ensure_ascii=False, indent=1)
