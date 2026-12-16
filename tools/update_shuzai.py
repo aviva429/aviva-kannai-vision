@@ -6,6 +6,7 @@ GitHub Actions（.github/workflows/ticker.yml）が文字放送と一緒に15分
 
 ・タブは「ウェブに公開」した CSV を読む（URL は下の CSV_URL。文字放送と同じ公開URLで gid だけ違う）
 ・見出し行（「タイトル」と書かれた行）を探し、その下の行を取材として読む
+・アビわん：「出さない」ならその件では出さない。セリフ：空欄ならラベルで自動（取材＝本日開催だワン！ など）
 ・ON／OFF が OFF の行、タイトルか日付が空の行は入れない。ラベルが空欄なら「取材」。きのう以前の行も入れない
 ・表示する時間帯は SPG のスケジュールで決める（ページはその日の取材を一日中出す）
 ・読めないとき・見出し行が見つからないときは、ファイルを変えずに終了コード1で止まる
@@ -30,6 +31,7 @@ JST = dt.timezone(dt.timedelta(hours=9))
 COLS = {'onoff': ('ON／OFF', 'ON/OFF', 'ON'), 'date': ('日付',),
         'label': ('ラベル（空欄は取材）', 'ラベル'),
         'title': ('タイトル', '取材名'), 'media': ('サブ（表示しません・メモ用）', 'サブ（媒体名など）', 'サブ', '媒体名'), 'note': ('ひとこと（任意）', 'ひとこと'),
+        'abi': ('アビわん（空欄は出す）', 'アビわん'), 'say': ('セリフ（空欄はラベルで自動）', 'セリフ'),
         'image': ('画像（複数可・「、」か改行で区切る）', '画像（任意）', '画像')}
 
 
@@ -72,9 +74,11 @@ def main():
         if d < today:
             continue
         it = {'date': d.isoformat(), 'title': title, 'row': n}
-        for k in ('label', 'media', 'note'):
+        for k in ('label', 'media', 'note', 'say'):
             if get(r, k):
                 it[k] = get(r, k)
+        if get(r, 'abi') in ('出さない', 'なし', 'OFF', 'off', '×'):   # アビわんを出さない日
+            it['abi'] = False
         # 画像は「、」「,」改行などで区切って複数入れられる（8秒ごとに順番に切り替え）
         imgs = [f for f in re.split(r'[,、，\s]+', get(r, 'image')) if f]
         for f in imgs:
