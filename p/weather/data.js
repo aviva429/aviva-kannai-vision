@@ -5,19 +5,19 @@
    icon / sub：sun / cloud / rain / snow（sub は「時々・一時・のち」の天気。なければ空）
    pop：降水確率。短期予報の日は [0-6時, 6-12時, 12-18時, 18-24時]（過ぎた時間帯は null）、週間の日は数字1つ。
    high / low：横浜の最高・最低気温（不明なら null）
-   jma: 2026-12-17T05:00:00+09:00 / 2026-12-16T17:00:00+09:00 */
+   jma: 2026-12-17T17:00:00+09:00 / 2026-12-17T17:00:00+09:00 */
 window.KV_WEATHER = {
-  updated: "2026-12-17 05:45",
-  issued: "12/17 5時 横浜地方気象台発表",
+  updated: "2026-12-17 17:48",
+  issued: "12/17 17時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "きょうは昼過ぎまで雨の予報、お出かけには傘をお持ちください。夕方からは止む見込みです。日曜は時々雨で冷え込みそうです。",
+  comment: "あしたは晴れて過ごしやすい一日になりそうです。週末は雨の予報です。",
   days: [
-    { date: "2026-12-17", weather: "くもり 朝から昼過ぎ雨", icon: "cloud", sub: "rain", high: 10, low: null, pop: [null, 100, 70, 0], wind: "北の風" },
-    { date: "2026-12-18", weather: "晴れ", icon: "sun", sub: "", high: 16, low: 8, pop: [0, 0, 0, 0], wind: "北の風" },
-    { date: "2026-12-19", weather: "くもり", icon: "cloud", sub: "", high: 14, low: 8, pop: 40 },
-    { date: "2026-12-20", weather: "くもり 時々 雨", icon: "cloud", sub: "rain", high: 9, low: 5, pop: 60 },
+    { date: "2026-12-18", weather: "晴れ", icon: "sun", sub: "", high: 16, low: 7, pop: [0, 0, 0, 0], wind: "北の風" },
+    { date: "2026-12-19", weather: "くもり", icon: "cloud", sub: "", high: 15, low: 8, pop: 30 },
+    { date: "2026-12-20", weather: "くもり 時々 雨", icon: "cloud", sub: "rain", high: 10, low: 4, pop: 60 },
     { date: "2026-12-21", weather: "くもり 一時 雨", icon: "cloud", sub: "rain", high: 8, low: 4, pop: 50 },
     { date: "2026-12-22", weather: "くもり", icon: "cloud", sub: "", high: 11, low: 5, pop: 40 },
-    { date: "2026-12-23", weather: "くもり 時々 晴れ", icon: "cloud", sub: "sun", high: 12, low: 5, pop: 30 }
+    { date: "2026-12-23", weather: "くもり 時々 晴れ", icon: "cloud", sub: "sun", high: 11, low: 5, pop: 30 },
+    { date: "2026-12-24", weather: "くもり", icon: "cloud", sub: "", high: 13, low: 5, pop: 40 }
   ]
 };
