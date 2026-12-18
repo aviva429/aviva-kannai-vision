@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン 血液型占い・午後の普通の占い版（メイン枠 1280×720）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
+<style>
+/* 午後以降の「普通の占い」版（2026-12-18）。午前は main.html（相性のいい機種）、12時以降はこのページ（まとめ再生の playlist.js で時間帯ごとに切替）。
+   順位とラッキーカラーは main.html と同じ（index.html の PATTERNS の順位を使う）。
+   ひとことメッセージは機種や台に触れない一般向けの文（下の MSG。順位ごとに31日分）、
+   機種の欄は「ラッキーアイテム」「ラッキーフード」（下の ITEMS / FOODS から日付ごとに固定の組み合わせで選ぶ。同じ日に重複なし）。
+   ---- 以下は元の main.html の説明 ----
+   メイン枠（1280×720）専用の血液型占い（2026-12-15）。
+   ビジョンは P2.5・横約3m（約1200×675ドット）なので、最初から 1280×720 で組み、カードの文字を大きくする。
+   占いの文・機種リスト・日別の機種指定は index.html の PATTERNS / MACHINES / SCHEDULE をそのまま読み込んで使う
+   （毎月の機種反映は index.html だけ直せば、このページにも反映される）。
+   流れ（20秒）：カードが並ぶ → 4位から順にめくる → 1位に王冠と赤い光 → アビわんが1位のカードの横に登場「今日の1位は◯型だワン！」。
+   まとめ再生から呼ばれたとき（?once=1）は最後の画面で止める。動きは transform / opacity のみ */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29}
+#hd{position:absolute;left:40px;right:40px;top:22px;height:70px;display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:56px;font-weight:900;line-height:1;letter-spacing:2px;white-space:nowrap}
+h1 span{color:#E60012}
+#date{font-size:30px;font-weight:900;color:#4A4F5C;white-space:nowrap}
+#rule{position:absolute;left:40px;right:40px;top:104px;height:6px;border-radius:3px;background:#E6007E}
+
+#grid{position:absolute;left:40px;right:40px;top:128px;bottom:60px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;perspective:1600px}
+.slot{position:relative;opacity:0;transform:translateY(60px);transition:opacity .5s,transform .6s cubic-bezier(.2,1.2,.4,1)}
+.slot.in{opacity:1;transform:none}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.6,0,.3,1)}
+.slot.open .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:20px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.back{background:#F3F4F7;border:5px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.back .bt{font:900 110px/1 'Montserrat',sans-serif}
+.back .bt span,.band .bt span{font-family:'KV Noto','Noto Sans JP',sans-serif;font-size:.45em}
+.back .q{font-size:40px;font-weight:900;color:#4A4F5C}
+.front{transform:rotateY(180deg);background:#F3F4F7;display:flex;flex-direction:column}
+.band{background:var(--c);padding:12px 16px 10px;color:#1A1D29}
+.bandrow{display:flex;align-items:center;justify-content:space-between}
+.band .bt{font:900 64px/1 'Montserrat',sans-serif}
+.badge{width:76px;height:76px;border-radius:50%;background:#1A1D29;color:#fff;display:flex;align-items:baseline;justify-content:center;padding-top:14px}
+.badge b{font:900 42px/1 'Montserrat',sans-serif}.badge i{font-style:normal;font-size:20px;font-weight:900}
+.badge.top{background:#E60012}
+.stars{margin-top:4px;font-size:28px;letter-spacing:2px;line-height:1}
+.body{flex:1;display:flex;flex-direction:column;padding:10px 16px 10px;min-height:0}
+.msg{margin:0;font-size:25px;font-weight:900;line-height:1.5;min-height:112px;white-space:nowrap;display:flex;flex-direction:column;justify-content:center}
+.lab{margin-top:2px;font-size:22px;font-weight:900;color:#5A5F6C}
+.mc{margin-top:4px}
+.pill{display:inline-block;background:var(--c);color:#1A1D29;font-size:21px;font-weight:900;padding:2px 12px;border-radius:999px}
+.box{margin-top:3px;background:#fff;border:3px solid var(--c);border-radius:10px;padding:2px 10px;font-size:32px;font-weight:900;white-space:nowrap;overflow:hidden;line-height:1.3}
+.lucky{margin-top:auto;padding-top:6px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.lucky small{flex:none;font-size:18px;font-weight:900;color:#5A5F6C;line-height:1.1;align-self:center}
+.lucky span{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:26px;color:#1A1D29;font-weight:900}
+/* めくる前のカード：「第 ? 位」がドキドキするように脈打つ */
+.slot.in:not(.open) .back .q{animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.slot.in:not(.open) .back .bt{animation:float 2.6s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+/* 王冠：のったあとゆらゆら */
+.slot.win .crown{animation:sway 1.2s ease-in-out .7s infinite alternate}
+@keyframes sway{from{transform:rotate(-8deg)}to{transform:rotate(8deg) translateY(-3px)}}
+/* 見出し下の線に光が流れる（約5秒ごと）。transform だけで動かす */
+#rule{overflow:hidden}
+#rule::after{content:"";position:absolute;top:0;bottom:0;left:0;width:160px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));
+  transform:translateX(-200px);animation:shine 5s cubic-bezier(.5,0,.5,1) 1.2s infinite}
+@keyframes shine{0%{transform:translateX(-200px)}30%,100%{transform:translateX(1400px)}}
+/* 1位：赤い光と王冠 */
+.glow{position:absolute;inset:-8px;border-radius:26px;border:7px solid #E60012;opacity:0;transition:opacity .5s;pointer-events:none}
+.slot.win .glow{opacity:1;animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.55}to{opacity:1}}
+.crown{position:absolute;right:16px;top:-40px;width:70px;z-index:5;opacity:0;transform:translateY(-60px) rotate(-20deg);transition:opacity .3s,transform .6s cubic-bezier(.2,1.5,.4,1)}
+.slot.win .crown{opacity:1;transform:none}
+/* 「今日の1位は◯型だワン！」 */
+#bubble{position:absolute;right:36px;top:12px;z-index:10;transform-origin:100% 50%;background:#fff;border:6px solid #E60012;border-radius:22px;padding:6px 24px;font-size:38px;font-weight:900;white-space:nowrap;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:0;transform:scale(.6);transition:opacity .3s,transform .5s cubic-bezier(.2,1.5,.4,1)}
+#bubble.on{opacity:1;transform:none}
+#date{transition:opacity .3s}
+#stage.won #date{opacity:0}
+#bubble em{font-style:normal;color:#E60012}
+/* アビわん：1位のカードの横に下から登場し、ぴょこぴょこ弾む（1位が左半分なら右側、右半分なら左側に出る） */
+#ab{position:absolute;bottom:-6px;width:212px;height:282px;z-index:8;opacity:0;transform:translateY(360px);transition:opacity .2s,transform .6s cubic-bezier(.3,1.5,.5,1)}
+#ab.on{opacity:1;transform:none}
+#ab img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
+#ab.on img{animation:hop .55s ease-in-out .7s infinite alternate}
+#ab.l img{transform:scaleX(-1)}
+#ab.l.on img{animation-name:hopl}
+@keyframes hop{to{transform:translateY(-14px) rotate(-3deg)}}
+@keyframes hopl{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-14px) rotate(-3deg)}}
+#foot{position:absolute;left:40px;right:40px;bottom:14px;height:34px;display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:700;color:#5A5F6C;white-space:nowrap}
+#preview{position:absolute;left:10px;top:6px;z-index:20;background:#1A1D29;color:#fff;font-size:18px;font-weight:700;padding:4px 10px;border-radius:6px;display:none}
+
+/* 夜（横浜の日の入り後〜日の出前）は黒基調。URL末尾 #night / #day で確認用に固定 */
+html.night #stage{background:#0D0F16;color:#EEF0F5}
+html.night #date,html.night #foot,html.night .lab{color:#AEB4C2}
+html.night .back,html.night .front{background:#1A1D29}
+html.night .back .q{color:#AEB4C2}
+html.night .box{background:#10121A;color:#fff}
+html.night .lucky small{color:#AEB4C2}html.night .lucky span{color:#fff}
+html.night #bubble{color:#1A1D29}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="hd"><h1>本日の<span>血液型占い</span></h1><div id="date"></div></div>
+ <div id="rule"></div>
+ <div id="grid"></div>
+ <div id="bubble"></div>
+ <div id="ab"><img src="../../abiwan.png" alt=""></div>
+ <div id="foot"><span>※占いはお楽しみ要素です。パチンコ・パチスロは適度に楽しむ遊びです。</span><span id="no"></span></div>
+ <div id="preview"></div>
+</div></div>
+<script src="../../opening.js?v=20261216e" data-title="血液型占い" data-en="FORTUNE" data-color="#E6007E"></script>
+<script>
+(function(){
+var COL={A:'#FF7AA2',B:'#3FA9FF',O:'#FFC93C',AB:'#B57BFF'};
+var ORDER=['A','B','O','AB'];
+var STARS={1:'★★★★★',2:'★★★★☆',3:'★★★☆☆',4:'★★☆☆☆'};
+var WD=['日','月','火','水','木','金','土'];
+var CYCLE=20000;
+var ONCE=/[?&]once=1/.test(location.search);   /* まとめ再生から呼ばれたときは1回だけ再生して最後の画面で止める */
+var REVEAL={4:4000,3:6200,2:8400,1:11000};     /* 何位を何ミリ秒にめくるか */
+var CROWN='<svg class="crown" viewBox="0 0 96 70"><path d="M6 60 L10 18 L32 40 L48 6 L64 40 L86 18 L90 60 Z" fill="#FFC93C" stroke="#1A1D29" stroke-width="5" stroke-linejoin="round"/><circle cx="48" cy="6" r="6" fill="#FFC93C" stroke="#1A1D29" stroke-width="4"/></svg>';
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var P=null, timers=[];
+/* ひとことメッセージ（順位ごと・日付の「日」の番号で選ぶ。「／」で2行に分ける、各行10文字以内）。出る・勝てる・当たる等の言葉や、機種・台・数字の話は入れない */
+var MSG={
+1:["何をしても順調な日。／やりたいことに挑戦を", "朗報が届きそう。／連絡はこまめにね", "行動力が光る日。／気になることを始めて", "周りから頼られる日。／あなたの一言が力に", "ひらめきが冴える日。／思いついたらメモを", "笑顔が幸運を呼ぶ日。／あいさつは元気よく", "チャンスが次々に。／迷ったら前へ進もう", "人との縁が広がる日。／新しい出会いに期待", "努力が実を結ぶ予感。／自分にごほうびを", "整理整頓で運気上昇。／身の回りをすっきり", "センスが光る日。／おしゃれを楽しんで", "何をしても好調な日。／自信を持っていこう", "願いがかないそう。／言葉にしてみて", "人気運が絶好調。／おしゃべりが弾む日", "集中力が高まる日。／大事な用事は今日中に", "うれしい偶然の予感。／寄り道も吉", "前向きになれる日。／新しい計画を立てて", "楽しいお誘いの予感。／誘いには乗ってみて", "ツキが味方する日。／思い切った決断も◎", "元気いっぱいの一日。／外に出かけるのが吉", "素直さが幸運のカギ。／感謝を言葉にして", "アイデアがわく日。／人に話すと形になる", "運気が最高潮の日。／やりたいことを全部", "協力に恵まれる日。／物事がスムーズに", "好きなことに夢中に。／良いことが起きそう", "第一印象が光る日。／初対面の人と好相性", "頑張りが報われる日。／胸を張っていこう", "運気が晴れやかな日。／散歩でリフレッシュ", "小さな幸せが続く日。／周りに目を向けて", "直感が冴えわたる日。／ピンときたら行動を", "最後まで好調な日。／次の目標を立てて"],
+2:["穏やかに過ごせる日。／人の話をよく聞いて", "地道さが報われる日。／小さな目標を立てて", "友人との会話が吉。／ヒントがもらえそう", "計画どおりに進む日。／予定を見直してみて", "気配り上手な一日。／周りに感謝されそう", "新しい情報に運あり。／ニュースをチェック", "買い物が楽しい日。／寄り道も楽しんで", "落ち着きが光る日。／焦らずいこう", "懐かしい人と縁あり。／連絡してみて", "何気ない一言が吉。／ほめ上手になろう", "学びに向いている日。／本や記事を読んでみて", "好きな音楽が吉の日。／お気に入りを聴いて", "周りと協力すると◎。／物事がスムーズに", "身だしなみが吉の日。／鏡をチェックして", "季節を感じる場所へ。／気分転換に◎", "丁寧さが光る日。／見直しを忘れずに", "家族や友人が吉。／一緒の時間を大切に", "小さな贈り物が吉。／気持ちを形にして", "笑顔で過ごすと◎。／うれしい展開が待つ", "早起きが吉の日。／朝の時間を有効に", "思いやりが吉の日。／やさしい言葉を", "新しいお店が吉。／ふらっと入ってみて", "落ち着いて話すと◎。／気持ちが伝わる日", "頼まれごとが吉。／良い縁につながる", "好奇心が幸運のカギ。／気になることを調べて", "ゆっくり食事が吉。／運気が整う日", "机の上を片づけて。／仕事がはかどる日", "人の長所を見つけて。／運気がアップ", "写真を撮るのが吉。／良い思い出になる日", "冷静な目が光る日。／じっくり考えて決めて", "次の準備を少しずつ。／良いスタートが切れる"],
+3:["マイペースが吉。／自分のリズムを大切に", "いつもと違う道が吉。／小さな発見がある", "無理は禁物な日。／一つずつ進めよう", "ひと休みが大事な日。／温かい飲み物でほっと", "聞き役に回ると◎。／良い情報が入りそう", "忘れ物に注意。／出かける前に確認を", "部屋の掃除が吉。／気分がすっきりする", "気分転換が吉。／好きな音楽を聴いて", "小さな約束を守って。／信頼がアップ", "のんびりが吉の日。／アイデアが浮かぶ", "ストレッチが吉。／体も気分も軽やかに", "予定は詰めすぎずに。／余裕を持って", "早めの行動が吉。／余裕を持って出発を", "甘いものでひと息。／心にゆとりが生まれる", "ていねいな言葉が吉。／好印象につながる", "慣れたことが吉の日。／いつものペースで", "深呼吸を忘れずに。／落ち着けば大丈夫", "じっくり考える日。／答えは急がなくてOK", "身近な人に感謝を。／心がほっこりする日", "スマホは少し休憩。／気分がリフレッシュ", "ちょっとした親切を。／自分に返ってくる日", "段取り上手が吉。／やることリストを", "好きな香りが吉。／リラックスで運気上昇", "寄り道せず帰ると吉。／家でのんびりと", "何事も八分目が吉。／ほどほどがいい日", "自分をほめてあげて。／明日への元気になる", "湯船でゆっくりと。／疲れをリセット", "天気をチェックして。／準備を万全に", "落ち着いた色が吉。／気持ちも穏やかに", "人の意見が役立つ日。／素直に聞いてみて", "ふり返りが吉の日。／次のヒントが見つかる"],
+4:["休憩上手が◎。／ゆったり過ごして", "焦らずゆっくりが吉。／今日は充電の日", "早めに休むのが吉。／明日に元気をためて", "うっかりミスに注意。／確認はていねいに", "体をいたわる日。／温かい食べ物が◎", "のんびりが◎の日。／予定はゆるやかに", "静かな場所が吉。／人ごみは避けて", "好きな景色を見に。／気分が晴れる日", "聞き役に徹すると◎。／うまくいく日", "くよくよしないで。／笑い飛ばして吉", "寝不足に注意。／夜ふかしはほどほどに", "足元に注意の日。／ゆっくり歩いてね", "体を温めると吉。／運気も上向きに", "無理しないで。／人に頼るのも大切", "好きな飲み物が吉。／ほっとひと息を", "言葉はやわらかく。／笑顔を忘れずに", "予定変更があっても。／楽しむ気持ちで", "片づけで運気回復。／散らかった所から", "今日は守りの日。／大きな決断は明日に", "映画やドラマが吉。／気分をリフレッシュ", "のんびり散歩が吉。／空を見上げてみて", "マイペースを守って。／穏やかな一日に", "早めの帰宅が吉。／家でゆっくりと", "落ち着いて行動を。／心配ごとも解決へ", "ゆっくり深呼吸を。／運気が整う日", "疲れたら甘いものを。／ごほうびも大切", "ひとりの時間が吉。／元気が戻ってくる", "やさしい音楽が吉。／心がほっとする日", "あせらず一歩ずつ。／明日はきっと好調", "軽い運動が吉の日。／気分がすっきり", "静かに過ごすのが吉。／次に向けて充電を"]
+};
+/* ラッキーアイテム・フード（日付ごとに固定の順番で並べかえ、A・B・O・ABに1つずつ。同じ日は重複なし） */
+var ITEMS=["ハンカチ","手帳","腕時計","マフラー","手袋","スニーカー","折りたたみ傘","文庫本","リップクリーム","ハンドクリーム","イヤホン","キーホルダー","帽子","サングラス","ボールペン","マグカップ","香水","花束","手鏡","財布","ストール","名刺入れ","エコバッグ","水筒","ネックレス","指輪","新しい靴","付せん","カメラ","観葉植物","アロマ","入浴剤","ブランケット","ニット帽","トートバッグ","お守り","スマホケース","しおり","メガネ","カレンダー"];
+var FOODS=["おにぎり","卵焼き","からあげ","焼き芋","みかん","いちご","プリン","ドーナツ","チョコレート","肉まん","シュウマイ","ナポリタン","オムライス","ハンバーグ","お寿司","うどん","おそば","餃子","カレーライス","パンケーキ","クッキー","おでん","お鍋","天ぷら","焼き鳥","たい焼き","あんまん","ココア","温かいスープ","サンドイッチ","グラタン","シチュー","カフェラテ","抹茶ラテ","大福","りんご","ヨーグルト","ラーメン"];
+window.KV_PAGE_SEC = 20;
+
+/* 日本時間の日付（YYYY-MM-DD）。#preview-20270101 で任意の日を確認できる */
+function todayKey(){
+  var m=location.hash.match(/preview-(\d{4})(\d{2})(\d{2})/);
+  if(m) return m[1]+'-'+m[2]+'-'+m[3];
+  return new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+}
+/* 日付ごとに固定の乱数（index.html と同じ計算。同じ日は同じ機種になる） */
+function seeded(str){var h=1779033703^str.length;for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;
+    var t=(h+=0x6D2B79F5);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+/* メッセージは「前半／後半」の2行（各10文字以内）。／の位置で改行して、語の途中で折り返さないようにする */
+function phr(t){ return String(t).split('／').map(esc).join('<br>'); }
+function pickLucky(key){
+  var out={};
+  [['p',ITEMS,'item'],['s',FOODS,'food']].forEach(function(kk){
+    var pool=kk[1].slice(), rnd=seeded(key+kk[2]);
+    for(var i=pool.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
+    ORDER.forEach(function(b,i){ (out[b]=out[b]||{})[kk[0]]=pool[i]; });
+  });
+  return out;
+}
+
+function build(){
+  timers.forEach(clearTimeout); timers=[];
+  var key=todayKey(), d=+key.slice(8,10), pat=P[d-1], mach=pickLucky(key);
+  var dt=new Date(key+'T00:00:00Z');
+  $('date').textContent=(dt.getUTCMonth()+1)+'/'+dt.getUTCDate()+'（'+WD[dt.getUTCDay()]+'）';
+  $('no').textContent='No.'+(d<10?'0':'')+d;
+  if(/preview-/.test(location.hash)){$('preview').style.display='block';$('preview').textContent='確認表示：'+key;}
+  $('grid').innerHTML=ORDER.map(function(bt){
+    var r=pat[bt], rank=r[0], m=mach[bt];
+    return '<div class="slot" style="--c:'+COL[bt]+'" data-rank="'+rank+'"><div class="flip">'
+      +'<div class="face back"><div class="bt">'+bt+'<span>型</span></div><div class="q">第 ? 位</div></div>'
+      +'<div class="face front"><div class="band"><div class="bandrow"><div class="bt">'+bt+'<span>型</span></div><div class="badge'+(rank==1?' top':'')+'"><b>'+rank+'</b><i>位</i></div></div><div class="stars">'+STARS[rank]+'</div></div>'
+      +'<div class="body"><p class="msg">'+phr(MSG[rank][d-1])+'</p><div class="lab">今日のラッキー</div>'
+      +'<div class="mc"><span class="pill">アイテム</span><div class="box">'+esc(m.p)+'</div></div>'
+      +'<div class="mc"><span class="pill">フード</span><div class="box">'+esc(m.s)+'</div></div>'
+      +'<div class="lucky"><small>ラッキー<br>カラー</small><span>'+esc(r[2])+'</span></div></div></div></div>'
+      +(rank==1?'<div class="glow"></div>'+CROWN:'')+'</div>';
+  }).join('');
+  /* 長い機種名は枠に収まるよう文字を縮める（最小24px） */
+  [].forEach.call(document.querySelectorAll('.box'),function(b){var fs=32;while(b.scrollWidth>b.clientWidth&&fs>24){fs-=2;b.style.fontSize=fs+'px';}});
+  var win=ORDER.filter(function(b){return pat[b][0]===1;})[0];
+  $('bubble').innerHTML='今日の1位は<em>'+win+'型</em>だワン！';
+  $('bubble').classList.remove('on'); $('stage').classList.remove('won'); $('ab').classList.remove('on');
+  /* アビわんの位置：1位のカードの外側（となりのカードに少し重ねる） */
+  var wi=ORDER.indexOf(win), cw=(1200-3*16)/4, cl=40+wi*(cw+16), ab=$('ab');
+  if(wi<=1){ ab.style.left=(cl+cw-56)+'px'; ab.classList.remove('l'); }
+  else { ab.style.left=(cl-212+56)+'px'; ab.classList.add('l'); }
+  var slots=[].slice.call(document.querySelectorAll('.slot'));
+  slots.forEach(function(s,i){ timers.push(setTimeout(function(){ s.classList.add('in'); }, 600+i*150)); });
+  slots.forEach(function(s){ var rk=+s.dataset.rank; timers.push(setTimeout(function(){ s.classList.add('open'); if(rk===1) timers.push(setTimeout(function(){ s.classList.add('win'); },700)); }, REVEAL[rk])); });
+  timers.push(setTimeout(function(){ $('ab').classList.add('on'); }, REVEAL[1]+900));
+  timers.push(setTimeout(function(){ $('bubble').classList.add('on'); $('stage').classList.add('won'); }, REVEAL[1]+1500));
+  if(!ONCE) timers.push(setTimeout(build, CYCLE));
+}
+
+/* 夜用デザイン（各コンテンツと同じ計算：横浜の日の出・日の入り） */
+function sun(){var j=new Date(Date.now()+9*3600e3),y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ var g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ var de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ var ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ var rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode(); setInterval(mode,60000); addEventListener('hashchange',function(){ mode(); if(P) build(); });
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/1280,h/720)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+
+/* 順位・ラッキーカラーは index.html の PATTERNS から読み込む（午前の機種版と順位をそろえるため） */
+function load(){
+  var x=new XMLHttpRequest();
+  x.open('GET','index.html?t='+Date.now());
+  x.onload=function(){
+    try{
+      var s=x.responseText, g=function(k){ var m=s.match(new RegExp('^const '+k+'=(.*?);\\s*$','m')); return JSON.parse(m[1]); };
+      P=g('PATTERNS'); build();
+    }catch(e){ setTimeout(load, 30000); }
+  };
+  x.onerror=function(){ setTimeout(load, 30000); };
+  x.send();
+}
+(window.KV_AFTER_OPEN||function(f){f();})(load);   /* 単体再生のオープニングのあとで始める */
+setInterval(function(){ var j=new Date(Date.now()+9*3600e3); if(j.getUTCHours()===5&&j.getUTCMinutes()===0) location.reload(); }, 60000);
+})();
+</script>
+</body>
+</html>
