@@ -42,6 +42,9 @@ html.night #pbar{background:rgba(255,255,255,.08)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* タイトル・日付は見出し用フォント（M PLUS 1 Black） */
 h1,h1 *,#date{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif!important}
+/* 日付は大きく・太く・濃く（2026-12-18） */
+#date{font-size:30px!important;color:#1A1D29!important}
+html.night #date{color:#EEF0F5!important}
 </style>
 </head>
 <body>
@@ -60,7 +63,7 @@ var COL = {sports:'#2F5BEA',weather:'#0096D6',local:'#E60012',topic:'#8A3FD1',ec
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
 var WD = ['日','月','火','水','木','金','土'];
-var DUR = 10000, list = [], idx = 0, timer = null;   /* 1件10秒（見出しだけなので短め） */
+var DUR = 14000, list = [], idx = 0, timer = null;   /* 1件14秒。2026-12-18 10秒→14秒（通行中でも読み切れるように） */
 function jst(){ return new Date(Date.now() + 9*3600e3); }
 function build(){
   list = (D.items||[]).filter(function(n){ return n && n.headline; });

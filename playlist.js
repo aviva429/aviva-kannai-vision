@@ -19,7 +19,7 @@ window.KV_PLAYLIST = {
     events:    { title: "週末イベント",     en: "WEEKEND EVENTS",path: "p/events/main.html",     sec: 41, slot: 60, opening: true, color: "#1E8A4C" },
     blood:     { title: "血液型占い",       en: "FORTUNE",       path: "p/blood/main.html",      sec: 20, slot: 20, opening: true, color: "#E6007E", keep: true },
     bloodpm:   { title: "血液型占い",       en: "FORTUNE",       path: "p/blood/normal.html",    sec: 20, slot: 20, opening: true, color: "#E6007E", keep: true },
-    ent:       { title: "エンタメトレンド", en: "ENTERTAINMENT", path: "p/ent/main.html",        sec: 51, slot: 50, opening: true, color: "#8A3FD1" },
+    ent:       { title: "エンタメトレンド", en: "ENTERTAINMENT", path: "p/ent/main.html",        sec: 59, slot: 60, opening: true, color: "#8A3FD1" },
     kana:      { title: "神奈川なんでもランキング", en: "KANAGAWA RANKING", path: "p/kana/main.html",    sec: 100, slot: 75, opening: true, color: "#D99A00" },
     countdown: { title: "新台導入カウントダウン", en: "COUNTDOWN", path: "p/countdown/index.html", sec: 30, color: "#E60012", until: "2026-12-28", on: false, keep: true }
   },

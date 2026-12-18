@@ -39,7 +39,7 @@ html.framed #stage{border-left:6px solid #16171c;border-bottom:3px solid #16171c
 .hi .n{font:900 52px/1 'Montserrat',sans-serif;color:#E60012;letter-spacing:-1px}
 .lo .n{font:900 30px/1 'Montserrat',sans-serif;color:#1F6FD6}
 .n small{font-size:.45em;margin-left:2px}
-.wx{grid-column:1/-1;font-size:22px;font-weight:900;line-height:1.25;height:2.5em;overflow:hidden}
+.wx{grid-column:1/-1;font-size:28px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pop{margin-top:4px;font-size:20px;font-weight:900;color:#1F6FD6;white-space:nowrap}
 .pop .n{font:900 24px/1 'Montserrat',sans-serif}
 /* 夜（横浜の日の入り後〜日の出前）はメインの各コンテンツと同じ黒基調に。URL末尾 #night / #day で確認用に固定 */
@@ -102,6 +102,8 @@ function popOf(day){
   var v = day.pop.filter(function(x,i){ return x!=null && i>=slot; });
   return v.length ? Math.max.apply(null, v) : null;
 }
+/* 2026-12-18 説明文は主な天気だけ（通行中に一目で読めるように）。「くもり 時々 雨」のような形は残す */
+function shortWx(w){ var t = String(w||'').trim().split(/\s+/), s = t[0]||''; if (t[2] && /^(時々|のち|一時)$/.test(t[1])) s += t[1]+t[2]; return s; }
 function card(el, day, label){
   var k = md(day.date), p = popOf(day);
   el.innerHTML = '<div class="lab"><b>'+label+'</b><span>'+k.txt+'</span></div>'
@@ -109,7 +111,7 @@ function card(el, day, label){
     + '<div class="tmp">'+(day.high!=null?'<div class="hi"><i>最高</i>'+num(day.high)+'</div>':'')
     + (day.low!=null?'<div class="lo"><i>最低</i>'+num(day.low)+'</div>':'')
     + (p!=null ? '<div class="pop">降水確率 <span class="n">'+esc(p)+'</span>%</div>' : '')+'</div>'
-    + '<div class="wx">'+esc(String(day.weather||'').replace(/\s+/g,''))+'</div>';
+    + '<div class="wx">'+esc(shortWx(day.weather))+'</div>';
 }
 function build(){
   var t = jstToday();

@@ -127,7 +127,7 @@ h1,h1 *,#date{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sa
 (function(){
 var D = window.KV_RANK || {topics:[]};
 /* 秒数（ミリ秒）。Q＝お題だけを見せる時間、STEP＝5位〜2位の発表の間隔、PAUSE1＝1位の前の溜め、HOLD＝1位発表後に見せる時間 */
-var TIME = { Q: 4500, STEP: 2400, PAUSE1: 1800, HOLD: 8000 };
+var TIME = { Q: 5500, STEP: 3000, PAUSE1: 2000, HOLD: 9000 };   /* 2026-12-18 ゆっくりに（Q4.5→5.5・STEP2.4→3.0・PAUSE1.8→2.0・HOLD8→9秒） */
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
 var digits = function(h){ return String(h).replace(/\d[\d,.]*/g, function(m){ return '<span class="dg">' + m + '</span>'; }); };

@@ -97,13 +97,19 @@ h1,h1 *,#date{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sa
 #date i.sat{color:#1F6FD8}#date i.sun{color:#E60012}
 #date .sep{margin:0 -10px;font-size:30px}
 html.night #date{color:#fff!important}
+/* 2026-12-18 「日にち・時間・場所」の黒い見出し（帳票のような見た目）をやめ、色付きの小さなアイコンに */
+.rw{align-items:center;gap:14px}
+.rw i{width:44px;height:44px;background:none!important;padding:0;margin-top:0;border-radius:0;color:var(--c)}
+.rw i svg{width:44px;height:44px;display:block}
+#rdate span{font-size:36px}
+
 </style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
  <div id="hd"><h1 id="h1">関内周辺の<span>開催中イベント</span></h1><div id="meta"><span id="date"></span><span id="cnum"></span></div></div>
  <div id="rule"></div>
- <div id="card"><div id="txt"><div class="pill" id="pill"></div><h2 id="ttl"></h2><div class="rw" id="rdate"><i>日にち</i><span id="cdate"></span></div><div class="rw" id="rtime"><i>時間</i><span id="ctime"></span></div><div class="rw" id="rvenue"><i>場所</i><span id="cvenue"></span></div><div class="rw" id="rprice"><i>料金</i><span id="cprice"></span></div><div id="src"></div></div><div id="art"></div><div id="pbar"><i></i></div></div>
+ <div id="card"><div id="txt"><div class="pill" id="pill"></div><h2 id="ttl"></h2><div class="rw" id="rdate"><i><svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="28" rx="5" fill="currentColor"/><rect x="8" y="16" width="24" height="16" rx="2" fill="#fff"/><rect x="11" y="3" width="4" height="9" rx="2" fill="currentColor"/><rect x="25" y="3" width="4" height="9" rx="2" fill="currentColor"/></svg></i><span id="cdate"></span></div><div class="rw" id="rtime"><i><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="currentColor"/><path d="M20 10v11l7 5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span id="ctime"></span></div><div class="rw" id="rvenue"><i><svg viewBox="0 0 40 40"><path d="M20 38S7 24 7 15a13 13 0 0 1 26 0c0 9-13 23-13 23z" fill="currentColor"/><circle cx="20" cy="15" r="5" fill="#fff"/></svg></i><span id="cvenue"></span></div><div class="rw" id="rprice"><i>料金</i><span id="cprice"></span></div><div id="src"></div></div><div id="art"></div><div id="pbar"><i></i></div></div>
  <div id="empty">イベント情報を準備中です</div>
  <div id="dots"></div>
  <div id="foot">※内容は変更になる場合があります<span id="upd"></span></div>
@@ -133,7 +139,7 @@ const ART = {
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
 var WD = ['日','月','火','水','木','金','土'];
-var DUR = 10000, list = [], idx = 0, timer = null, day = '';
+var DUR = 13000, list = [], idx = 0, timer = null, day = '';   /* 2026-12-18 10秒→13秒（読む時間を確保） */
 
 /* まとめ再生の持ち時間（slot 秒）と何周目か（turn）。持ち時間に入りきらないときは、周ごとに続きから出す */
 var QS = location.search, SLOT = +((QS.match(/[?&]slot=(\d+)/)||[])[1]||0), TURN = +((QS.match(/[?&]turn=(\d+)/)||[])[1]||0);
@@ -168,7 +174,7 @@ function show(){
   $('cdate').textContent = e.date || '';
   $('ctime').innerHTML = (e.time||'').split('／').map(function(t){ return esc(t.trim()); }).join('<br>'); $('rtime').style.display = e.time ? 'flex' : 'none';
   $('cvenue').textContent = e.venue || ''; $('rvenue').style.display = e.venue ? 'flex' : 'none';
-  $('cprice').textContent = e.price || ''; $('rprice').style.display = e.price ? 'flex' : 'none';
+  $('cprice').textContent = e.price || ''; $('rprice').style.display = 'none';   /* 2026-12-18 料金は出さない（情報を絞る） */
   $('src').textContent = e.note || '';
   $('art').innerHTML = (ART[e.cat] || ART.xmas)(c);
   $('cnum').textContent = (idx+1) + ' / ' + list.length;
