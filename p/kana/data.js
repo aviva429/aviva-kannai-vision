@@ -3,7 +3,7 @@
    highlight の名前は赤い枠で目立たせます。used は過去に使ったお題（重複防止用）。 */
 window.KV_RANK = {
   updated: "2026-12-14",
-  titleHead: "神奈川", titleRed: "ランキング",
+  titleHead: "神奈川なんでも", titleRed: "ランキング",
   subtitle: "数字で見る、わたしたちの神奈川",
   highlight: ["横浜市", "川崎市", "相模原市", "中区"], hlLabel: "神奈川",
   topics: [

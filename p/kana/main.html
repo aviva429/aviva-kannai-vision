@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>関内アビバビジョン 神奈川ランキング（メイン枠 1280×720）</title>
+<title>関内アビバビジョン 神奈川なんでもランキング（メイン枠 1280×720）</title>
 <link rel="stylesheet" href="../../fonts.css">
 <script src="../../lite.js"></script>
 <style>
@@ -99,6 +99,9 @@ html.night .nm .sm{color:#AEB4C2}
 html.night #note{background:#242838}
 html.night #foot{color:#AEB4C2}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 右上の「n / 件数」表示はなし（2026-12-18）。中身はまとめ再生が件数を読むので残す */
+#qno{display:none!important}
 </style>
 </head>
 <body>
@@ -112,7 +115,7 @@ html.night #foot{color:#AEB4C2}
  <div id="empty">ランキングを準備中です</div>
  <div id="foot"><span id="src"></span><span id="upd"></span></div>
 </div></div>
-<script src="../../opening.js?v=20261216e" data-title="神奈川ランキング" data-en="KANAGAWA RANKING" data-color="#D99A00"></script>
+<script src="../../opening.js?v=20261216e" data-title="神奈川なんでもランキング" data-en="KANAGAWA RANKING" data-color="#D99A00"></script>
 <script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 (function(){
@@ -134,7 +137,7 @@ function topicMs(t){ var n = Math.min(5, t.items.length); return TIME.Q + 900 + 
 
 function build(){
   topics = (D.topics||[]).filter(function(t){ return t && Array.isArray(t.items) && t.items.length; });
-  $('ttl').innerHTML = esc(D.titleHead||'神奈川')+'<span>'+esc(D.titleRed||'ランキング')+'</span>';
+  $('ttl').innerHTML = esc(D.titleHead||'神奈川なんでも')+'<span>'+esc(D.titleRed||'ランキング')+'</span>';
   if (D.updated){ var m=D.updated.match(/\d{4}-(\d{2})-(\d{2})/); if(m) $('upd').textContent='更新 '+(+m[1])+'/'+(+m[2]); }
   /* 再生側（まとめ再生）に「全部見られる秒数」を伝える */
   window.KV_PAGE_SEC = topics.reduce(function(a,t){ return a + topicMs(t)/1000; }, 0) + 1;
