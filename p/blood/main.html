@@ -104,6 +104,16 @@ h1,h1 *,#date{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sa
 
 /* 下段の注釈・更新日・パターン番号はなし（2026-12-18）。出典と、機種版の「お楽しみ要素」注意書きだけ残す */
 #no{display:none!important}
+
+#stage{--dc:#E6007E}
+/* 日付は色つきの札（コンテンツの色＋曜日を白い丸で。土は青・日は赤）（2026-12-18） */
+#date{display:inline-flex!important;align-items:center;gap:8px;background:var(--dc,var(--c,#E60012));color:#fff!important;border-radius:999px;padding:7px 9px 7px 24px;
+  font:900 40px/1 'KV Title','KV Title Full','KV Noto',sans-serif!important;white-space:nowrap;transition:background .4s,opacity .3s}
+#date b{font-weight:900}
+#date i{font-style:normal;font-size:24px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--dc,var(--c,#E60012));display:inline-flex;align-items:center;justify-content:center;flex:none}
+#date i.sat{color:#1F6FD8}#date i.sun{color:#E60012}
+#date .sep{margin:0 -10px;font-size:30px}
+html.night #date{color:#fff!important}
 </style>
 </head>
 <body>
@@ -119,6 +129,12 @@ h1,h1 *,#date{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sa
 <script src="../../opening.js?v=20261218a" data-title="血液型占い" data-en="FORTUNE" data-color="#E6007E"></script>
 <script>
 (function(){
+function kvDate(el, s){ /* 「12/19（土）・20（日）」→ 数字は大きく、曜日は白い丸に */
+  el.innerHTML = String(s||'').replace(/[&<>]/g,'').replace(/（(.)）/g, function(m,w){ return '<i class="'+(w==='土'?'sat':w==='日'?'sun':'')+'">'+w+'</i>'; })
+    .replace(/・/g,'<span class="sep">・</span>');
+  if (!el.innerHTML) el.style.display='none';
+}
+
 var COL={A:'#FF7AA2',B:'#3FA9FF',O:'#FFC93C',AB:'#B57BFF'};
 var ORDER=['A','B','O','AB'];
 var STARS={1:'★★★★★',2:'★★★★☆',3:'★★★☆☆',4:'★★☆☆☆'};
@@ -160,7 +176,7 @@ function build(){
   timers.forEach(clearTimeout); timers=[];
   var key=todayKey(), d=+key.slice(8,10), pat=P[d-1], mach=pickMachines(key);
   var dt=new Date(key+'T00:00:00Z');
-  $('date').textContent=(dt.getUTCMonth()+1)+'/'+dt.getUTCDate()+'（'+WD[dt.getUTCDay()]+'）';
+  kvDate($('date'), (dt.getUTCMonth()+1)+'/'+dt.getUTCDate()+'（'+WD[dt.getUTCDay()]+'）');
   $('no').textContent='No.'+(d<10?'0':'')+d;
   if(/preview-/.test(location.hash)){$('preview').style.display='block';$('preview').textContent='確認表示：'+key;}
   $('grid').innerHTML=ORDER.map(function(bt){

@@ -88,6 +88,15 @@ h1,h1 *,#date{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sa
 
 /* 下段の注釈・更新日・パターン番号はなし（2026-12-18）。出典と、機種版の「お楽しみ要素」注意書きだけ残す */
 #foot{display:none!important}
+
+/* 日付は色つきの札（コンテンツの色＋曜日を白い丸で。土は青・日は赤）（2026-12-18） */
+#date{display:inline-flex!important;align-items:center;gap:8px;background:var(--dc,var(--c,#E60012));color:#fff!important;border-radius:999px;padding:7px 9px 7px 24px;
+  font:900 40px/1 'KV Title','KV Title Full','KV Noto',sans-serif!important;white-space:nowrap;transition:background .4s,opacity .3s}
+#date b{font-weight:900}
+#date i{font-style:normal;font-size:24px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--dc,var(--c,#E60012));display:inline-flex;align-items:center;justify-content:center;flex:none}
+#date i.sat{color:#1F6FD8}#date i.sun{color:#E60012}
+#date .sep{margin:0 -10px;font-size:30px}
+html.night #date{color:#fff!important}
 </style>
 </head>
 <body>
@@ -103,6 +112,12 @@ h1,h1 *,#date{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sa
 <script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 (function(){
+function kvDate(el, s){ /* 「12/19（土）・20（日）」→ 数字は大きく、曜日は白い丸に */
+  el.innerHTML = String(s||'').replace(/[&<>]/g,'').replace(/（(.)）/g, function(m,w){ return '<i class="'+(w==='土'?'sat':w==='日'?'sun':'')+'">'+w+'</i>'; })
+    .replace(/・/g,'<span class="sep">・</span>');
+  if (!el.innerHTML) el.style.display='none';
+}
+
 var D = window.KV_EVENTS || {events:[]};
 var COL = {xmas:'#1E8A4C',music:'#2F5BEA',market:'#6E9E1F',family:'#F08A00',sports:'#E60012',art:'#8A3FD1',food:'#D9480F'};
 /* ジャンルの絵柄（index.html と同じ形） */
@@ -136,7 +151,7 @@ function build(){
   var wk = D.weekend || {}, inWeek = wk.end && day <= wk.end;
   $('h1').innerHTML = inWeek ? '今週末の<span>関内イベント</span>' : '関内周辺の<span>開催中イベント</span>';
   var j = jst();
-  $('date').textContent = inWeek && wk.label ? wk.label : (j.getUTCMonth()+1)+'/'+j.getUTCDate()+'（'+WD[j.getUTCDay()]+'）';
+  kvDate($('date'), inWeek && wk.label ? wk.label : (j.getUTCMonth()+1)+'/'+j.getUTCDate()+'（'+WD[j.getUTCDay()]+'）');
   if (D.updated){ var u = D.updated.split('-'); $('upd').textContent = '　更新 '+(+u[1])+'/'+(+u[2]); }
   window.KV_PAGE_SEC = list.length * DUR / 1000 + 1;
   if (!list.length){ $('card').style.display='none'; $('empty').style.display='flex'; return; }
