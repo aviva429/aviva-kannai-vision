@@ -8,6 +8,8 @@ GitHub Actions（.github/workflows/weather.yml）が 5時・17時の発表後に
 ・週間予報：神奈川県の天気コード・降水確率、「横浜」の最高・最低気温
 ・数値は発表どおり。無い値は null。読めないときはファイルを変えずに終了コード1で止まる。
 ・同じ発表をもう一度読んだときは何もしない（Claude が書いた「ひとこと」を上書きしない）。
+・2026-12-18〜 夜（17時発表）も「きょう・あした」を出すため、days は常に発表日（今日）から始める。
+  17時発表には今日の最高気温が無いので、いまのファイル（朝の発表）にある今日の最高・最低気温を引き継ぐ。
 """
 import datetime as dt
 import json
@@ -124,11 +126,23 @@ def find_area(series, code):
     raise KeyError(code)
 
 
+def old_days():
+    """いまの data.js の days（日付 → {high, low}）。17時発表で今日の気温を引き継ぐのに使う。"""
+    try:
+        txt = open(OUT, encoding='utf-8').read()
+    except OSError:
+        return {}
+    out = {}
+    for m in re.finditer(r'date: "(\d{4}-\d{2}-\d{2})".*?high: (null|-?\d+), low: (null|-?\d+)', txt):
+        out[m.group(1)] = {'high': num(m.group(2)), 'low': num(m.group(3))}
+    return out
+
+
 def build(data):
     short, week = data[0], data[1]
     rep = tdate(short['reportDatetime'])
     week_rep = week['reportDatetime']
-    start = rep.date() + dt.timedelta(days=1 if rep.hour >= 17 else 0)
+    start = rep.date()          # 2026-12-18〜 17時発表でも今日から（夜も「きょう・あした」を表示）
 
     # 短期予報：天気・風
     ts0 = short['timeSeries'][0]
@@ -168,9 +182,9 @@ def build(data):
         e['high'] = num(wt['tempsMax'][i]); e['low'] = num(wt['tempsMin'][i])
 
     days = []
-    for n in range(7):
+    for n in range(8):                  # 今日＋7日（夜は今日が残るので1日多めに）
         d = start + dt.timedelta(days=n)
-        if n < 2 and d in sw and d in pops:          # 短期予報の日
+        if n < 3 and d in sw and d in pops:          # 短期予報の日
             s, w, tp = sw[d], wk.get(d, {}), temps.get(d, {})
             c = str(s['code'])
             icon = ICON.get(c[0], 'cloud')
@@ -178,6 +192,11 @@ def build(data):
             low = tp.get('low') if tp.get('low') is not None else w.get('low')
             if d == rep.date():
                 low = tp.get('low')                   # 発表日の最低気温は出ないので null のまま
+                prev = old_days().get(d.isoformat(), {})
+                if high is None:
+                    high = prev.get('high')           # 17時発表：朝の発表の今日の最高気温を引き継ぐ
+                if low is None:
+                    low = prev.get('low')
             days.append(dict(date=d.isoformat(), weather=s['weather'], icon=icon, sub=sub_of(s['weather'], icon),
                              high=high, low=low, pop=pops[d], wind=s['wind']))
         elif d in wk and wk[d].get('code'):           # 週間予報の日
@@ -193,10 +212,12 @@ def build(data):
 
 
 def make_comment(days, rep):
-    first = days[0]
+    # 17時発表（夜）は、あしたの天気を中心にひとことを書く
+    k = 1 if rep.hour >= 17 and len(days) > 1 and days[0]['date'] == rep.date().isoformat() else 0
+    first = days[k]
     lab = 'きょう' if first['date'] == rep.date().isoformat() else 'あした'
     parts = []
-    text = ' '.join(d['weather'] for d in days[:2])
+    text = ' '.join(d['weather'] for d in days[k:k + 2])
     p = first['pop'] if isinstance(first['pop'], list) else [first['pop']]
     pv = [v for v in p if v is not None]
     mx = max(pv) if pv else 0
@@ -219,7 +240,7 @@ def make_comment(days, rep):
     if first.get('high') is not None and first['high'] <= 8:
         parts.append('寒くなるので暖かい服装でどうぞ。')
     # 週末の見通し（2日目以降の土日）
-    we = [d for d in days[1:] if dt.date.fromisoformat(d['date']).weekday() >= 5]
+    we = [d for d in days[k + 1:] if dt.date.fromisoformat(d['date']).weekday() >= 5]
     if we:
         def pmax(d):
             return max([v for v in d['pop'] if v is not None] or [0]) if isinstance(d['pop'], list) else (d['pop'] or 0)
@@ -248,10 +269,11 @@ def render(rep, week_rep, days, comment, now):
     return f'''/* AVIVA KANNAI VISION 天気予報 データ（横浜）
    気象庁（横浜地方気象台）の予報をもとに、毎日 5時・17時の発表後に GitHub Actions（tools/update_weather.py）が
    このファイルを作り直し、そのあと Claude が「ひとこと」を書き直して Claude 上のページにも反映します。
-   days：日付順。page は「今日以降の最初の日」を“きょう”、次を“あした”、残りを週間として表示します。
+   days：日付順（17時発表でも今日から）。page は「今日以降の最初の日」を“きょう”、次を“あした”、残りを週間として表示します。
    icon / sub：sun / cloud / rain / snow（sub は「時々・一時・のち」の天気。なければ空）
    pop：降水確率。短期予報の日は [0-6時, 6-12時, 12-18時, 18-24時]（過ぎた時間帯は null）、週間の日は数字1つ。
    high / low：横浜の最高・最低気温（不明なら null）
+   fmt: 2（夜も今日から）
    jma: {rep.isoformat()} / {week_rep} */
 window.KV_WEATHER = {{
   updated: {js(now.strftime('%Y-%m-%d %H:%M'))},
@@ -282,6 +304,8 @@ def main():
             data = json.load(r)
     rep, week_rep, days = build(data)
     old = current_marker()
+    if old and 'fmt: 2' not in open(OUT, encoding='utf-8').read():
+        old = None                                    # 書式が変わった（夜も今日から）ので一度作り直す
     new = (rep.isoformat(), week_rep)
     if old and '--force' not in sys.argv:
         if new == old:
