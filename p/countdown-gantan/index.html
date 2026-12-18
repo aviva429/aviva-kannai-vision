@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン | 元旦カウントダウン</title>
+<link rel="stylesheet" href="../../fonts.css">
+<style>
+/* 元旦カウントダウン（全画面 1920×1080）
+   流れ：ティザー動画（25秒）→ カウントダウン画面（35秒）→ くり返し
+   数える先：2027年1月1日 9:00（元旦の開店）。過ぎたら「元旦営業中」表示に変わる
+   確認用：URL末尾に ?now=2026-12-31T23:59:30 で、その時刻として表示 / ?scene=count でカウントダウン画面だけ */
+@font-face{font-family:'Barlow Condensed';src:url('./BarlowCondensed-ExtraBold.ttf') format('truetype');font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#000}
+
+/* 動画 */
+#movie{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+
+/* カウントダウン画面 */
+#count{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;
+  background:radial-gradient(ellipse 70% 60% at 50% 32%,#fff27a 0%,#ffe729 55%,#f7d600 100%)}
+#stage.show-count #count{opacity:1}
+#count .sweep{position:absolute;top:0;left:-60%;width:40%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg)}
+#stage.show-count .sweep{animation:sweep 5s 2.2s ease-in-out infinite}
+@keyframes sweep{0%{left:-60%}45%,100%{left:130%}}
+
+.logo{position:absolute;top:30px;left:50%;width:200px;transform:translateX(-50%)}
+.date{position:absolute;top:118px;left:50%;width:1500px;transform:translateX(-50%)}
+.band{position:absolute;left:0;right:0;top:470px;height:372px;background:#0b0b0d;
+  box-shadow:0 10px 0 #e60012 inset,0 -10px 0 #e60012 inset}
+.lead{position:absolute;top:40px;left:0;right:0;text-align:center;color:#ffe729;
+  font:900 54px/1 'KV Title','KV Title Full','KV Noto',sans-serif;letter-spacing:.08em}
+.lead em{font-style:normal;color:#fff}
+.nums{position:absolute;top:118px;left:0;right:0;display:flex;justify-content:center;align-items:baseline;gap:22px;color:#fff}
+.u{display:flex;align-items:baseline}
+.n{font:800 212px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.n.sec{color:#ff2a2a}
+.k{font:900 64px/1 'KV Title','KV Title Full','KV Noto',sans-serif;margin-left:8px;color:#ffe729}
+.k.sm{font-size:56px}
+.colon{font:800 150px/1 'Barlow Condensed',sans-serif;color:#555;transform:translateY(-18px)}
+.open{position:absolute;top:96px;left:0;right:0;text-align:center;color:#fff;display:none;
+  font:900 150px/1.2 'KV Title','KV Title Full','KV Noto',sans-serif;letter-spacing:.06em}
+.open b{color:#ff2a2a;font-weight:900}
+#count.after .nums,#count.after .lead{display:none}
+#count.after .open{display:block}
+.catch{position:absolute;top:878px;left:50%;width:1400px;transform:translateX(-50%)}
+
+/* 登場の動き（ゆっくりめ） */
+#stage.show-count .logo{animation:fade 1.2s .4s both}
+#stage.show-count .date{animation:drop 1.4s .6s cubic-bezier(.2,1.3,.4,1) both}
+#stage.show-count .band{animation:wipe 1.1s 1.4s cubic-bezier(.7,0,.2,1) both}
+#stage.show-count .lead,#stage.show-count .nums,#stage.show-count .open{animation:fade 1s 2.2s both}
+#stage.show-count .catch{animation:rise 1.2s 2.8s ease-out both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes drop{from{opacity:0;transform:translateX(-50%) scale(1.35)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes wipe{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rise{from{opacity:0;transform:translateX(-50%) translateY(40px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.n.sec.tick{animation:tick .5s ease-out}
+@keyframes tick{from{transform:scale(1.08)}to{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="movie" src="movie.mp4" muted playsinline preload="auto"></video>
+  <section id="count">
+    <div class="sweep"></div>
+    <img class="logo" src="../../logo.png" alt="AVIVA">
+    <img class="date" src="date.webp" alt="2027年1月1日 元日">
+    <div class="band">
+      <p class="lead">1月1日（金）<em>朝9:00</em> 元旦営業スタートまで</p>
+      <div class="nums">
+        <div class="u" id="du"><span class="n" id="d">--</span><span class="k">日</span></div>
+        <div class="u"><span class="n" id="h">--</span><span class="k sm">時間</span></div>
+        <div class="u"><span class="n" id="m">--</span><span class="k">分</span></div>
+        <div class="u"><span class="n sec" id="s">--</span><span class="k">秒</span></div>
+      </div>
+      <p class="open">本日 <b>元旦</b> 営業中！</p>
+    </div>
+    <img class="catch" src="catch.webp" alt="新たな挑戦が始まる—。">
+  </section>
+</div>
+<script>
+(function(){
+  var TARGET = Date.parse('2027-01-01T09:00:00+09:00');
+  var COUNT_SEC = 35;          // カウントダウン画面の長さ（秒）
+  var q = location.search;
+  var nowM = q.match(/[?&]now=([^&]+)/);
+  var offset = nowM ? Date.parse(decodeURIComponent(nowM[1]) + '+09:00') - Date.now() : 0;
+  var countOnly = /[?&]scene=count/.test(q);
+
+  var stage = document.getElementById('stage');
+  function fit(){
+    var s = Math.min(innerWidth/1920, innerHeight/1080);
+    stage.style.transform = 'translate(' + (innerWidth-1920*s)/2 + 'px,' + (innerHeight-1080*s)/2 + 'px) scale(' + s + ')';
+  }
+  addEventListener('resize', fit); fit();
+
+  // カウントダウン
+  var els = {d:document.getElementById('d'),h:document.getElementById('h'),m:document.getElementById('m'),s:document.getElementById('s')};
+  var box = document.getElementById('count');
+  function pad(v){ return v < 10 ? '0' + v : '' + v; }
+  function tick(){
+    var t = Math.ceil((TARGET - (Date.now() + offset)) / 1000);
+    if (t <= 0){ box.className = 'after'; return; }
+    box.className = '';
+    document.getElementById('du').style.display = t < 86400 ? 'none' : '';
+    var v = {d:Math.floor(t/86400), h:Math.floor(t/3600)%24, m:Math.floor(t/60)%60, s:t%60};
+    for (var k in v){
+      var txt = k === 'd' ? String(v[k]) : pad(v[k]);
+      if (els[k].textContent !== txt){
+        els[k].textContent = txt;
+        if (k === 's'){ els.s.classList.remove('tick'); void els.s.offsetWidth; els.s.classList.add('tick'); }
+      }
+    }
+  }
+  (function loop(){ tick(); setTimeout(loop, 1000 - ((Date.now() + offset) % 1000) + 5); })();
+
+  // 動画 → カウントダウン → くり返し
+  var video = document.getElementById('movie');
+  var timer = null;
+  function showCount(){
+    clearTimeout(timer);
+    stage.classList.remove('show-count'); void stage.offsetWidth;   // 登場の動きを毎回やり直す
+    stage.classList.add('show-count');
+    if (!countOnly) timer = setTimeout(playMovie, COUNT_SEC * 1000);
+  }
+  function playMovie(){
+    clearTimeout(timer);
+    try { video.currentTime = 0; } catch(e){}
+    var p = video.play();
+    if (p && p.catch) p.catch(function(){ showCount(); });   // 再生できないときはカウントダウンを出し続ける
+    stage.classList.remove('show-count');
+    timer = setTimeout(showCount, 30000);                     // 動画が止まったときの保険
+  }
+  video.addEventListener('ended', showCount);
+  video.addEventListener('error', showCount);
+  if (countOnly) showCount(); else playMovie();
+})();
+</script>
+</body>
+</html>
