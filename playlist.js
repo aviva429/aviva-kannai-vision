@@ -8,6 +8,7 @@
           中身が持ち時間より少ないときは、その分だけ早く次へ進む（途中で切ったり、同じものを繰り返したりしない）
    opening:true＝そのコンテンツのオープニング（赤いパネル＋ロゴ＋名前＋アビわん・約2.7秒）を切り替え画面に使う（2026-12-16〜）
    2026-12-18〜 血液型占いは時間帯で2種類：午前（〜11:59）は blood＝機種版（相性のいい機種）、12時以降は bloodpm＝普通の占い版（ラッキーアイテム・フード。順位は同じ）
+   2026-12-18〜 ニュースは右下の枠（p/news/mini.html）に固定したため、まとめ再生からは外した（設定 news は残してあるので order に戻せば復活）
    2026-12-16〜 構成：ニュース → 週末イベント → 神奈川ランキング → エンタメトレンド → 血液型占い（天気は右上の枠に常時表示）
    2026-12-16〜：分割レイアウトのメイン枠（1280×720）用の版（main.html／天気は mini.html）に切り替え。
    ビジョンは P2.5（約1200×675ドット）のため。1画面用の元の版（index.html）もそのまま残している */
@@ -24,7 +25,7 @@ window.KV_PLAYLIST = {
     countdown: { title: "新台導入カウントダウン", en: "COUNTDOWN", path: "p/countdown/index.html", sec: 30, color: "#E60012", until: "2026-12-28", on: false, keep: true }
   },
   order: [
-    { from: 0, to: 12, list: ["news", "events", "countdown", "kana", "ent", "blood"] },
-    { from: 12, to: 30, list: ["news", "events", "countdown", "kana", "ent", "bloodpm"] }
+    { from: 0, to: 12, list: ["events", "countdown", "kana", "ent", "blood"] },
+    { from: 12, to: 30, list: ["events", "countdown", "kana", "ent", "bloodpm"] }
   ]
 };
