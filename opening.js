@@ -43,12 +43,12 @@
     '#kvop .nx{position:absolute;left:24px;right:340px;top:370px;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;color:#fff}' +
     '#kvop .lb{font:900 24px/1 Montserrat,sans-serif;letter-spacing:4px}' +
     '#kvop .lb i{font-style:normal;display:inline-block;background:#fff;color:' + color + ';padding:7px 16px;border-radius:999px;letter-spacing:3px}' +
-    '#kvop .ti{font-family:"KV Noto","Noto Sans JP",sans-serif;font-weight:900;line-height:1.1;letter-spacing:3px;white-space:nowrap;text-shadow:0 6px 0 rgba(0,0,0,.18)}' +
+    '#kvop .ti{font-family:"KV Title","KV Title Full","KV Noto","Noto Sans JP",sans-serif;font-weight:900;line-height:1.1;letter-spacing:3px;white-space:nowrap;text-shadow:0 6px 0 rgba(0,0,0,.18)}' +
     '#kvop .ab{position:absolute;width:346px;height:460px;left:890px;top:280px;opacity:0;transform-origin:50% 100%}' +
     '#kvop .ab img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 20px rgba(0,0,0,.35))}';
   document.head.appendChild(css);
 
-  var L = title.length, fs = L > 9 ? 72 : L > 6 ? 86 : 100;
+  var L = title.length, fs = L > 11 ? 62 : L > 9 ? 72 : L > 6 ? 86 : 100;
   var op = document.createElement('div'); op.id = 'kvop';
   /* 1280×720 で作ってあるので、ほかの大きさのページ（640×360 など）では縮めて重ねる */
   var sc = (stage.clientWidth || 1280) / 1280;

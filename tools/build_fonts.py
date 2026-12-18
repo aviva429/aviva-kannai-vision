@@ -59,6 +59,25 @@ for w, src in SRC.items():
         subset.save_font(font, dst, opts)
         print(dst, os.path.getsize(dst) // 1024, 'KB')
 
+# 見出し（タイトル・日付）用：M PLUS 1 Black から同じ文字を抜き出す（2026-12-18）
+TSRC = 'fonts/MPLUS1-900.ttf'
+tcmap = TTFont(TSRC).getBestCmap()
+opts = subset.Options()
+opts.layout_features = ['*']
+opts.hinting = False
+opts.desubroutinize = True
+opts.name_IDs = ['*']
+opts.notdef_outline = True
+font = subset.load_font(TSRC, opts)
+sub = subset.Subsetter(opts)
+sub.populate(unicodes=[c for c in codes if c in tcmap])
+sub.subset(font)
+for flavor in ('woff2', 'woff'):
+    opts.flavor = flavor
+    dst = os.path.join(OUT, f'kv-title-900.{flavor}')
+    subset.save_font(font, dst, opts)
+    print(dst, os.path.getsize(dst) // 1024, 'KB')
+
 with open(stamp, 'w') as fh:
     fh.write(key + '\n')
 print('文字数', len(codes), '／ キー', key)

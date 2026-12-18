@@ -32,7 +32,7 @@ html.lite #lb{display:block;position:absolute;inset:0;z-index:5;opacity:0;visibi
 #lb .tx{position:absolute;left:150px;top:0;bottom:0;width:1060px;display:flex;flex-direction:column;justify-content:center}
 #lb .nx{display:flex;align-items:center;gap:22px;font-size:58px;font-weight:900;color:#fff;letter-spacing:6px;margin-bottom:34px}
 #lb .nx::before{content:"";width:14px;height:64px;background:#E60012}
-#lb .ti{font-weight:900;line-height:1.15;letter-spacing:6px;color:#fff;white-space:nowrap}
+#lb .ti{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;line-height:1.15;letter-spacing:6px;color:#fff;white-space:nowrap}
 #lb .ln{height:8px;width:180px;background:var(--lcat,#E60012);margin-top:40px}
 #lb img{position:absolute;right:130px;bottom:90px;height:800px;width:602px}
 /* 切り替え画面の動き（2026-12-16 長く見せるようにしたので、止まって見えないように）。transform / opacity のみ */
@@ -67,7 +67,7 @@ html.lite #lb.go img{animation:lbA .7s cubic-bezier(.3,1.5,.5,1) .15s both,lbH .
 #nxt{position:absolute;left:40px;right:520px;top:560px;display:flex;flex-direction:column;align-items:center;gap:18px;opacity:0}
 #nxt .lb{display:flex;align-items:center;gap:18px;font:900 34px/1 'Montserrat',sans-serif;letter-spacing:6px}
 #nxt .lb i{font-style:normal;background:#fff;color:var(--cat);padding:10px 24px;border-radius:999px;letter-spacing:4px}
-#nxt .ti{font-size:150px;font-weight:900;line-height:1.1;letter-spacing:4px;white-space:nowrap;text-shadow:0 8px 0 rgba(0,0,0,.18)}
+#nxt .ti{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-size:150px;font-weight:900;line-height:1.1;letter-spacing:4px;white-space:nowrap;text-shadow:0 8px 0 rgba(0,0,0,.18)}
 #ab{position:absolute;width:520px;height:690px;left:1330px;top:420px;opacity:0;transform-origin:50% 100%}
 #ab img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 20px 30px rgba(0,0,0,.35))}
 #sp{position:absolute;inset:0;pointer-events:none}
@@ -125,7 +125,7 @@ const OUT = 'cubic-bezier(.2,.8,.2,1)', INOUT = 'cubic-bezier(.7,0,.3,1)', BACK 
 function setLabels(it){
   st.style.setProperty('--cat', it.color || '#E60012');
   $('nTi').textContent = it.title; $('nEn').textContent = it.en || '';
-  const L = it.title.length; $('nTi').style.fontSize = (L > 9 ? 108 : L > 6 ? 128 : 150) + 'px';
+  const L = it.title.length; $('nTi').style.fontSize = (L > 11 ? 96 : L > 9 ? 108 : L > 6 ? 128 : 150) + 'px';
 }
 function sparkle(){
   const sp = $('sp'); sp.innerHTML = '';

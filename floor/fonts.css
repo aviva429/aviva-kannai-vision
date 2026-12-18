@@ -11,3 +11,8 @@
 @font-face{font-family:'Noto Sans JP';font-weight:800 900;font-style:normal;font-display:swap;src:url(../fonts/NotoSansJP-900.woff) format('woff')}
 @font-face{font-family:'Montserrat';font-weight:400 700;font-style:normal;font-display:block;src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Montserrat';font-weight:800 900;font-style:normal;font-display:block;src:url(fonts/montserrat-latin-900-normal.woff2) format('woff2')}
+
+/* KV Title … タイトル・日付用の見出しフォント（M PLUS 1 Black・SIL Open Font License）。Noto だと機械的に見えるとの指摘で変更（2026-12-18）
+   ページで使う文字だけの軽量版（tools/build_fonts.py で自動生成）。無い文字が出たときだけ元のフォントを読む */
+@font-face{font-family:'KV Title';font-weight:100 900;font-style:normal;font-display:block;src:url(../fonts/kv/kv-title-900.woff2) format('woff2'),url(../fonts/kv/kv-title-900.woff) format('woff')}
+@font-face{font-family:'KV Title Full';font-weight:100 900;font-style:normal;font-display:swap;src:url(../fonts/MPLUS1-900.ttf) format('truetype')}
