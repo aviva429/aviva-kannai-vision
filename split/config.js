@@ -38,6 +38,6 @@ window.KV_SPLIT = {
     base: 'https://aviva429.github.io/aviva-kannai-vision/',
     main:    'index.html?lite=1',            // メイン（まとめ再生）
     weather: 'p/weather/mini.html',          // 右上（天気予報・右上枠専用版）
-    floor:   'floor/mini.html'               // 右下（フロア案内・右下枠専用版）
+    floor:   'p/news/mini.html'              // 右下（ニュース・右下枠専用版）※2026-12-18〜 右下はニュースに固定。フロア案内に戻すときは 'floor/mini.html'
   }
 };

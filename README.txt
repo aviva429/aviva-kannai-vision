@@ -30,7 +30,7 @@ playlist.js       … 番組の順番と表示秒数（時間帯ごと）
 fonts.css, fonts/ … 同梱フォント（Noto Sans JP / Montserrat）
 logo.png, abiwan.png
 p/weather/  天気予報      … data.js を差し替えると内容が変わる
-p/news/     ニュース      … data.js
+p/news/     ニュース      … data.js（main.html＝メイン枠用、mini.html＝右下枠用 640×360。2026-12-18〜 右下はニュースに固定）
 p/events/   週末イベント  … data.js
 p/ent/      エンタメトレンド … data.js
 p/kana/     神奈川ランキング … data.js

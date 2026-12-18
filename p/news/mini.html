@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン ニュース（右下枠 640×360）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<style>
+/* 分割レイアウトの右下枠（640×360）専用のニュース（2026-12-18〜 右下はニュースに固定）。
+   1280×720 版を縮めると文字が読めないため、ジャンル・見出し・出典だけを1件ずつ大きく出す（本文は出さない）。
+   データは同じフォルダの data.js（main.html・index.html と共通、朝・夕方に更新）。1件10秒で切り替え */
+html,body{margin:0;height:100%;background:#16171c;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:640px;height:360px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29;--c:#E60012}
+/* 右下枠（小さい枠）で表示するときだけ、メイン枠・右上との境目に黒い区切り線を入れる */
+html.framed #stage{border-left:6px solid #16171c;border-top:3px solid #16171c}
+#hd{position:absolute;left:20px;right:18px;top:12px;height:46px;display:flex;align-items:center;justify-content:space-between}
+#hd h1{margin:0;font-size:34px;font-weight:900;line-height:1;letter-spacing:1px;white-space:nowrap}
+#hd h1 span{color:#E60012}
+#date{font-size:24px;font-weight:900;color:#4A4F5C;white-space:nowrap}
+#rule{position:absolute;left:20px;right:18px;top:64px;height:4px;border-radius:2px;background:var(--c);transition:background .4s}
+#card{position:absolute;left:20px;right:18px;top:80px;bottom:16px;border-radius:16px;background:#F3F4F7;overflow:hidden;
+  display:flex;flex-direction:column;padding:14px 18px 0 28px}
+#card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--c);transition:background .4s}
+.pill{align-self:flex-start;background:var(--c);color:#fff;font-size:24px;font-weight:900;line-height:1;padding:6px 18px 7px;border-radius:999px;white-space:nowrap}
+#ttl{margin:12px 0 0;font-size:40px;font-weight:900;line-height:1.22;letter-spacing:.5px}
+#src{margin-top:auto;padding:6px 0 14px;font-size:20px;font-weight:700;color:#5A5F6C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 切り替えの動き（transform / opacity のみ・軽め） */
+#card.go>*{animation:in .5s cubic-bezier(.2,.8,.3,1) both}
+#card.go>*:nth-child(2){animation-delay:.12s}#card.go>*:nth-child(3){animation-delay:.24s}
+@keyframes in{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+#pbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(0,0,0,.06);overflow:hidden}
+#pbar i{position:absolute;inset:0;background:var(--c);transform-origin:0 50%;transform:scaleX(0)}
+#empty{position:absolute;left:0;right:0;top:80px;bottom:16px;display:none;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#5A5F6C}
+/* 夜（横浜の日の入り後〜日の出前）は黒基調。URL末尾 #night / #day で確認用に固定 */
+html.night #stage{background:#0D0F16;color:#EEF0F5}
+html.night #date,html.night #src{color:#AEB4C2}
+html.night #card{background:#1A1D29}
+html.night #pbar{background:rgba(255,255,255,.08)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* タイトル・日付は見出し用フォント（M PLUS 1 Black） */
+h1,h1 *,#date{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif!important}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="hd"><h1>きょうの<span>ニュース</span></h1><span id="date"></span></div>
+ <div id="rule"></div>
+ <div id="card"><div class="pill" id="pill"></div><h2 id="ttl"></h2><div id="src"></div><div id="pbar"><i></i></div></div>
+ <div id="empty">ニュースを読み込んでいます</div>
+</div></div>
+<script src="../../opening.js?v=20261218a" data-title="ニュース" data-en="NEWS" data-color="#1F4E9C" data-big="1"></script>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+(function(){
+var D = window.KV_NEWS || {items:[]};
+var COL = {sports:'#2F5BEA',weather:'#0096D6',local:'#E60012',topic:'#8A3FD1',economy:'#1E8A4C',culture:'#F08A00'};
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+var WD = ['日','月','火','水','木','金','土'];
+var DUR = 10000, list = [], idx = 0, timer = null;   /* 1件10秒（見出しだけなので短め） */
+function jst(){ return new Date(Date.now() + 9*3600e3); }
+function build(){
+  list = (D.items||[]).filter(function(n){ return n && n.headline; });
+  var j = jst();
+  $('date').textContent = (j.getUTCMonth()+1)+'/'+j.getUTCDate()+'（'+WD[j.getUTCDay()]+'）';
+  if (!list.length){ $('card').style.display='none'; $('empty').style.display='flex'; return; }
+  idx = 0; show();
+}
+function show(){
+  var n = list[idx], c = COL[n.cat] || '#E60012';
+  $('stage').style.setProperty('--c', c);
+  $('pill').textContent = n.catLabel || 'ニュース';
+  var parts = n.headline.split('　'), L = Math.max.apply(null, parts.map(function(t){ return t.length; }));
+  $('ttl').innerHTML = parts.map(esc).join('<br>');
+  /* 1行に入る大きさ（幅約560px）。3行になるときは少し小さく */
+  var fs = L > 15 ? 34 : L > 13 ? 38 : L > 11 ? 44 : 48;
+  if (parts.length >= 3) fs = Math.min(fs, 40);
+  $('ttl').style.fontSize = fs + 'px';
+  $('src').textContent = [n.date || '', n.source ? '出典：'+n.source : ''].filter(Boolean).join('　');
+  var card = $('card'); card.classList.remove('go'); void card.offsetWidth; card.classList.add('go');
+  var pb = $('pbar').firstChild; pb.style.transition = 'none'; pb.style.transform = 'scaleX(0)'; void pb.offsetWidth;
+  pb.style.transition = 'transform ' + DUR + 'ms linear'; pb.style.transform = 'scaleX(1)';
+  clearTimeout(timer);
+  timer = setTimeout(function(){ idx = (idx+1) % list.length; show(); }, DUR);
+}
+/* 夜用デザイン（各コンテンツと同じ計算：横浜の日の出・日の入り） */
+function sun(){var j=jst(),y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ var g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ var de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ var ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ var rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode(); setInterval(mode,60000); addEventListener('hashchange',mode);
+/* 区切り線：枠の幅が1000px未満（右上・右下の枠）なら出す。URL に frame=1 / frame=0 で固定 */
+function frame(){ var m=location.search.match(/[?&]frame=([01])/), w=document.documentElement.clientWidth||innerWidth;
+  document.documentElement.classList.toggle('framed', m ? m[1]==='1' : w < 1000); }
+frame(); addEventListener('resize', frame); setInterval(frame, 5000);
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/640,h/360)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+setTimeout(function(){ location.reload(); }, 30*60*1000);   /* 朝・夕の更新を拾うため30分ごとに読み込み直す */
+(window.KV_AFTER_OPEN||function(f){f();})(build);
+})();
+</script>
+</body>
+</html>
