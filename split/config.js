@@ -15,7 +15,15 @@ window.KV_SPLIT = {
        false … 表示しない
        ※ URL の末尾に ?clock=1 / ?clock=0 を付けると、この設定より優先されます */
     clock: true,
-    clockDate: true            // 時計の上に日付（例 12/11（金））も出す
+    clockDate: true,           // 時計の左に日付（例 12/18 と曜日の丸）も出す
+
+    /* 季節の飾り（黒い部分にうっすら小さな絵柄。2026-12-18〜）
+       'auto' … 日付で自動（お正月＝梅 → 冬＝雪 → 梅 → 桜 → 若葉 → 雨 → 花火 → いちょう → 雪）
+       'off'  … 出さない　／　'snow' 'ume' 'sakura' 'wakaba' 'rain' 'hanabi' 'ichou' … その絵柄に固定
+       seasonFrom … この日から出す（年内は元日のアピールを優先するため、2027-01-01 から）
+       ※ URL の末尾に ?season=sakura などを付けると、確認用にその絵柄で表示できます */
+    season: 'auto',
+    seasonFrom: '2027-01-01'
   },
 
   /* ---------- 文字放送（ticker.html） ---------- */
