@@ -13,7 +13,10 @@
    確認用：URL末尾に ?now=2026-12-31T23:59:30 で、その時刻として表示 / ?scene=count でカウントダウン画面だけ
    軽量版：?lite=1 … 光のスイープ・秒の拡大・背景グラデーションを止める（動画と登場の動きはそのまま）
    動画は 5.8Mbps・19MB → 2.5Mbps以下・4.4MB（音声なし）に再圧縮。見た目の差なし（2026-12-18） */
-@font-face{font-family:'Barlow Condensed';src:url('./barlow-num.woff') format('woff');font-weight:800}  /* 数字だけの軽量版（8KB） */
+/* 数字：Anton（キービジュアルの「2027」に近い太い縦長書体）／黒帯の文字：Zen Old Mincho Black（キャッチ「新たな挑戦が始まる—。」と同じ明朝系）
+   どちらも使う文字だけの軽量版を同梱（SIL Open Font License・OFL-*.txt）。2026-12-18 */
+@font-face{font-family:'CD Num';src:url('./anton-num.woff2') format('woff2'),url('./anton-num.woff') format('woff');font-display:block}
+@font-face{font-family:'CD Mincho';src:url('./zenold-cd.woff2') format('woff2'),url('./zenold-cd.woff') format('woff');font-display:block}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#000}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#000}
@@ -35,17 +38,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .band{position:absolute;left:0;right:0;top:470px;height:372px;background:#0b0b0d;
   box-shadow:0 10px 0 #e60012 inset,0 -10px 0 #e60012 inset}
 .lead{position:absolute;top:40px;left:0;right:0;text-align:center;color:#ffe729;
-  font:900 54px/1 'KV Title','KV Title Full','KV Noto',sans-serif;letter-spacing:.08em}
+  font:400 58px/1 'CD Mincho',serif;letter-spacing:.08em}
 .lead em{font-style:normal;color:#fff}
-.nums{position:absolute;top:118px;left:0;right:0;display:flex;justify-content:center;align-items:baseline;gap:22px;color:#fff}
+.nums{position:absolute;top:122px;left:0;right:0;display:flex;justify-content:center;align-items:baseline;gap:34px;color:#fff}
 .u{display:flex;align-items:baseline}
-.n{font:800 212px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.n.sec{color:#ff2a2a}
-.k{font:900 64px/1 'KV Title','KV Title Full','KV Noto',sans-serif;margin-left:8px;color:#ffe729}
-.k.sm{font-size:56px}
-.colon{font:800 150px/1 'Barlow Condensed',sans-serif;color:#555;transform:translateY(-18px)}
+.n{font:400 216px/1 'CD Num',sans-serif;letter-spacing:.02em;color:#fff;
+  background:linear-gradient(#fff 0%,#fff 46%,#c4c4c4 54%,#f2f2f2 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.n.sec{background-image:linear-gradient(#ff7060 0%,#ff2a2a 46%,#c40000 54%,#ff3a2a 100%)}
+.k{font:400 68px/1 'CD Mincho',serif;margin-left:10px;color:#ffe729}
+.k.sm{font-size:60px}
 .open{position:absolute;top:96px;left:0;right:0;text-align:center;color:#fff;display:none;
-  font:900 150px/1.2 'KV Title','KV Title Full','KV Noto',sans-serif;letter-spacing:.06em}
+  font:400 150px/1.2 'CD Mincho',serif;letter-spacing:.06em}
 .open b{color:#ff2a2a;font-weight:900}
 #count.after .nums,#count.after .lead{display:none}
 #count.after .open{display:block}
