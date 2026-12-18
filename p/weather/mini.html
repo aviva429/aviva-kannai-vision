@@ -30,6 +30,13 @@ html.framed #stage{border-left:6px solid #16171c;border-bottom:3px solid #16171c
 .lab b{background:#1A1D29;color:#fff;font-size:24px;font-weight:900;padding:2px 14px;border-radius:999px}
 .today .lab b{background:#E60012}
 .lab span{font-size:24px;font-weight:900}
+/* 2026-12-18〜「きょう」「あした」を主役に大きく、日付は小さく添えて、曜日は丸（土＝青・日＝赤）。ニュースの日付とそろえる */
+.lab{gap:8px}
+.lab b{font-size:30px!important;padding:3px 16px 4px!important;line-height:1.1}
+.lab .dt{font:900 20px/1 'Montserrat','KV Noto',sans-serif;color:#5A5F6C;margin-left:2px}
+.lab .wd{font-style:normal;width:30px;height:30px;border-radius:50%;background:#1A1D29;color:#fff;font-size:18px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.lab .wd.sat{background:#1F6FD8}.lab .wd.sun{background:#E60012}
+html.night .lab .dt{color:#AEB4C2}html.night .lab .wd{background:#3A3F52}html.night .lab .wd.sat{background:#1F6FD8}html.night .lab .wd.sun{background:#E60012}
 .ico{display:flex;align-items:center;justify-content:center}
 .ico svg{width:96px;height:96px;display:block}
 .tmp{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
@@ -88,7 +95,7 @@ function icon(main, sub){
   else if (sub==='rain') s = '<circle cx="162" cy="158" r="34" fill="#E6F0FD"/>'+RAIN(166,140,0.6);
   else if (sub==='snow') s = '<circle cx="162" cy="158" r="34" fill="#EEF4FD"/>'+SNOW(162,140,0.55);
   if (main==='sun' && sub==='cloud') { g = SUN(84,82,46) + CLOUD(120,128,0.8,'#fff'); s=''; }
-  if (main==='cloud' && sub==='sun') { g = SUN(136,64,34) + CLOUD(92,106,1.0,'#fff'); s=''; }
+  if (main==='cloud' && sub==='sun') { g = SUN(136,64,34) + CLOUD(108,108,0.9,'#fff'); s=''; }   /* 2026-12-18 雲の左端が欠けないよう少し右へ */
   return '<svg viewBox="0 0 200 200">'+g+s+'</svg>';
 }
 function jstToday(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
@@ -106,7 +113,7 @@ function popOf(day){
 function shortWx(w){ var t = String(w||'').trim().split(/\s+/), s = t[0]||''; if (t[2] && /^(時々|のち|一時)$/.test(t[1])) s += t[1]+t[2]; return s; }
 function card(el, day, label){
   var k = md(day.date), p = popOf(day);
-  el.innerHTML = '<div class="lab"><b>'+label+'</b><span>'+k.txt+'</span></div>'
+  el.innerHTML = '<div class="lab"><b>'+label+'</b><span class="dt">'+k.m+'/'+k.d+'</span><i class="wd'+(k.w===6?' sat':k.w===0?' sun':'')+'">'+WD[k.w]+'</i></div>'
     + '<div class="ico">'+icon(day.icon, day.sub)+'</div>'
     + '<div class="tmp">'+(day.high!=null?'<div class="hi"><i>最高</i>'+num(day.high)+'</div>':'')
     + (day.low!=null?'<div class="lo"><i>最低</i>'+num(day.low)+'</div>':'')

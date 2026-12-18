@@ -19,17 +19,34 @@ html.framed #stage{border-left:6px solid #16171c;border-top:3px solid #16171c}
 #hd{position:absolute;left:20px;right:18px;top:12px;height:46px;display:flex;align-items:center;justify-content:space-between}
 #hd h1{margin:0;font-size:34px;font-weight:900;line-height:1;letter-spacing:1px;white-space:nowrap}
 #hd h1 span{color:#E60012}
-#date{font-size:24px;font-weight:900;color:#4A4F5C;white-space:nowrap}
-#rule{position:absolute;left:20px;right:18px;top:64px;height:4px;border-radius:2px;background:var(--c);transition:background .4s}
+/* 日付（2026-12-18〜）：右上に日めくり（赤い帯に月・大きな日・曜日の丸）と、その左に暦のひとこと */
+#dt{position:absolute;right:18px;top:6px;display:flex;align-items:center;gap:8px}
+#koyomi{font-size:20px;font-weight:900;color:#4A4F5C;white-space:nowrap;background:#F3F4F7;border-radius:999px;padding:5px 14px}
+#koyomi b{color:#E60012;margin-left:4px}
+#koyomi:empty{display:none}
+#wd{width:40px;height:40px;border-radius:50%;background:#1A1D29;color:#fff;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+#wd.sat{background:#1F6FD8}#wd.sun{background:#E60012}
+#mekuri{position:relative;width:76px;height:70px;border-radius:8px;background:#fff;box-shadow:0 0 0 2px #1A1D29;overflow:hidden;flex:none;text-align:center}
+#mekuri .m{height:24px;background:#E60012;color:#fff;font-size:20px;font-weight:900;line-height:24px}
+#mekuri .d{font:900 42px/46px 'Montserrat',sans-serif;color:#1A1D29;letter-spacing:-1px}
+#mekuri::after{content:"";position:absolute;right:0;bottom:0;width:14px;height:14px;background:linear-gradient(135deg,#fff 50%,#C9CDD6 50%)}
+html.night #koyomi{background:#1A1D29;color:#AEB4C2}
+html.night #wd{background:#3A3F52}html.night #wd.sat{background:#1F6FD8}html.night #wd.sun{background:#E60012}
+#rule{position:absolute;left:20px;right:110px;top:64px;height:4px;border-radius:2px;background:var(--c);transition:background .4s}
 #card{position:absolute;left:20px;right:18px;top:80px;bottom:16px;border-radius:16px;background:#F3F4F7;overflow:hidden;
   display:flex;flex-direction:column;padding:14px 18px 0 28px}
 #card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--c);transition:background .4s}
-.pill{align-self:flex-start;background:var(--c);color:#fff;font-size:24px;font-weight:900;line-height:1;padding:6px 18px 7px;border-radius:999px;white-space:nowrap}
-#ttl{margin:12px 0 0;font-size:40px;font-weight:900;line-height:1.22;letter-spacing:.5px}
-#src{margin-top:auto;padding:6px 0 14px;font-size:20px;font-weight:700;color:#5A5F6C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{align-self:flex-start;flex:none;background:var(--c);color:#fff;font-size:22px;font-weight:900;line-height:1;padding:5px 16px 6px;border-radius:999px;white-space:nowrap}
+#ttl{margin:10px 0 0;font-size:32px;font-weight:900;line-height:1.2;letter-spacing:.5px;flex:none}
+/* 本文（2026-12-18 右下でも本文を出す）。入る行数だけ出して、はみ出す分は「…」 */
+#bd{margin:10px 0 0;font-size:22px;font-weight:700;line-height:1.42;color:#2A2E3A;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}
+html.night #bd{color:#DDE1EA}
+/* ジャンル名と出典を1行に（本文の行を確保するため） */
+#top{display:flex;align-items:center;gap:12px;min-width:0;flex:none}
+#src{flex:1 1 auto;min-width:0;text-align:right;font-size:19px;font-weight:700;color:#5A5F6C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 切り替えの動き（transform / opacity のみ・軽め） */
 #card.go>*{animation:in .5s cubic-bezier(.2,.8,.3,1) both}
-#card.go>*:nth-child(2){animation-delay:.12s}#card.go>*:nth-child(3){animation-delay:.24s}
+#card.go>*:nth-child(2){animation-delay:.12s}#card.go>*:nth-child(3){animation-delay:.24s}#card.go>*:nth-child(4){animation-delay:.36s}
 @keyframes in{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 #pbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(0,0,0,.06);overflow:hidden}
 #pbar i{position:absolute;inset:0;background:var(--c);transform-origin:0 50%;transform:scaleX(0)}
@@ -41,7 +58,7 @@ html.night #card{background:#1A1D29}
 html.night #pbar{background:rgba(255,255,255,.08)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* タイトル・日付は見出し用フォント（M PLUS 1 Black） */
-h1,h1 *,#date{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif!important}
+h1,h1 *,#date,#mm,#wd,#koyomi{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif!important}
 /* 日付は大きく・太く・濃く（2026-12-18） */
 #date{font-size:30px!important;color:#1A1D29!important}
 html.night #date{color:#EEF0F5!important}
@@ -49,11 +66,13 @@ html.night #date{color:#EEF0F5!important}
 </head>
 <body>
 <div id="wrap"><div id="stage">
- <div id="hd"><h1>きょうの<span>ニュース</span></h1><span id="date"></span></div>
+ <div id="hd"><h1>きょうの<span>ニュース</span></h1></div>
+ <div id="dt"><span id="koyomi"></span><span id="wd"></span><div id="mekuri"><div class="m" id="mm"></div><div class="d" id="dd"></div></div></div>
  <div id="rule"></div>
- <div id="card"><div class="pill" id="pill"></div><h2 id="ttl"></h2><div id="src"></div><div id="pbar"><i></i></div></div>
+ <div id="card"><div id="top"><div class="pill" id="pill"></div><div id="src"></div></div><h2 id="ttl"></h2><p id="bd"></p><div id="pbar"><i></i></div></div>
  <div id="empty">ニュースを読み込んでいます</div>
 </div></div>
+<script src="../../koyomi.js?v=20261218"></script>
 <script src="../../opening.js?v=20261218a" data-title="ニュース" data-en="NEWS" data-color="#1F4E9C" data-big="1"></script>
 <script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script>
@@ -68,7 +87,9 @@ function jst(){ return new Date(Date.now() + 9*3600e3); }
 function build(){
   list = (D.items||[]).filter(function(n){ return n && n.headline; });
   var j = jst();
-  $('date').textContent = (j.getUTCMonth()+1)+'/'+j.getUTCDate()+'（'+WD[j.getUTCDay()]+'）';
+  $('mm').textContent = (j.getUTCMonth()+1) + '月'; $('dd').textContent = j.getUTCDate();
+  var w = j.getUTCDay(); $('wd').textContent = WD[w]; $('wd').className = w === 6 ? 'sat' : w === 0 ? 'sun' : '';
+  $('koyomi').innerHTML = window.KV_KOYOMI ? KV_KOYOMI.text(45) : '';
   if (!list.length){ $('card').style.display='none'; $('empty').style.display='flex'; return; }
   idx = 0; show();
 }
@@ -76,12 +97,14 @@ function show(){
   var n = list[idx], c = COL[n.cat] || '#E60012';
   $('stage').style.setProperty('--c', c);
   $('pill').textContent = n.catLabel || 'ニュース';
-  var parts = n.headline.split('　'), L = Math.max.apply(null, parts.map(function(t){ return t.length; }));
+  var parts = n.headline.split('　');
+  /* 見出しは2行まで（3つに分かれているときは、短い2つを1行にまとめる） */
+  while (parts.length > 2){ var k = parts[0].length + parts[1].length <= parts[1].length + parts[2].length ? 0 : 1; parts.splice(k, 2, parts[k] + ' ' + parts[k+1]); }
+  var L = Math.max.apply(null, parts.map(function(t){ return t.length; }));
   $('ttl').innerHTML = parts.map(esc).join('<br>');
   /* 1行に入る大きさ（幅約560px）。3行になるときは少し小さく */
-  var fs = L > 15 ? 34 : L > 13 ? 38 : L > 11 ? 44 : 48;
-  if (parts.length >= 3) fs = Math.min(fs, 40);
-  $('ttl').style.fontSize = fs + 'px';
+  $('ttl').style.fontSize = (L > 17 ? 28 : L > 15 ? 30 : 32) + 'px';   /* 1行に入る大きさ（幅約560px） */
+  $('bd').textContent = n.body || '';
   $('src').textContent = [n.date || '', n.source ? '出典：'+n.source : ''].filter(Boolean).join('　');
   var card = $('card'); card.classList.remove('go'); void card.offsetWidth; card.classList.add('go');
   var pb = $('pbar').firstChild; pb.style.transition = 'none'; pb.style.transform = 'scaleX(0)'; void pb.offsetWidth;
