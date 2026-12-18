@@ -45,15 +45,18 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 html.clock-on .clock{display:flex}
 html.clock-on .panel{left:1500px;width:600px}
 
-/* 2026-12-18〜 日付を大きく、時刻と横並びに（12/18 ㊎ 14:29）。曜日はニュース・天気と同じ丸（土＝青・日＝赤） */
-.clock{flex-direction:row!important;width:auto!important;right:46px!important;gap:0;align-items:center}
-.clock .dd{display:flex;flex-direction:column;align-items:center;gap:8px;margin-right:26px}
-.clock .d{font:900 54px/1 'KVS Mont','Montserrat',sans-serif!important;letter-spacing:0!important;margin:0!important;opacity:1!important;text-shadow:0 3px 0 rgba(0,0,0,.18)}
-.clock .w{width:50px;height:50px;border-radius:50%;background:#fff;color:#E60012;font-weight:900;font-size:32px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+/* 2026-12-18〜 日付を大きく、時刻と横並びに（12/18 ㊎ 14:29）。曜日はニュース・天気と同じ丸（土＝青・日＝赤）
+   16時修正：見出しの文字間を詰めて右側を広げ、日付と曜日を1行にして時刻と下端をそろえた */
+.title{letter-spacing:0!important;margin-left:44px!important}
+html.clock-on .vl{display:none}   /* 時計ありのときは、赤いパネルの飾り線が見出しとの区切りになるので縦線は出さない */
+.clock{flex-direction:row!important;width:auto!important;right:40px!important;gap:0;align-items:center}
+.clock .dd{display:flex;flex-direction:row;align-items:center;gap:10px;margin-right:22px;padding-top:14px}
+.clock .d{font:900 66px/1 'KVS Mont','Montserrat',sans-serif!important;letter-spacing:-1px!important;margin:0!important;opacity:1!important;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.clock .w{width:60px;height:60px;border-radius:50%;background:#fff;color:#E60012;font-weight:900;font-size:38px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .clock .w.sat{color:#1F6FD8}
-.clock .t{font-size:104px!important}
+.clock .t{font-size:110px!important}
 .nodate .clock .dd{display:none}
-html.clock-on .panel{left:1318px;width:740px}
+html.clock-on .panel{left:1200px;width:860px}
 /* 赤いパネルが左へ広がる分、見出しの右の赤い線はパネルの飾り線と重ならない位置に（線は残す） */
 
 /* 季節の飾り（2026-12-18〜。config.js の season で切替。年内はなし、2027/1/1から控えめに）
@@ -99,7 +102,7 @@ html.clock-on .panel{left:1318px;width:740px}
   /* 日付ごとの季節（月日 MMDD がこの値以上のうち最後のもの） */
   var SEASONS = [[101,'ume'],[108,'snow'],[201,'ume'],[316,'sakura'],[421,'wakaba'],[606,'rain'],[716,'hanabi'],[901,'ichou'],[1201,'snow']];
   /* 置き場所（黒い部分のすき間。x, y, 大きさ, 濃さ）。見出しの文字には重ねない */
-  var SPOTS = [[1232,14,34,.55],[1296,118,28,.4],[1190,128,22,.3],[372,10,26,.3],[700,140,24,.28],[1020,8,24,.3],[1110,144,26,.35]];
+  var SPOTS = [[1150,10,30,.5],[1090,144,24,.35],[372,10,26,.3],[700,144,22,.28],[1010,8,24,.3],[880,146,22,.3],[560,6,22,.28]];
   var seasonCfg = 'off', seasonNow = '';
   function season(){
     var j = KV.jst(), want = '';
