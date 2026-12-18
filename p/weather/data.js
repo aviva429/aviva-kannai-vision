@@ -5,19 +5,19 @@
    icon / sub：sun / cloud / rain / snow（sub は「時々・一時・のち」の天気。なければ空）
    pop：降水確率。短期予報の日は [0-6時, 6-12時, 12-18時, 18-24時]（過ぎた時間帯は null）、週間の日は数字1つ。
    high / low：横浜の最高・最低気温（不明なら null）
-   jma: 2026-12-18T05:00:00+09:00 / 2026-12-17T17:00:00+09:00 */
+   jma: 2026-12-18T17:00:00+09:00 / 2026-12-18T17:00:00+09:00 */
 window.KV_WEATHER = {
-  updated: "2026-12-18 05:44",
-  issued: "12/18 5時 横浜地方気象台発表",
+  updated: "2026-12-18 17:49",
+  issued: "12/18 17時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "きょうは晴れて日中16℃と暖かめ。あすはくもり、日曜は雨で一気に冷え込みそうです。週末は傘と上着をお忘れなく。",
+  comment: "あしたは雨の心配は少なそうです。週末は雨の予報です。",
   days: [
-    { date: "2026-12-18", weather: "晴れ 朝晩くもり 所により 昼前まで霧", icon: "sun", sub: "cloud", high: 16, low: null, pop: [null, 0, 0, 0], wind: "北の風 日中 東の風" },
-    { date: "2026-12-19", weather: "くもり 明け方まで晴れ", icon: "cloud", sub: "sun", high: 15, low: 9, pop: [0, 0, 0, 0], wind: "北の風" },
-    { date: "2026-12-20", weather: "くもり 時々 雨", icon: "cloud", sub: "rain", high: 10, low: 4, pop: 60 },
-    { date: "2026-12-21", weather: "くもり 一時 雨", icon: "cloud", sub: "rain", high: 8, low: 4, pop: 50 },
-    { date: "2026-12-22", weather: "くもり", icon: "cloud", sub: "", high: 11, low: 5, pop: 40 },
-    { date: "2026-12-23", weather: "くもり 時々 晴れ", icon: "cloud", sub: "sun", high: 11, low: 5, pop: 30 },
-    { date: "2026-12-24", weather: "くもり", icon: "cloud", sub: "", high: 13, low: 5, pop: 40 }
+    { date: "2026-12-19", weather: "くもり 昼過ぎまで 時々 晴れ", icon: "cloud", sub: "sun", high: 15, low: 9, pop: [0, 0, 0, 0], wind: "北の風" },
+    { date: "2026-12-20", weather: "くもり のち 雨か雪", icon: "cloud", sub: "rain", high: 11, low: 3, pop: 80 },
+    { date: "2026-12-21", weather: "くもり 一時 雪か雨", icon: "cloud", sub: "snow", high: 8, low: 1, pop: 60 },
+    { date: "2026-12-22", weather: "くもり", icon: "cloud", sub: "", high: 10, low: 3, pop: 40 },
+    { date: "2026-12-23", weather: "くもり", icon: "cloud", sub: "", high: 13, low: 4, pop: 40 },
+    { date: "2026-12-24", weather: "くもり", icon: "cloud", sub: "", high: 11, low: 5, pop: 40 },
+    { date: "2026-12-25", weather: "くもり 一時 雨", icon: "cloud", sub: "rain", high: 11, low: 6, pop: 50 }
   ]
 };
