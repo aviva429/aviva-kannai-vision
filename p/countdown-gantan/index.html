@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>関内アビバビジョン | 元旦カウントダウン</title>
+<script>if(/[?&]lite=1(&|$)/.test(location.search))document.documentElement.className+=' lite';</script>
 <link rel="stylesheet" href="../../fonts.css">
 <style>
 /* 元旦カウントダウン（全画面 1920×1080）
    流れ：ティザー動画（25秒）→ カウントダウン画面（35秒）→ くり返し
    数える先：2027年1月1日 9:00（元旦の開店）。過ぎたら「元旦営業中」表示に変わる
-   確認用：URL末尾に ?now=2026-12-31T23:59:30 で、その時刻として表示 / ?scene=count でカウントダウン画面だけ */
-@font-face{font-family:'Barlow Condensed';src:url('./BarlowCondensed-ExtraBold.ttf') format('truetype');font-weight:800}
+   確認用：URL末尾に ?now=2026-12-31T23:59:30 で、その時刻として表示 / ?scene=count でカウントダウン画面だけ
+   軽量版：?lite=1 … 光のスイープ・秒の拡大・背景グラデーションを止める（動画と登場の動きはそのまま）
+   動画は 5.8Mbps・19MB → 2.5Mbps以下・4.4MB（音声なし）に再圧縮。見た目の差なし（2026-12-18） */
+@font-face{font-family:'Barlow Condensed';src:url('./barlow-num.woff') format('woff');font-weight:800}  /* 数字だけの軽量版（8KB） */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#000}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#000}
@@ -56,15 +59,21 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 #stage.show-count .catch{animation:rise 1.2s 2.8s ease-out both}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes drop{from{opacity:0;transform:translateX(-50%) scale(1.35)}to{opacity:1;transform:translateX(-50%) scale(1)}}
-@keyframes wipe{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes wipe{from{transform:scaleX(0)}to{transform:scaleX(1)}}   /* clip-pathより軽い拡大で開く */
 @keyframes rise{from{opacity:0;transform:translateX(-50%) translateY(40px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-.n.sec.tick{animation:tick .5s ease-out}
-@keyframes tick{from{transform:scale(1.08)}to{transform:scale(1)}}
+.n.sec{display:inline-block}
+.n.sec.ta{animation:tickA .5s ease-out}.n.sec.tb{animation:tickB .5s ease-out}   /* 2つを交互に使い、毎秒の再計算をなくす */
+@keyframes tickA{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes tickB{from{transform:scale(1.08)}to{transform:scale(1)}}
+/* 軽量版 */
+html.lite #count{background:#ffe729}
+html.lite #count .sweep{display:none}
+html.lite .n.sec{animation:none!important}
 </style>
 </head>
 <body>
 <div id="stage">
-  <video id="movie" src="movie.mp4" muted playsinline preload="auto"></video>
+  <video id="movie" src="teaser.mp4" muted playsinline preload="auto"></video>
   <section id="count">
     <div class="sweep"></div>
     <img class="logo" src="../../logo.png" alt="AVIVA">
@@ -101,6 +110,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
   // カウントダウン
   var els = {d:document.getElementById('d'),h:document.getElementById('h'),m:document.getElementById('m'),s:document.getElementById('s')};
   var box = document.getElementById('count');
+  var flip = false;
   function pad(v){ return v < 10 ? '0' + v : '' + v; }
   function tick(){
     var t = Math.ceil((TARGET - (Date.now() + offset)) / 1000);
@@ -112,7 +122,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
       var txt = k === 'd' ? String(v[k]) : pad(v[k]);
       if (els[k].textContent !== txt){
         els[k].textContent = txt;
-        if (k === 's'){ els.s.classList.remove('tick'); void els.s.offsetWidth; els.s.classList.add('tick'); }
+        if (k === 's'){ flip = !flip; els.s.className = 'n sec ' + (flip ? 'ta' : 'tb'); }
       }
     }
   }
