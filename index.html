@@ -252,8 +252,27 @@ function hud(item, next, sec){
     : $('bar').animate([{width:'0%'},{width:'100%'}], {duration:sec*1000, easing:'linear', fill:'forwards'});
 }
 
+/* 次へ進むタイミング（2026-12-18）：ページが「done」を送るもの（KV_DONE_SIGNAL）は、その合図で切り替える。
+   合図が来ないとき（読み込み失敗など）のために、予定秒数＋25秒で必ず進む安全タイマーも置く */
+let nextTimer = null, nextFn = null;
+let curId = '';
+function schedule(fn, sec, frame){
+  clearTimeout(nextTimer); nextFn = fn;
+  let sig = false; try { sig = !!frame.contentWindow.KV_DONE_SIGNAL; } catch(e){}
+  nextTimer = setTimeout(goNext, (sig ? Math.max(sec, (P.items[curId] && P.items[curId].slot) || 0) + 30 : sec) * 1000);
+}
+function goNext(){ const f = nextFn; nextFn = null; clearTimeout(nextTimer); if (f) f(); }
+addEventListener('message', e => {
+  const d = e.data, f = frames[cur];
+  if (!d || !f || e.source !== f.contentWindow) return;
+  if (d.kv === 'done') goNext();
+  if (d.kv === 'plan' && d.sec > 0 && nextFn){ clearTimeout(nextTimer); nextTimer = setTimeout(goNext, (d.sec + 25) * 1000);   // 安全タイマーをページの実際の予定秒数に合わせ直す
+    if (barAnim) barAnim.cancel();
+    barAnim = $('bar').animate(LITE ? [{transform:'scaleX(0)'},{transform:'scaleX(1)'}] : [{width:'0%'},{width:'100%'}], {duration:d.sec*1000, easing:'linear', fill:'forwards'}); }
+});
+
 async function step(first){
-  const s = pick();
+  const s = pick(); curId = s.id;
   const S = STYLES[style++ % STYLES.length];
   setLabels(s.item);
   $('hud').style.opacity = 0;
@@ -271,7 +290,7 @@ async function step(first){
   if (first) await STYLES[2].reveal(); else await S.reveal();
   tr.classList.remove('on'); resetLayer();
   hud(s.item, s.next, sec);
-  setTimeout(() => step(false), Math.max(8, sec) * 1000);
+  schedule(() => step(false), Math.max(8, sec), frames[cur]);
 }
 
 /* ===== 軽量版：旧番組を止めてから次を読み込み、0.4秒のフェードで切り替える ===== */
@@ -336,7 +355,7 @@ function liteSec(id){
 }
 let fails = 0;
 async function stepLite(first){
-  const s = pick();
+  const s = pick(); curId = s.id;
   const old = frames[cur], nf = frames[1 - cur];
   const ok = await loadLite(nf, s.item);          // 読み込み中は今の番組をそのまま流す（黒画面にしない）
   if (!ok){                                       // 読めなかった番組は飛ばして次へ（今の番組は表示したまま）
@@ -360,7 +379,7 @@ async function stepLite(first){
     cache[s.id] = need(s.id, nf) || s.item.sec;
     const sec = s.item.slot ? slotSec(s.id, s.item, nf) : liteSec(s.id);
     hud(s.item, s.next, sec + OPENING);
-    setTimeout(() => stepLite(false), Math.max(8, sec + OPENING) * 1000);
+    schedule(() => stepLite(false), Math.max(8, sec + OPENING), nf);
     return;
   }
   await abReady;
@@ -375,7 +394,7 @@ async function stepLite(first){
   await wait(COVER);                              // 約3秒見せる（次の番組は、この画面が消えてから始まる）
   await hideCover();                              // 約0.15秒で消す
   hud(s.item, s.next, sec);
-  setTimeout(() => stepLite(false), Math.max(8, sec) * 1000);
+  schedule(() => stepLite(false), Math.max(8, sec), nf);
 }
 
 /* 毎日 4時台に1回読み込み直して、設定の変更を反映 */

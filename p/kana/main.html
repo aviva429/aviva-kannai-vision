@@ -138,6 +138,12 @@ var topics = [], ti = 0, timers = [];
 
 /* まとめ再生の持ち時間（slot 秒）と何周目か（turn）。持ち時間に入りきらないときは、周ごとに続きから出す */
 var QS = location.search, SLOT = +((QS.match(/[?&]slot=(\d+)/)||[])[1]||0), TURN = +((QS.match(/[?&]turn=(\d+)/)||[])[1]||0);
+/* まとめ再生との連携（2026-12-18）：持ち時間に入る分（途中で切れない件数）だけを出し終えたら、まとめ再生に「done」を送る。
+   まとめ再生はこの合図で次へ進むので、中身の件数・長さが変わっても、必ず区切りのいいところで切り替わる */
+window.KV_DONE_SIGNAL = !!SLOT;
+var shown = 0, plan = 0;
+function kvPost(m){ try{ if (parent !== window) parent.postMessage(m, '*'); }catch(e){} }
+function kvDone(){ kvPost({kv:'done'}); }
 function startAt(n, unitMs){ if (!SLOT || n < 1) return 0; var per = Math.max(1, Math.floor(SLOT*1000/unitMs)); return per >= n ? 0 : (TURN*per) % n; }
 function topicMs(t){ var n = Math.min(5, t.items.length); return TIME.Q + 900 + (n - 1) * TIME.STEP + TIME.PAUSE1 + TIME.HOLD; }
 
@@ -147,8 +153,10 @@ function build(){
   if (D.updated){ var m=D.updated.match(/\d{4}-(\d{2})-(\d{2})/); if(m) $('upd').textContent='更新 '+(+m[1])+'/'+(+m[2]); }
   /* 再生側（まとめ再生）に「全部見られる秒数」を伝える */
   window.KV_PAGE_SEC = topics.reduce(function(a,t){ return a + topicMs(t)/1000; }, 0) + 1;
-  if (!topics.length){ $('qbig').style.display='none'; $('empty').style.display='flex'; return; }
-  ti = startAt(topics.length, topicMs({items:[1,2,3,4,5]})); show();
+  if (!topics.length){ if (SLOT) setTimeout(kvDone, 3000); $('qbig').style.display='none'; $('empty').style.display='flex'; return; }
+  ti = startAt(topics.length, topicMs({items:[1,2,3,4,5]})); shown = 0; plan = 0;
+  if (SLOT){ var sum = 0; for (var k = 0; k < topics.length; k++){ var ms = topicMs(topics[(ti + k) % topics.length]); if (k && sum + ms > SLOT*1000) break; sum += ms; plan++; } kvPost({kv:'plan', sec: sum/1000}); }
+  show();
 }
 
 function at(ms, f){ timers.push(setTimeout(f, ms)); }
@@ -183,7 +191,7 @@ function show(){
     at(when, function(){ var r = $('r'+k); r.classList.add('on'); var f = r.querySelector('.fill'); f.style.transform = 'translateX(' + (f.dataset.w - 100) + '%)'; });
   })(k, k === 0 ? t1 : base + s * TIME.STEP);
   if (t.note) at(t1 + 2600, function(){ $('nt').textContent = t.note; $('note').classList.add('on'); $('qline').classList.remove('on'); });
-  at(topicMs(t), function(){ ti++; show(); });
+  at(topicMs(t), function(){ if (plan && ++shown >= plan){ kvDone(); return; } ti++; show(); });
 }
 
 /* 夜用デザイン（各コンテンツと同じ計算：横浜の日の出・日の入り） */
