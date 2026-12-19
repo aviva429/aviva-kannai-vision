@@ -6,16 +6,15 @@
    pop：降水確率。短期予報の日は [0-6時, 6-12時, 12-18時, 18-24時]（過ぎた時間帯は null）、週間の日は数字1つ。
    high / low：横浜の最高・最低気温（不明なら null）
    fmt: 2（夜も今日から）
-   jma: 2026-12-19T17:00:00+09:00 / 2026-12-19T17:00:00+09:00 */
+   jma: 2026-12-20T05:00:00+09:00 / 2026-12-19T17:00:00+09:00 */
 window.KV_WEATHER = {
-  updated: "2026-12-19 17:42",
-  issued: "12/19 17時 横浜地方気象台発表",
+  updated: "2026-12-20 05:38",
+  issued: "12/20 5時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "あしたは雨で、夜は雪に変わる予報です。最高7℃と冷えこむので、傘と暖かい服装でどうぞ。帰りの足元にもお気をつけください。",
+  comment: "きょうは雪の予報です。暖かくして、足元に気をつけてお越しください。週末は雨の心配が少なめです。",
   days: [
-    { date: "2026-12-19", weather: "晴れ 夜くもり", icon: "sun", sub: "cloud", high: 14, low: 9, pop: [null, null, null, 0], wind: "北の風" },
-    { date: "2026-12-20", weather: "雨 夜雪", icon: "rain", sub: "snow", high: 7, low: 6, pop: [20, 60, 80, 80], wind: "北の風" },
-    { date: "2026-12-21", weather: "くもり 一時 雪か雨", icon: "cloud", sub: "snow", high: 8, low: 2, pop: 50 },
+    { date: "2026-12-20", weather: "雨か雪", icon: "rain", sub: "snow", high: 10, low: 6, pop: [null, 90, 90, 80], wind: "北の風" },
+    { date: "2026-12-21", weather: "雪か雨 昼前からくもり", icon: "rain", sub: "snow", high: 6, low: 2, pop: [70, 60, 40, 20], wind: "北の風" },
     { date: "2026-12-22", weather: "くもり", icon: "cloud", sub: "", high: 10, low: 3, pop: 30 },
     { date: "2026-12-23", weather: "くもり 時々 晴れ", icon: "cloud", sub: "sun", high: 13, low: 4, pop: 30 },
     { date: "2026-12-24", weather: "くもり", icon: "cloud", sub: "", high: 12, low: 6, pop: 40 },
