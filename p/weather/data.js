@@ -11,7 +11,7 @@ window.KV_WEATHER = {
   updated: "2026-12-19 17:42",
   issued: "12/19 17時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "あしたは雪の予報です。暖かくして、足元に気をつけてお越しください。寒くなるので暖かい服装でどうぞ。週末は雨の心配が少なめです。",
+  comment: "あしたは雨で、夜は雪に変わる予報です。最高7℃と冷えこむので、傘と暖かい服装でどうぞ。帰りの足元にもお気をつけください。",
   days: [
     { date: "2026-12-19", weather: "晴れ 夜くもり", icon: "sun", sub: "cloud", high: 14, low: 9, pop: [null, null, null, 0], wind: "北の風" },
     { date: "2026-12-20", weather: "雨 夜雪", icon: "rain", sub: "snow", high: 7, low: 6, pop: [20, 60, 80, 80], wind: "北の風" },
