@@ -8,7 +8,7 @@
 <script src="../../lite.js"></script>
 <style>
 /* きょうのこよみ（2026-12-20〜）。メイン枠（1280×720）専用。毎日自動で中身が変わる「つなぎ」用のコンテンツ。
-   進め方（約30秒）：① きょうの日付と二十四節気 → ② きょうは何の日？（無い日は「◯◯まで あと◯日」） → ③ いまが旬＋アビわんのひとこと
+   進め方（約27秒）：① きょうの日付と二十四節気 → ② きょうは何の日？（無い日は「◯◯まで あと◯日」） → ③ アビわんのひとこと（「いまが旬」は2026-12-20に外した）
    二十四節気の日付は太陽の位置から計算する（毎年の入力は不要）。記念日などの文言は同じフォルダの data.js
    秒数は TIME で調整。まとめ再生の持ち時間（slot）に入るときは、最後まで見せたら「done」を送る */
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
@@ -60,23 +60,18 @@ h1 span{color:var(--c)}
 #ans .cnt b{font-family:'Montserrat','KV Title',sans-serif;font-size:150px;color:var(--c);margin:0 10px;line-height:1}
 
 /* ③ いまが旬＋アビわん */
-#shun{position:absolute;left:0;right:0;top:0;height:220px;border-radius:26px;background:var(--cs);display:flex;align-items:center;gap:26px;padding:0 44px}
-#shun .lab{flex:none;width:150px;height:150px;border-radius:50%;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;font-weight:900;line-height:1.2;text-align:center}
-#shun .its{display:flex;gap:22px;flex:1;min-width:0}
-#shun .its span{flex:1;min-width:0;background:#fff;border-radius:22px;height:120px;display:flex;align-items:center;justify-content:center;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:58px;white-space:nowrap;box-shadow:0 6px 16px rgba(15,140,126,.15)}
-#abi{position:absolute;left:10px;top:238px;width:290px;height:330px;opacity:0;transform:translateY(40px) scale(.9);transform-origin:50% 100%;transition:opacity .5s .9s,transform .8s cubic-bezier(.3,1.5,.5,1) .9s}
+#abi{position:absolute;left:10px;top:50px;width:350px;height:470px;opacity:0;transform:translateY(40px) scale(.9);transform-origin:50% 100%;transition:opacity .5s .9s,transform .8s cubic-bezier(.3,1.5,.5,1) .9s}
 .on #abi{opacity:1;transform:none}
 #abi img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.2))}
 .on #abi.bob{animation:bob 1.6s ease-in-out 2.2s infinite alternate}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-12px)}}
-#bub{position:absolute;left:340px;right:0;top:282px;height:226px;border-radius:30px;background:#1A1D29;color:#fff;display:flex;align-items:center;padding:0 50px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:58px;line-height:1.3}
-#bub::before{content:"";position:absolute;left:-40px;top:90px;border:22px solid transparent;border-right:42px solid #1A1D29;border-left:0}
+#bub{position:absolute;left:400px;right:0;top:160px;height:260px;white-space:nowrap;border-radius:30px;background:#1A1D29;color:#fff;display:flex;align-items:center;padding:0 40px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:64px;line-height:1.3}
+#bub::before{content:"";position:absolute;left:-40px;top:118px;border:22px solid transparent;border-right:42px solid #1A1D29;border-left:0}
 
 /* 夜（横浜の日の入り後〜日の出前）は黒基調。URL末尾 #night / #day で確認用に固定 */
 html.night #stage{background:#0D0F16;color:#EEF0F5;--cs:#132A28}
 html.night #sk .nm span,html.night #sk .lab .nx{color:#AEB4C2}
 html.night #ans .tx{color:#D5D9E2}
-html.night #shun .its span{background:#1A1D29;box-shadow:none}
 html.night #bub{background:#242838}
 html.night #bub::before{border-right-color:#242838}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -99,7 +94,6 @@ h1,h1 *{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-ser
  </div>
 
  <div class="sc" id="s3">
-  <div id="shun" class="it"><div class="lab">いまが<br>旬</div><div class="its" id="si"></div></div>
   <div id="abi"><img src="../../abiwan.png" alt=""></div>
   <div id="bub" class="it d3"></div>
  </div>
@@ -110,8 +104,8 @@ h1,h1 *{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-ser
 <script>
 (function(){
 var D = window.KV_KOYOMI_DATA || {SEKKI:{}, DAYS:{}};
-/* 秒数（ミリ秒）。S1＝日付と二十四節気、Q＝「きょうは何の日？」だけを見せる時間、S2＝答えまで含めた②の長さ、S3＝旬とアビわん */
-var TIME = { S1: 9000, Q: 3000, S2: 10000, S3: 10000 };
+/* 秒数（ミリ秒）。S1＝日付と二十四節気、Q＝「きょうは何の日？」だけを見せる時間、S2＝答えまで含めた②の長さ、S3＝アビわんのひとこと */
+var TIME = { S1: 9000, Q: 3000, S2: 10000, S3: 7000 };
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
 var WD = ['日','月','火','水','木','金','土'];
@@ -198,9 +192,9 @@ function fill(){
       $('at').innerHTML = '<div class="cnt">まで あと<b>' + nx.days + '</b>日</div>';
     }
   }
-  /* ③ 旬とアビわん */
-  $('si').innerHTML = (S.shun || []).map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('');
-  $('bub').textContent = S.abi || 'きょうもいい一日になるといいワン！';
+  /* ③ アビわんのひとこと */
+  var ab = S.abi || 'きょうもいい一日になるといいワン！';
+  $('bub').textContent = ab; $('bub').style.fontSize = ab.length > 14 ? '48px' : ab.length > 12 ? '50px' : '60px';
 }
 
 function play(){
