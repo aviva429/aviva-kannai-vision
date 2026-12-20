@@ -179,7 +179,7 @@ function fill(){
   var wdx = whatDay(day);
   if (wdx){
     $('ak').textContent = 'きょうは';
-    $('an').textContent = wdx[0]; $('an').style.fontSize = wdx[0].length > 8 ? '92px' : '120px';
+    $('an').textContent = wdx[0]; var L = wdx[0].length; $('an').style.fontSize = L > 13 ? '66px' : L > 11 ? '78px' : L > 8 ? '96px' : '120px';
     $('at').textContent = wdx[1];
   } else {
     /* 次の行事（koyomi.js の行事一覧）。あすから数える（きょうが冬至などのときは、その次の行事を出す） */
