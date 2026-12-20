@@ -157,10 +157,10 @@ function draw(t,h){
   // --- 文言 ---
   var L0='まもなく '+h+'時です',L1=h+'時をお知らせします',L2='ただいま '+h+'時です',L3=MSG[h]||'';
   {
-    var LA='関内アビバビジョンの時報です',LB='本日も 23時まで営業しています',cur,chg;
+    var LA='関内アビバビジョンの時報です',cur,chg;
     if(t<-10){var seg=Math.floor((t+60)/10);cur=seg%2?LA:L0;chg=seg>0?-60+seg*10:-999;}
     else if(t<1.0){cur=L1;chg=-10;}else if(t<4.4){cur=L2;chg=1.0;}
-    else if(t<20){cur=L3;chg=4.4;}else{var sg=Math.floor((t-20)/10);cur=sg%2?L3:LB;chg=20+sg*10;}
+    else{cur=L3;chg=4.4;}
     var ap=eo(pr(t,chg,chg+.45));
     var maxW=tw,fs=108;ctx.font='900 '+fs+'px JH';var mw2=ctx.measureText(cur).width;if(mw2>maxW)fs=Math.floor(fs*maxW/mw2);
     ctx.textBaseline='alphabetic';ctx.textAlign='left';
