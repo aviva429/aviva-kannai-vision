@@ -10,7 +10,18 @@ window.KV_SHUZAI = /*DATA*/{
    "label": "取材",
    "media": "フェスメディア",
    "note": "アビバ旗艦店合同開催",
-   "say": "本日開催だワン！"
+   "say": "本日開催だワン！",
+   "image": "ninepiece_20261221_kannai.jpg",
+   "images": [
+    "ninepiece_20261221_kannai.jpg",
+    "ninepiece_20261201_kannai.jpg",
+    "ninepiece_20261211_kannai.jpg"
+   ],
+   "weights": [
+    2,
+    1,
+    1
+   ]
   }
  ],
  "warnings": []
