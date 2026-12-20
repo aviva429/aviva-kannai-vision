@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン きょうのこよみ（メイン枠 1280×720）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
+<style>
+/* きょうのこよみ（2026-12-20〜）。メイン枠（1280×720）専用。毎日自動で中身が変わる「つなぎ」用のコンテンツ。
+   進め方（約30秒）：① きょうの日付と二十四節気 → ② きょうは何の日？（無い日は「◯◯まで あと◯日」） → ③ いまが旬＋アビわんのひとこと
+   二十四節気の日付は太陽の位置から計算する（毎年の入力は不要）。記念日などの文言は同じフォルダの data.js
+   秒数は TIME で調整。まとめ再生の持ち時間（slot）に入るときは、最後まで見せたら「done」を送る */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29;--c:#0F8C7E;--cs:#E3F3F0}
+#hd{position:absolute;left:40px;right:40px;top:22px;height:70px;display:flex;align-items:center}
+h1{margin:0;font-size:56px;font-weight:900;line-height:1;letter-spacing:2px;white-space:nowrap}
+h1 span{color:var(--c)}
+#rule{position:absolute;left:40px;right:40px;top:104px;height:6px;border-radius:3px;background:var(--c);overflow:hidden}
+#rule::after{content:"";position:absolute;top:0;bottom:0;left:0;width:160px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));
+  transform:translateX(-200px);animation:shine 5s cubic-bezier(.5,0,.5,1) 1.2s infinite}
+@keyframes shine{0%{transform:translateX(-200px)}30%,100%{transform:translateX(1400px)}}
+
+.sc{position:absolute;left:40px;right:40px;top:132px;bottom:34px;opacity:0;transform:translateY(24px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.sc.on{opacity:1;transform:none}
+.sc.off{opacity:0;transform:translateY(-24px)}
+.it{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.on .it{opacity:1;transform:none}
+.on .d1{transition-delay:.25s}.on .d2{transition-delay:.7s}.on .d3{transition-delay:1.2s}.on .d4{transition-delay:1.7s}
+
+/* ① 日付と二十四節気 */
+#date{position:absolute;left:0;right:0;top:6px;display:flex;align-items:center;justify-content:center;gap:26px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900}
+#date .md{font-size:136px;line-height:1;letter-spacing:4px}
+#date .md small{font-size:80px;margin:0 6px}
+#date .wd{width:108px;height:108px;border-radius:50%;background:var(--c);color:#fff;font-size:64px;display:flex;align-items:center;justify-content:center;flex:none}
+#date .wd.sat{background:#1F6FD1}#date .wd.sun{background:#E60012}
+#sk{position:absolute;left:0;right:0;top:206px;bottom:0;border-radius:26px;background:var(--cs);border-top:14px solid var(--c);display:flex;flex-direction:column;justify-content:center;padding:0 64px}
+#sk .lab{display:flex;align-items:center;gap:16px;font-size:32px;font-weight:900;color:var(--c)}
+#sk .lab i{font-style:normal;background:var(--c);color:#fff;padding:6px 18px;border-radius:999px;font-size:28px}
+#sk .lab .nx{margin-left:auto;color:#4A4F5C;font-size:30px}
+#sk .nm{margin-top:16px;display:flex;align-items:baseline;gap:22px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900}
+#sk .nm b{font-size:104px;line-height:1.05;letter-spacing:6px}
+#sk .nm span{font-size:40px;color:#4A4F5C;letter-spacing:2px}
+#sk .tx{margin-top:18px;font-size:42px;font-weight:700;line-height:1.35}
+
+/* ② きょうは何の日？ */
+#q{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;transition:opacity .5s,transform .6s cubic-bezier(.6,0,.3,1)}
+#q div{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:100px;letter-spacing:6px;color:#fff;background:var(--c);padding:30px 70px;border-radius:30px}
+#q.out{opacity:0;transform:scale(.9)}
+#ans{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:26px;background:var(--cs);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 60px;
+  opacity:0;transform:scale(.94);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+#ans.on{opacity:1;transform:none}
+#ans .k{font-size:36px;font-weight:900;color:var(--c);letter-spacing:3px}
+#ans .nm{margin-top:18px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:120px;line-height:1.1;letter-spacing:4px}
+#ans .tx{margin-top:26px;font-size:44px;font-weight:700;line-height:1.4;color:#2A2E3C}
+#ans .cnt{margin-top:10px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:64px}
+#ans .cnt b{font-family:'Montserrat','KV Title',sans-serif;font-size:150px;color:var(--c);margin:0 10px;line-height:1}
+
+/* ③ いまが旬＋アビわん */
+#shun{position:absolute;left:0;right:0;top:0;height:220px;border-radius:26px;background:var(--cs);display:flex;align-items:center;gap:26px;padding:0 44px}
+#shun .lab{flex:none;width:150px;height:150px;border-radius:50%;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;font-weight:900;line-height:1.2;text-align:center}
+#shun .its{display:flex;gap:22px;flex:1;min-width:0}
+#shun .its span{flex:1;min-width:0;background:#fff;border-radius:22px;height:120px;display:flex;align-items:center;justify-content:center;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:58px;white-space:nowrap;box-shadow:0 6px 16px rgba(15,140,126,.15)}
+#abi{position:absolute;left:10px;top:238px;width:290px;height:330px;opacity:0;transform:translateY(40px) scale(.9);transform-origin:50% 100%;transition:opacity .5s .9s,transform .8s cubic-bezier(.3,1.5,.5,1) .9s}
+.on #abi{opacity:1;transform:none}
+#abi img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.2))}
+.on #abi.bob{animation:bob 1.6s ease-in-out 2.2s infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+#bub{position:absolute;left:340px;right:0;top:282px;height:226px;border-radius:30px;background:#1A1D29;color:#fff;display:flex;align-items:center;padding:0 50px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:58px;line-height:1.3}
+#bub::before{content:"";position:absolute;left:-40px;top:90px;border:22px solid transparent;border-right:42px solid #1A1D29;border-left:0}
+
+/* 夜（横浜の日の入り後〜日の出前）は黒基調。URL末尾 #night / #day で確認用に固定 */
+html.night #stage{background:#0D0F16;color:#EEF0F5;--cs:#132A28}
+html.night #sk .nm span,html.night #sk .lab .nx{color:#AEB4C2}
+html.night #ans .tx{color:#D5D9E2}
+html.night #shun .its span{background:#1A1D29;box-shadow:none}
+html.night #bub{background:#242838}
+html.night #bub::before{border-right-color:#242838}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h1 *{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif!important}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="hd"><h1>きょうの<span>こよみ</span></h1></div>
+ <div id="rule"></div>
+
+ <div class="sc" id="s1">
+  <div id="date" class="it"><div class="md" id="md"></div><div class="wd" id="wd"></div></div>
+  <div id="sk" class="it d2"><div class="lab" id="skl"></div><div class="nm"><b id="skn"></b><span id="sky"></span></div><div class="tx" id="skt"></div></div>
+ </div>
+
+ <div class="sc" id="s2">
+  <div id="ans"><div class="k" id="ak"></div><div class="nm" id="an"></div><div class="tx" id="at"></div></div>
+  <div id="q"><div>きょうは何の日？</div></div>
+ </div>
+
+ <div class="sc" id="s3">
+  <div id="shun" class="it"><div class="lab">いまが<br>旬</div><div class="its" id="si"></div></div>
+  <div id="abi"><img src="../../abiwan.png" alt=""></div>
+  <div id="bub" class="it d3"></div>
+ </div>
+</div></div>
+<script src="../../koyomi.js?v=20261218"></script>
+<script src="../../opening.js?v=20261218a" data-title="きょうのこよみ" data-en="KOYOMI" data-color="#0F8C7E"></script>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+(function(){
+var D = window.KV_KOYOMI_DATA || {SEKKI:{}, DAYS:{}};
+/* 秒数（ミリ秒）。S1＝日付と二十四節気、Q＝「きょうは何の日？」だけを見せる時間、S2＝答えまで含めた②の長さ、S3＝旬とアビわん */
+var TIME = { S1: 9000, Q: 3000, S2: 10000, S3: 10000 };
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+var WD = ['日','月','火','水','木','金','土'];
+var NAMES = ['春分','清明','穀雨','立夏','小満','芒種','夏至','小暑','大暑','立秋','処暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至','小寒','大寒','立春','雨水','啓蟄'];
+
+/* 日本時間のきょう（確認用：URL末尾に ?at=2027-02-03 を付けるとその日として表示） */
+function today(){
+  var m = location.search.match(/[?&]at=(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return Date.UTC(+m[1], +m[2]-1, +m[3]);
+  var j = new Date(Date.now() + 9*3600e3); return Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate());
+}
+/* 太陽の黄経（度）。二十四節気は15度ごと。誤差は数十分ほどで、日付の判定には十分 */
+function lon(ms){
+  var T = (ms/864e5 + 2440587.5 - 2451545.0 + 69/86400)/36525, r = Math.PI/180;
+  var L0 = 280.46646 + 36000.76983*T + 0.0003032*T*T, M = (357.52911 + 35999.05029*T - 0.0001537*T*T)*r;
+  var C = (1.914602 - 0.004817*T - 0.000014*T*T)*Math.sin(M) + (0.019993 - 0.000101*T)*Math.sin(2*M) + 0.000289*Math.sin(3*M);
+  var l = L0 + C - 0.00569 - 0.00478*Math.sin((125.04 - 1934.136*T)*r); return ((l % 360) + 360) % 360;
+}
+/* その日（日本時間）の終わりまでに入っている節気の番号、その日に節気が変わるか */
+function sekkiOf(day){ var s = day - 9*3600e3, a = Math.floor(lon(s)/15), b = Math.floor(lon(s + 864e5)/15); return { i: b % 24, start: a !== b }; }
+function nextSekki(day){ var cur = sekkiOf(day).i; for (var k = 1; k < 20; k++){ var x = sekkiOf(day + k*864e5); if (x.i !== cur) return { name: NAMES[x.i], days: k }; } return null; }
+function sekkiDay(day, name){ /* その年の name の節気の日（day の前後200日から探す） */
+  for (var k = -200; k <= 200; k++){ var d = day + k*864e5, x = sekkiOf(d); if (x.start && NAMES[x.i] === name) return d; } return null; }
+function nthWeekday(y, mo, n, wd){ var f = new Date(Date.UTC(y, mo-1, 1)).getUTCDay(); return Date.UTC(y, mo-1, 1 + ((wd - f + 7) % 7) + (n-1)*7); }
+
+/* きょうは何の日（毎年同じ日＋年で変わる日） */
+function whatDay(day){
+  var d = new Date(day), y = d.getUTCFullYear(), key = ('0'+(d.getUTCMonth()+1)).slice(-2) + '-' + ('0'+d.getUTCDate()).slice(-2);
+  var VAR = [
+    [nthWeekday(y,1,2,1), '成人の日', '国民の祝日。新成人をお祝いする日'],
+    [nthWeekday(y,5,2,0), '母の日', 'お母さんに「ありがとう」を伝える日'],
+    [nthWeekday(y,6,3,0), '父の日', 'お父さんに「ありがとう」を伝える日'],
+    [nthWeekday(y,7,3,1), '海の日', '国民の祝日'],
+    [nthWeekday(y,9,3,1), '敬老の日', '国民の祝日。長寿をお祝いする日'],
+    [nthWeekday(y,10,2,1), 'スポーツの日', '国民の祝日']
+  ];
+  var rs = sekkiDay(day, '立春');
+  if (rs){ VAR.push([rs - 864e5, '節分', '豆まきで鬼を追い払い、福を呼びこむ日']); VAR.push([rs + 87*864e5, '八十八夜', '立春から88日目。新茶つみの季節']); }
+  var s = sekkiOf(day);
+  if (s.start && NAMES[s.i] === '春分') VAR.push([day, '春分の日', '国民の祝日。自然をたたえ、生き物をいつくしむ日']);
+  if (s.start && NAMES[s.i] === '秋分') VAR.push([day, '秋分の日', '国民の祝日。ご先祖さまをうやまう日']);
+  for (var i = 0; i < VAR.length; i++) if (VAR[i][0] === day) return [VAR[i][1], VAR[i][2]];
+  return D.DAYS[key] || null;
+}
+
+var QS = location.search, SLOT = +((QS.match(/[?&]slot=(\d+)/)||[])[1]||0);
+window.KV_DONE_SIGNAL = !!SLOT;
+window.KV_PAGE_SEC = (TIME.S1 + TIME.S2 + TIME.S3)/1000 + 1;
+function kvPost(m){ try{ if (parent !== window) parent.postMessage(m, '*'); }catch(e){} }
+var timers = [];
+function at(ms, f){ timers.push(setTimeout(f, ms)); }
+
+function fill(){
+  var day = today(), d = new Date(day), w = d.getUTCDay();
+  $('q').querySelector('div').textContent = 'きょうは何の日？';
+  /* ① 日付と節気 */
+  $('md').innerHTML = (d.getUTCMonth()+1) + '<small>月</small>' + d.getUTCDate() + '<small>日</small>';
+  $('wd').textContent = WD[w]; $('wd').className = 'wd' + (w === 0 ? ' sun' : w === 6 ? ' sat' : '');
+  var s = sekkiOf(day), nm = NAMES[s.i], S = D.SEKKI[nm] || {};
+  var nx = nextSekki(day);
+  $('skl').innerHTML = '<i>二十四節気</i>' + (s.start ? 'きょうは' : 'いまは') + (nx && !s.start ? '<span class="nx">' + esc(nx.name) + 'まで あと' + nx.days + '日</span>' : '');
+  $('skn').textContent = nm; $('sky').textContent = S.yomi ? '（' + S.yomi + '）' : '';
+  $('skt').textContent = S.text || '';
+  /* ② 何の日（無い日は、次の行事までの日数） */
+  var wdx = whatDay(day);
+  if (wdx){
+    $('ak').textContent = 'きょうは';
+    $('an').textContent = wdx[0]; $('an').style.fontSize = wdx[0].length > 8 ? '92px' : '120px';
+    $('at').textContent = wdx[1];
+  } else {
+    /* 次の行事（koyomi.js の行事一覧）。あすから数える（きょうが冬至などのときは、その次の行事を出す） */
+    var n = null;
+    if (window.KV_KOYOMI){ var now0 = Date.now; Date.now = function(){ return day + 864e5 + 3*3600e3; };
+      try{ n = KV_KOYOMI.next(60); }catch(e){} Date.now = now0; if (n) n = { name: n.name, days: n.days + 1 }; }
+    if (n){
+      $('q').querySelector('div').textContent = 'もうすぐ…';
+      $('an').textContent = n.name; $('an').style.fontSize = n.name.length > 8 ? '92px' : '120px';
+      if (n.days === 1){ $('ak').textContent = 'あすは'; $('at').textContent = (D.SEKKI[n.name] || {}).text || ''; }
+      else { $('ak').textContent = '次の行事は'; $('at').innerHTML = '<div class="cnt">まで あと<b>' + n.days + '</b>日</div>'; }
+    } else if (nx){
+      $('q').querySelector('div').textContent = '次の季節は…';
+      $('ak').textContent = '二十四節気';
+      $('an').textContent = nx.name;
+      $('at').innerHTML = '<div class="cnt">まで あと<b>' + nx.days + '</b>日</div>';
+    }
+  }
+  /* ③ 旬とアビわん */
+  $('si').innerHTML = (S.shun || []).map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('');
+  $('bub').textContent = S.abi || 'きょうもいい一日になるといいワン！';
+}
+
+function play(){
+  timers.forEach(clearTimeout); timers = [];
+  ['s1','s2','s3'].forEach(function(id){ $(id).className = 'sc'; });
+  $('q').className = ''; $('ans').className = ''; $('abi').className = '';
+  fill();
+  var t = 60;
+  at(t, function(){ $('s1').classList.add('on'); });
+  t += TIME.S1;
+  at(t, function(){ $('s1').className = 'sc off'; $('s2').classList.add('on'); });
+  at(t + TIME.Q, function(){ $('q').className = 'out'; $('ans').className = 'on'; });
+  t += TIME.S2;
+  at(t, function(){ $('s2').className = 'sc off'; $('s3').classList.add('on'); $('abi').className = 'bob'; });
+  t += TIME.S3;
+  at(t, function(){ if (SLOT){ kvPost({kv:'done'}); return; } play(); });
+  if (SLOT) kvPost({kv:'plan', sec: t/1000});
+}
+
+/* 夜用デザイン（各コンテンツと同じ計算：横浜の日の出・日の入り） */
+function sun(){var j=new Date(Date.now()+9*3600e3),y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ var g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ var de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ var ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ var rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode(); setInterval(mode,60000); addEventListener('hashchange',mode);
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/1280,h/720)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+setInterval(function(){ var j=new Date(Date.now()+9*3600e3); if (j.getUTCHours()===5 && j.getUTCMinutes()===0) location.reload(); }, 60000);
+(window.KV_AFTER_OPEN||function(f){f();})(play);
+})();
+</script>
+</body>
+</html>
