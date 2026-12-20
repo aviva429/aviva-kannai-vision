@@ -80,7 +80,12 @@ def main():
         if get(r, 'abi') in ('出さない', 'なし', 'OFF', 'off', '×'):   # アビわんを出さない日
             it['abi'] = False
         # 画像は「、」「,」改行などで区切って複数入れられる（8秒ごとに順番に切り替え）
-        imgs = [f for f in re.split(r'[,、，\s]+', get(r, 'image')) if f]
+        # 「ファイル名×2」「ファイル名*2」でその画像だけ2倍の時間表示
+        imgs, weights = [], []
+        for f in [f for f in re.split(r'[,、，\s]+', get(r, 'image')) if f]:
+            m = re.match(r'^(.+?)[×xX*＊](\d+(?:\.\d+)?)$', f)
+            imgs.append(m[1] if m else f)
+            weights.append(float(m[2]) if m else 1)
         for f in imgs:
             if not re.match(r'^https?:', f) and not os.path.exists(os.path.join(IMG, f)):
                 warnings.append(f'{n}行目：画像「{f}」がサイトにありません（その画像は出しません）')
@@ -88,6 +93,8 @@ def main():
             it['image'] = imgs[0]
             if len(imgs) > 1:
                 it['images'] = imgs
+                if any(w != 1 for w in weights):
+                    it['weights'] = [int(w) if w == int(w) else w for w in weights]
         items.append(it)
     items.sort(key=lambda x: (x['date'], x['row']))
 

@@ -188,7 +188,7 @@ var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, fun
 var WD = ['日','月','火','水','木','金','土'];
 var QS = location.search;
 var SWITCH = 12000;               /* 2件以上のときの切り替え（ミリ秒） */
-var IMG_SEC = 8;                  /* 画像が複数あるときの1枚の表示秒数（その件の表示時間は 枚数×8秒 か12秒の長い方） */
+var IMG_SEC = 8;                  /* 画像が複数あるときの1枚の表示秒数。番組表で「ファイル名×2」とすると2倍（その件の表示時間は合計か12秒の長い方） */
 
 /* ---------- 日付（日本時間）。?at=2026-12-26 で確認用に固定 ---------- */
 var AT = QS.match(/[?&]at=(\d{4}-\d{2}-\d{2})/);
@@ -235,7 +235,9 @@ function slideHTML(it, d){
   var imgs = imgsOf(it);
   return '<div class="hd"><div class="stripe"></div><div class="shine"></div><div class="row">'
     + '<div class="today">本日</div><div class="dt"><div class="en">TODAY</div><div class="d">'+dateLabel(d)+'</div></div></div></div>'
-    + (imgs.length ? '<div class="pic">' + imgs.map(function(f, i){ return '<div class="im'+(i ? '' : ' on')+'"><img src="'+esc(imgSrc(f))+'" alt=""></div>'; }).join('') + '</div>' : '')
+    + (imgs.length ? '<div class="pic">' + imgs.map(function(f, i){
+        var w = (it.weights && it.weights[i]) || 1;   /* 番組表で「×2」とした画像は 2倍の時間 */
+        return '<div class="im'+(i ? '' : ' on')+'" data-sec="'+(IMG_SEC * w)+'"><img src="'+esc(imgSrc(f))+'" alt=""></div>'; }).join('') + '</div>' : '')
     + '<div class="lab"><b>'+esc(it.label || '取材')+'</b><span>'+esc(it.media || '')+'</span></div>'
     + '<div class="ttl"><span class="in">'+esc(it.title || '')+'</span></div>'
     + '<div class="uline"><i></i></div>'
@@ -284,17 +286,19 @@ function showEvent(items){
   clearInterval(timer);
   timer = setInterval(tick, 1000);
 }
-/* 1秒ごと：表示中の件の画像を IMG_SEC 秒ごとに切り替え、件の表示時間が過ぎたら次の件へ */
+/* 1秒ごと：表示中の件の画像を切り替え（1枚 IMG_SEC 秒。「×2」の画像は2倍）、件の表示時間が過ぎたら次の件へ */
 var elapsed = 0;
 function tick(){
   var s = $('slides').children; if (!s.length) return;
   elapsed++;
-  var cur = s[idx], ims = cur.querySelectorAll('.pic .im'), n = ims.length;
-  var dur = Math.max(SWITCH / 1000, n * IMG_SEC);
+  var cur = s[idx], ims = cur.querySelectorAll('.pic .im'), n = ims.length, total = 0, j;
+  for (j = 0; j < n; j++) total += +ims[j].getAttribute('data-sec') || IMG_SEC;
+  var dur = Math.max(SWITCH / 1000, total);
   if (s.length > 1 && elapsed >= dur){ go(idx + 1); return; }
-  if (n > 1 && elapsed % IMG_SEC === 0){
-    var k = (elapsed / IMG_SEC) % n;
-    for (var j = 0; j < n; j++) ims[j].classList.toggle('on', j === k);
+  if (n > 1){
+    var t = elapsed % total, k = 0, acc = 0;
+    for (j = 0; j < n; j++){ acc += +ims[j].getAttribute('data-sec') || IMG_SEC; if (t < acc){ k = j; break; } }
+    for (j = 0; j < n; j++) if (ims[j].classList.contains('on') !== (j === k)) ims[j].classList.toggle('on', j === k);
   }
 }
 /* アビわんの出る場所を、表示中の件の形（縦長画像・横長画像・文字中心）に合わせる */
