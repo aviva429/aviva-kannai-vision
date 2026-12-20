@@ -32,7 +32,7 @@ COLS = {'onoff': ('ON／OFF', 'ON/OFF', 'ON'), 'date': ('日付',),
         'label': ('ラベル（空欄は取材）', 'ラベル'),
         'title': ('タイトル', '取材名'), 'media': ('サブ（表示しません・メモ用）', 'サブ（媒体名など）', 'サブ', '媒体名'), 'note': ('ひとこと（任意）', 'ひとこと'),
         'abi': ('アビわん（空欄は出す）', 'アビわん'), 'say': ('セリフ（空欄はラベルで自動）', 'セリフ'),
-        'image': ('画像（複数可・「、」か改行で区切る）', '画像（任意）', '画像')}
+        'image': ('画像（複数可・「、」か改行で区切る。「×2」でその画像だけ2倍の時間）', '画像（複数可・「、」か改行で区切る）', '画像（任意）', '画像')}
 
 
 def fetch():
@@ -58,6 +58,9 @@ def main():
         sys.exit(1)
     hdr = [c.strip() for c in rows[head]]
     col = {k: next((hdr.index(n) for n in names if n in hdr), None) for k, names in COLS.items()}
+    for k, names in COLS.items():   # 見出しの（）内を書き換えても読めるように、頭の言葉でも探す
+        if col[k] is None:
+            col[k] = next((i for i, h in enumerate(hdr) if any(h.startswith(n.split('（')[0]) for n in names) and n.split('（')[0]), None)
     get = lambda r, k: (r[col[k]].strip() if col[k] is not None and col[k] < len(r) else '')
     today = dt.datetime.now(JST).date()
 
