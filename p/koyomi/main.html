@@ -55,6 +55,33 @@ h1 span{color:var(--c)}
 #ans.on{opacity:1;transform:none}
 #ans .k{font-size:36px;font-weight:900;color:var(--c);letter-spacing:3px}
 #ans .nm{margin-top:18px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:120px;line-height:1.1;letter-spacing:4px}
+/* ② の切り替え演出（2026-12-20）：アビわんが下から顔を出して「なんの日かな？」→ 問いかけがぷるぷる → 「これだワン！」で答えがはじけて登場。
+   動きは transform / opacity だけ（店頭機器でも軽く動くように） */
+#q{padding-right:320px}
+#q div{font-size:80px!important;white-space:nowrap;padding:28px 60px!important}
+#q div{transform:scale(.6);opacity:0}
+.on #q div{animation:qpop .7s cubic-bezier(.3,1.6,.5,1) .15s both}
+@keyframes qpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#q.shake div{animation:qshake .16s ease-in-out 0s 8 alternate both}
+@keyframes qshake{from{transform:rotate(-2.5deg) scale(1.02);opacity:1}to{transform:rotate(2.5deg) scale(1.02);opacity:1}}
+#ans{padding:0 300px 0 60px}
+#ans .tx{font-size:38px!important}
+#ans .nm{position:relative}
+#burst{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;opacity:0;transform:scale(.3);pointer-events:none}
+#burst.pop{animation:burst 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes burst{0%{opacity:0;transform:scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:scale(1.25) rotate(12deg)}}
+#ans.on .nm b{display:inline-block;animation:npop .8s cubic-bezier(.3,1.7,.5,1) .05s both}
+@keyframes npop{from{transform:scale(.4)}to{transform:none}}
+#abi2{position:absolute;right:-6px;bottom:-40px;width:250px;height:330px;transform:translateY(380px);transition:transform .8s cubic-bezier(.3,1.4,.5,1);z-index:5}
+#abi2 img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.25))}
+#abi2.in{transform:none}
+#abi2.in.jump{animation:jump .5s cubic-bezier(.3,0,.5,1) 2 alternate}
+@keyframes jump{from{transform:none}to{transform:translateY(-46px) rotate(-4deg)}}
+#b2{position:absolute;right:16px;bottom:300px;background:#1A1D29;color:#fff;border-radius:22px;padding:14px 26px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:34px;white-space:nowrap;
+  opacity:0;transform:translateY(16px) scale(.8);transform-origin:70% 100%;transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1);z-index:6}
+#b2::after{content:"";position:absolute;right:90px;bottom:-20px;border:12px solid transparent;border-top:22px solid #1A1D29;border-bottom:0}
+#b2.on{opacity:1;transform:none}
+html.night #b2{background:#2E3346}html.night #b2::after{border-top-color:#2E3346}
 #ans .tx{margin-top:26px;font-size:44px;font-weight:700;line-height:1.4;color:#2A2E3C}
 #ans .cnt{margin-top:10px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:64px}
 #ans .cnt b{font-family:'Montserrat','KV Title',sans-serif;font-size:150px;color:var(--c);margin:0 10px;line-height:1}
@@ -89,8 +116,10 @@ h1,h1 *{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-ser
  </div>
 
  <div class="sc" id="s2">
-  <div id="ans"><div class="k" id="ak"></div><div class="nm" id="an"></div><div class="tx" id="at"></div></div>
+  <div id="ans"><svg id="burst" viewBox="-100 -100 200 200"><g id="rays"></g></svg><div class="k" id="ak"></div><div class="nm"><b id="an"></b></div><div class="tx" id="at"></div></div>
   <div id="q"><div>きょうは何の日？</div></div>
+  <div id="b2"></div>
+  <div id="abi2"><img src="../../abiwan.png" alt=""></div>
  </div>
 
  <div class="sc" id="s3">
@@ -173,8 +202,9 @@ function fill(){
   var wdx = whatDay(day);
   if (wdx){
     $('ak').textContent = 'きょうは';
-    $('an').textContent = wdx[0]; var L = wdx[0].length; $('an').style.fontSize = L > 13 ? '66px' : L > 11 ? '78px' : L > 8 ? '96px' : '120px';
-    $('at').textContent = wdx[1];
+    $('an').textContent = wdx[0]; var L = wdx[0].length; $('an').style.fontSize = L > 13 ? '56px' : L > 11 ? '60px' : L > 8 ? '72px' : '100px';
+    /* 説明が長いときは「、」で2行に分ける（1文字だけ次の行に落ちないように） */
+    var tx = esc(wdx[1]); $('at').innerHTML = wdx[1].length > 21 ? tx.replace('、', '、<br>') : tx;
   } else {
     /* 次の行事（koyomi.js の行事一覧）。あすから数える（きょうが冬至などのときは、その次の行事を出す） */
     var n = null;
@@ -182,7 +212,7 @@ function fill(){
       try{ n = KV_KOYOMI.next(60); }catch(e){} Date.now = now0; if (n) n = { name: n.name, days: n.days + 1 }; }
     if (n){
       $('q').querySelector('div').textContent = 'もうすぐ…';
-      $('an').textContent = n.name; $('an').style.fontSize = n.name.length > 8 ? '92px' : '120px';
+      $('an').textContent = n.name; $('an').style.fontSize = n.name.length > 8 ? '72px' : '100px';
       if (n.days === 1){ $('ak').textContent = 'あすは'; $('at').textContent = (D.SEKKI[n.name] || {}).text || ''; }
       else { $('ak').textContent = '次の行事は'; $('at').innerHTML = '<div class="cnt">まで あと<b>' + n.days + '</b>日</div>'; }
     } else if (nx){
@@ -197,16 +227,24 @@ function fill(){
   $('bub').textContent = ab; $('bub').style.fontSize = ab.length > 14 ? '48px' : ab.length > 12 ? '50px' : '60px';
 }
 
+(function(){ var g = '', i, a; for (i = 0; i < 16; i++){ a = i * 22.5; g += '<rect x="-3" y="-98" width="6" height="34" rx="3" fill="' + (i % 2 ? '#FFC21A' : 'var(--c)') + '" transform="rotate(' + a + ')"/>'; } document.getElementById('rays').innerHTML = g; })();
+function say(t){ var b = $('b2'); if (!t){ b.className = ''; return; } b.className = ''; void b.offsetWidth; b.textContent = t; b.className = 'on'; }
 function play(){
   timers.forEach(clearTimeout); timers = [];
   ['s1','s2','s3'].forEach(function(id){ $(id).className = 'sc'; });
-  $('q').className = ''; $('ans').className = ''; $('abi').className = '';
+  $('q').className = ''; $('ans').className = ''; $('abi').className = ''; $('abi2').className = ''; $('burst').setAttribute('class', ''); say('');
   fill();
   var t = 60;
   at(t, function(){ $('s1').classList.add('on'); });
   t += TIME.S1;
   at(t, function(){ $('s1').className = 'sc off'; $('s2').classList.add('on'); });
-  at(t + TIME.Q, function(){ $('q').className = 'out'; $('ans').className = 'on'; });
+  /* ② 切り替え演出：アビわん登場 → 問いかけがぷるぷる → 答えがはじけて登場 */
+  var t2 = t;
+  at(t2 + 1000, function(){ $('abi2').className = 'in'; });
+  at(t2 + 1700, function(){ say('なんの日かな？'); });
+  at(t2 + TIME.Q - 1500, function(){ say('答えは…'); $('q').className = 'shake'; });
+  at(t2 + TIME.Q, function(){ $('q').className = 'out'; $('ans').className = 'on'; $('burst').setAttribute('class', 'pop'); say('これだワン！'); $('abi2').className = 'in jump'; });
+  at(t2 + TIME.Q + 2600, function(){ say(''); });
   t += TIME.S2;
   at(t, function(){ $('s2').className = 'sc off'; $('s3').classList.add('on'); $('abi').className = 'bob'; });
   t += TIME.S3;
