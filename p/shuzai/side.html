@@ -219,7 +219,9 @@ function dateLabel(iso){
   return p[1]+'/'+p[2]+'<small>（'+WD[w]+'）</small>';
 }
 function imgsOf(it){ var a = it.images || (it.image ? [it.image] : []); return a.filter(Boolean); }
-function imgSrc(f){ if (!f) return ''; return /^(https?:|\.\.?\/)/.test(f) ? f : 'img/' + encodeURIComponent(f); }
+/* 画像は番組表の更新時刻を付けて読む（同じ名前で差し替えた画像も、店頭機器に前の画像が残らないように） */
+function imgSrc(f){ if (!f) return ''; if (/^(https?:|\.\.?\/)/.test(f)) return f;
+  var v = (window.KV_SHUZAI || {}).updated || ''; return 'img/' + encodeURIComponent(f) + (v ? '?v=' + encodeURIComponent(v) : ''); }
 
 /* 文字が枠に収まるまで小さくする */
 function fitText(box, max, min){
@@ -369,6 +371,25 @@ function showIdle(){
 function check(){ var a = active(); if (a.length) showEvent(a); else showIdle(); }
 
 /* ---------- データ（data.js）を5分ごとに読み直す（ページは読み直さない） ---------- */
+/* このページ自体の版。ver.js と違っていたら（ページを直したとき）自分で読み直す。店頭機器に古いページが残らないように */
+var PAGE_VER = '20261221a';
+function checkVer(){
+  var s = document.createElement('script');
+  s.src = 'ver.js?t=' + Date.now();
+  s.onload = function(){
+    s.parentNode && s.parentNode.removeChild(s);
+    var v = window.KV_SHUZAI_VER;
+    /* 同じ版で読み直し済み（URL に v=その版）ならもう読み直さない（読み直しのくり返しを防ぐ） */
+    if (v && v !== PAGE_VER && location.search.indexOf('v=' + encodeURIComponent(v)) < 0){
+      var q = location.search.replace(/[?&]v=[^&]*/g, '').replace(/^&/, '?');
+      location.replace(location.pathname + (q ? q + '&' : '?') + 'v=' + encodeURIComponent(v) + location.hash);
+    }
+  };
+  s.onerror = function(){ s.parentNode && s.parentNode.removeChild(s); };
+  document.body.appendChild(s);
+}
+setTimeout(checkVer, 10000); setInterval(checkVer, 5*60*1000);
+
 function reloadData(){
   var s = document.createElement('script');
   s.src = 'data.js?t=' + Date.now();
