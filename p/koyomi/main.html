@@ -32,10 +32,10 @@ h1 span{color:var(--c)}
 .on .d1{transition-delay:.25s}.on .d2{transition-delay:.7s}.on .d3{transition-delay:1.2s}.on .d4{transition-delay:1.7s}
 
 /* ① 日付と二十四節気 */
-#date{position:absolute;left:0;right:0;top:6px;display:flex;align-items:center;justify-content:center;gap:26px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900}
+#date{position:absolute;left:0;right:0;top:6px;display:flex;align-items:flex-end;justify-content:center;gap:26px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900}
 #date .md{font-size:136px;line-height:1;letter-spacing:4px}
 #date .md small{font-size:80px;margin:0 6px}
-#date .wd{width:108px;height:108px;border-radius:50%;background:var(--c);color:#fff;font-size:64px;display:flex;align-items:center;justify-content:center;flex:none}
+#date .wd{height:96px;padding:0 30px;border-radius:999px;background:var(--c);color:#fff;font-size:56px;letter-spacing:4px;display:flex;align-items:center;justify-content:center;flex:none;margin-bottom:12px}
 #date .wd.sat{background:#1F6FD1}#date .wd.sun{background:#E60012}
 #sk{position:absolute;left:0;right:0;top:206px;bottom:0;border-radius:26px;background:var(--cs);border-top:14px solid var(--c);display:flex;flex-direction:column;justify-content:center;padding:0 64px}
 #sk .lab{display:flex;align-items:center;gap:16px;font-size:32px;font-weight:900;color:var(--c)}
@@ -105,7 +105,7 @@ h1,h1 *{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-ser
 (function(){
 var D = window.KV_KOYOMI_DATA || {SEKKI:{}, DAYS:{}};
 /* 秒数（ミリ秒）。S1＝日付と二十四節気、Q＝「きょうは何の日？」だけを見せる時間、S2＝答えまで含めた②の長さ、S3＝アビわんのひとこと */
-var TIME = { S1: 9000, Q: 3000, S2: 10000, S3: 7000 };
+var TIME = { S1: 9000, Q: 4500, S2: 11500, S3: 7000 };   /* 2026-12-20 「きょうは何の日？」を長めに（Q 3→4.5秒） */
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
 var WD = ['日','月','火','水','木','金','土'];
@@ -163,7 +163,7 @@ function fill(){
   $('q').querySelector('div').textContent = 'きょうは何の日？';
   /* ① 日付と節気 */
   $('md').innerHTML = (d.getUTCMonth()+1) + '<small>月</small>' + d.getUTCDate() + '<small>日</small>';
-  $('wd').textContent = WD[w]; $('wd').className = 'wd' + (w === 0 ? ' sun' : w === 6 ? ' sat' : '');
+  $('wd').textContent = WD[w] + '曜日'; $('wd').className = 'wd' + (w === 0 ? ' sun' : w === 6 ? ' sat' : '');
   var s = sekkiOf(day), nm = NAMES[s.i], S = D.SEKKI[nm] || {};
   var nx = nextSekki(day);
   $('skl').innerHTML = '<i>二十四節気</i>' + (s.start ? 'きょうは' : 'いまは') + (nx && !s.start ? '<span class="nx">' + esc(nx.name) + 'まで あと' + nx.days + '日</span>' : '');
