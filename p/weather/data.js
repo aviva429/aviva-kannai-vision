@@ -6,19 +6,20 @@
    pop：降水確率。短期予報の日は [0-6時, 6-12時, 12-18時, 18-24時]（過ぎた時間帯は null）、週間の日は数字1つ。
    high / low：横浜の最高・最低気温（不明なら null）
    fmt: 2（夜も今日から）
-   jma: 2026-12-20T05:00:00+09:00 / 2026-12-19T17:00:00+09:00 */
+   jma: 2026-12-20T17:00:00+09:00 / 2026-12-20T17:00:00+09:00 */
 window.KV_WEATHER = {
-  updated: "2026-12-20 05:38",
-  issued: "12/20 5時 横浜地方気象台発表",
+  updated: "2026-12-20 17:44",
+  issued: "12/20 17時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "きょうは一日 雨か雪の予報です。傘と暖かい服装でお越しください。あすの朝も冷え込むので、足元にご注意を。",
+  comment: "あしたは雪の予報です。暖かくして、足元に気をつけてお越しください。寒くなるので暖かい服装でどうぞ。週末は雨の心配が少なめです。",
   days: [
-    { date: "2026-12-20", weather: "雨か雪", icon: "rain", sub: "snow", high: 10, low: 6, pop: [null, 90, 90, 80], wind: "北の風" },
-    { date: "2026-12-21", weather: "雪か雨 昼前からくもり", icon: "rain", sub: "snow", high: 6, low: 2, pop: [70, 60, 40, 20], wind: "北の風" },
-    { date: "2026-12-22", weather: "くもり", icon: "cloud", sub: "", high: 10, low: 3, pop: 30 },
-    { date: "2026-12-23", weather: "くもり 時々 晴れ", icon: "cloud", sub: "sun", high: 13, low: 4, pop: 30 },
-    { date: "2026-12-24", weather: "くもり", icon: "cloud", sub: "", high: 12, low: 6, pop: 40 },
-    { date: "2026-12-25", weather: "くもり 一時 雨", icon: "cloud", sub: "rain", high: 13, low: 6, pop: 50 },
-    { date: "2026-12-26", weather: "くもり 時々 晴れ", icon: "cloud", sub: "sun", high: 12, low: 6, pop: 30 }
+    { date: "2026-12-20", weather: "雪か雨", icon: "rain", sub: "snow", high: 10, low: 6, pop: [null, null, null, 80], wind: "北の風 後 やや強く" },
+    { date: "2026-12-21", weather: "雪か雨 昼前からくもり", icon: "rain", sub: "snow", high: 6, low: 3, pop: [60, 60, 30, 10], wind: "北の風 はじめ やや強く" },
+    { date: "2026-12-22", weather: "晴れ 時々 くもり", icon: "sun", sub: "cloud", high: 11, low: 3, pop: 10 },
+    { date: "2026-12-23", weather: "晴れ 時々 くもり", icon: "sun", sub: "cloud", high: 13, low: 4, pop: 20 },
+    { date: "2026-12-24", weather: "くもり", icon: "cloud", sub: "", high: 14, low: 6, pop: 40 },
+    { date: "2026-12-25", weather: "くもり 一時 雨", icon: "cloud", sub: "rain", high: 13, low: 7, pop: 50 },
+    { date: "2026-12-26", weather: "くもり 時々 晴れ", icon: "cloud", sub: "sun", high: 13, low: 5, pop: 30 },
+    { date: "2026-12-27", weather: "晴れ 時々 くもり", icon: "sun", sub: "cloud", high: 11, low: 4, pop: 30 }
   ]
 };
