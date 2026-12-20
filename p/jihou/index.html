@@ -101,6 +101,9 @@ function state(ev,t,delay){
 function eo(x){return 1-Math.pow(1-x,3);}
 function mix(c1,c2,p){var a=[parseInt(c1.substr(1,2),16),parseInt(c1.substr(3,2),16),parseInt(c1.substr(5,2),16)],b=[parseInt(c2.substr(1,2),16),parseInt(c2.substr(3,2),16),parseInt(c2.substr(5,2),16)];
   return 'rgb('+Math.round(a[0]+(b[0]-a[0])*p)+','+Math.round(a[1]+(b[1]-a[1])*p)+','+Math.round(a[2]+(b[2]-a[2])*p)+')';}
+// 10秒ごとの「拍」：待ち時間に、目盛り・文言・アビわんが少しずつ動く
+var BEATS=[-50,-40,-30,-20,10,20,30,40,50];
+function lastBeat(t){var b=-999;for(var i=0;i<BEATS.length;i++)if(BEATS[i]<=t)b=BEATS[i];return b;}
 function draw(t,h){
   var ph=(h+23)%24,d=new Date();
   ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,W,H);
@@ -138,16 +141,27 @@ function draw(t,h){
 
   // --- 秒の目盛り：赤い丸が58.5秒で進み、右端で1.5秒止まる（スイス国鉄の駅時計） ---
   var gy=y0+bh+40,sec=((t%60)+60)%60;
-  for(var m=0;m<60;m++){var tx=x0+4+(tw-8)*m/59,big=m%5===0;
-    ctx.fillStyle=big?'#5a5a5e':'#333336';ctx.fillRect(tx-(big?4:3),gy+(big?0:12),big?8:6,big?52:28);}
+  var pp=(t<0||t>4.7)?Math.min(1,sec/58.5):(t<0?1:0),lb=lastBeat(t),wv=(t-lb)/0.9*70-6;
+  for(var m=0;m<60;m++){var tx=x0+4+(tw-8)*m/59,big=m%5===0,passed=m/59<=pp;
+    var glow=Math.max(0,1-Math.abs(m-wv)/5);
+    var base=passed?(big?232:150):(big?90:51);var v=Math.round(base+(255-base)*glow*.9);
+    ctx.fillStyle='rgb('+v+','+v+','+(v+(passed?0:3))+')';
+    var hgt=(big?52:28)+glow*14;ctx.fillRect(tx-(big?4:3),gy+(big?0:12)-glow*7,big?8:6,hgt);}
   var show=t<0||t>4.7;
   if(show){var p=Math.min(1,sec/58.5),dx=x0+4+(tw-8)*p;
-    ctx.fillStyle=RED;ctx.beginPath();ctx.arc(dx,gy+26,24,0,6.29);ctx.fill();}
+    ctx.fillStyle=RED;ctx.beginPath();ctx.arc(dx,gy+26,24,0,6.29);ctx.fill();
+    // 赤い丸の上に今の秒（毎秒変わる）
+    var ss=Math.floor(sec),sp=eo(pr(sec-ss,0,.25));ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    ctx.font='900 34px MT';ctx.fillStyle='#f4f4f1';ctx.globalAlpha=.55+.45*sp;ctx.fillText(z2(ss),Math.max(x0+24,Math.min(x0+tw-24,dx)),gy-8+(1-sp)*6);ctx.globalAlpha=1;}
 
   // --- 文言 ---
   var L0='まもなく '+h+'時です',L1=h+'時をお知らせします',L2='ただいま '+h+'時です',L3=MSG[h]||'';
   {
-    var cur=t<-10?L0:t<1.0?L1:t<4.4?L2:L3,chg=t<-10?-999:t<1.0?-10:t<4.4?1.0:4.4,ap=eo(pr(t,chg,chg+.45));
+    var LA='関内アビバビジョンの時報です',LB='本日も 23時まで営業しています',cur,chg;
+    if(t<-10){var seg=Math.floor((t+60)/10);cur=seg%2?LA:L0;chg=seg>0?-60+seg*10:-999;}
+    else if(t<1.0){cur=L1;chg=-10;}else if(t<4.4){cur=L2;chg=1.0;}
+    else if(t<20){cur=L3;chg=4.4;}else{var sg=Math.floor((t-20)/10);cur=sg%2?L3:LB;chg=20+sg*10;}
+    var ap=eo(pr(t,chg,chg+.45));
     var maxW=tw,fs=108;ctx.font='900 '+fs+'px JH';var mw2=ctx.measureText(cur).width;if(mw2>maxW)fs=Math.floor(fs*maxW/mw2);
     ctx.textBaseline='alphabetic';ctx.textAlign='left';
     ctx.globalAlpha=ap;ctx.fillStyle='#f4f4f1';ctx.font='900 '+fs+'px JH';ctx.fillText(cur,x0-4,1010+(1-ap)*24);ctx.globalAlpha=1;
@@ -156,11 +170,13 @@ function draw(t,h){
   // --- アビわん（右・全身・時計に重ねない）。正時に跳ねて時刻を指す ---
   if(IM.abi.complete){
     var jp=pr(t,1.0,1.45),back=pr(t,4.2,4.8);
-    var lift=Math.sin(Math.min(jp,1)*Math.PI)*44;
-    var tilt=-7*eo(jp)*(1-eo(back));
+    var bp=pr(t,lastBeat(t)+.15,lastBeat(t)+.75);         // 拍の小さな跳ね
+    var lift=Math.sin(Math.min(jp,1)*Math.PI)*44+Math.sin(bp*Math.PI)*22;
+    var tilt=-7*eo(jp)*(1-eo(back))-4*Math.sin(bp*Math.PI);
+    var breath=1+.012*Math.sin(t*2.1);                     // ゆっくり息をする
     var hh=720,ww=hh*520/690;
     ctx.save();ctx.translate(1600,1030-lift);ctx.rotate(tilt*Math.PI/180);
-    ctx.drawImage(IM.abi,-ww/2,-hh,ww,hh);ctx.restore();
+    ctx.scale(1,breath);ctx.drawImage(IM.abi,-ww/2,-hh,ww,hh);ctx.restore();
   }
 }
 
@@ -193,7 +209,7 @@ function now(){
 }
 // 機器（BrightSign LS445）の負担を減らす：動きのある時間帯は30コマ/秒、静かな時間帯は10コマ/秒で描く
 var lastDraw=0;
-function loop(){var S=now(),nowMs=performance.now(),busy=(S.t>-10.5&&S.t<-9)||(S.t>-4.5&&S.t<5.5);
+function loop(){var S=now(),nowMs=performance.now(),busy=(S.t>-10.5&&S.t<-9)||(S.t>-4.5&&S.t<5.5)||(S.t-lastBeat(S.t)<1.2);
   if(nowMs-lastDraw<(busy?32:95)){requestAnimationFrame(loop);return;}
   lastDraw=nowMs;try{draw(S.t,S.h);soundTick(S.t,S.h+'/'+(DEMO?base:''));}catch(e){}
   if(DEMO){var s=Math.floor(S.t);document.getElementById('ctT').textContent=s<0?z2((S.h+23)%24)+':59:'+z2(60+s):z2(S.h)+':00:'+z2(Math.min(s,59));}
