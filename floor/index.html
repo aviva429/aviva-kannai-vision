@@ -83,7 +83,7 @@ h1,h1 *,#date{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sa
 .call{position:absolute;left:24px;top:24px;background:var(--red);color:#fff;font-weight:900;font-size:44px;padding:14px 30px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:scale(0) rotate(-6deg);transform-origin:0 0;transition:transform .45s cubic-bezier(.2,1.6,.4,1);will-change:transform}
 .call.on{transform:scale(1) rotate(-3deg)}
 .call small{display:block;font-size:24px;font-weight:700;opacity:.9}
-.maw{position:absolute;right:18px;bottom:-12px;width:250px;transform:translateY(110%);transition:transform .55s cubic-bezier(.2,1.4,.4,1);will-change:transform}
+.maw{position:absolute;right:18px;bottom:-12px;width:250px;transform:translateY(145%);transition:transform .55s cubic-bezier(.2,1.4,.4,1);will-change:transform}
 .maw img{width:250px;display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
 .maw.on{transform:none}
 .maw.l{right:auto;left:18px}.maw.l img{transform:scaleX(-1)}.maw.l .mbub{right:auto;left:30px}
@@ -169,11 +169,12 @@ h1,h1 *,#date{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sa
 const F=[
  {n:1,c:'#C8102E',name:'4円パチンコフロア',cnt:[['4円パチンコ',255]],pt:'エヴァRED<br>日本最大級',note:'正面出入口からすぐ',
   z:[{call:'エヴァRED 日本最大級',sub:'エヴァ17RED 大量設置',f:[261,490],s:1.7}]},
- {n:2,c:'#9B1B3F',name:'パチンコ＆スロット<br>フロア',cnt:[['4円パチンコ',132],['46枚スロット',186]],pt:'東京喰種<br>関内最大級設置',note:'全台 加熱式タバコ喫煙OK',
-  z:[{call:'東京喰種 関内最大級設置',sub:'パチンコ・スロットどちらも充実',f:[735,700],s:1.5,l:1}]},
- {n:3,c:'#1F5FB0',name:'スロットフロア',cnt:[['46枚スロット',325]],pt:'ハナハナ・ジャグラー<br>関内最大級設置',note:'ニューキングハナハナV-30 全25台',
+ {n:2,c:'#9B1B3F',name:'パチンコ＆スロット<br>フロア',cnt:[['4円パチンコ',132],['46枚スロット',186]],pt:'バジリスクⅣ 関内最大<br>SAO 県下最大級',note:'全台 加熱式タバコ喫煙OK',
+  z:[{call:'バジリスクⅣ 関内最大',sub:'スマスロ バジリスクⅣ 30台',f:[430,665],s:1.6},
+     {call:'SAOファントムバレット 県下最大級',sub:'最新台 28台 設置',f:[670,345],s:1.6}]},
+ {n:3,c:'#1F5FB0',name:'スロットフロア',cnt:[['46枚スロット',325]],pt:'ハナハナ・ジャグラー<br>関内最大級設置',note:'ニューキングハナハナV-30 計28台',
   z:[{call:'ジャグラー 関内最大級設置',sub:'ずらりと並ぶジャグラーシリーズ',f:[733,360],s:1.55},
-     {call:'ハナハナ 関内最大級設置',sub:'ニューキングハナハナV-30 全25台',f:[653,688],s:1.6,l:1}]},
+     {call:'ハナハナ 関内最大級設置',sub:'ニューキングハナハナV-30 計28台',f:[653,688],s:1.6,l:1}]},
  {n:4,c:'#1E8E3E',name:'低貸フロア',cnt:[['1円パチンコ',190],['5円スロット',82]],pt:'地域最大<br>低貸フロア',note:'電子タバコ喫煙可能エリア',
   z:[{call:'地域最大 低貸フロア',sub:'海シリーズもたっぷり',f:[740,320],s:1.7}]}
 ];
