@@ -8,7 +8,7 @@
 <script src="../../lite.js"></script>
 <style>
 /* 関内クイズ（2026-12-22〜・仮）。メイン枠（1280×720）専用。関内・横浜の三択クイズを1回に1問。
-   進め方（約26秒）：問題 → 選択肢が1つずつ出る → アビわん「わかるかな？」＋考える時間のバー → 正解が光る → ひとこと解説
+   進め方（約27秒）：問題 → 選択肢が1つずつ出る → アビわん「わかるかな？」＋考える時間のバー → 正解が光る → ひとこと解説
    問題は同じフォルダの data.js。10分ごとに次の問題へ進む（確認用：URL末尾に ?n=3 で3問目を表示）
    動きは transform / opacity だけ。まとめ再生の持ち時間（slot）に入るときは、最後まで見せたら「done」を送る */
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
@@ -80,7 +80,7 @@ h1,h1 *{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-ser
 (function(){
 var QZ = window.KV_QUIZ || [];
 /* 秒数（ミリ秒）。READ＝問題と選択肢が出そろうまで、THINK＝考える時間、ANS＝正解と解説を見せる時間 */
-var TIME = { READ: 6500, THINK: 6000, ANS: 9000 };
+var TIME = { READ: 9500, THINK: 7500, ANS: 10000 };   /* 2026-12-22 全体を長めに（6.5/6/9秒 → 9.5/7.5/10秒） */
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
 var QS = location.search, SLOT = +((QS.match(/[?&]slot=(\d+)/)||[])[1]||0);
@@ -110,19 +110,19 @@ function play(){
   $('note').textContent = q.note || '';
   var t = 60;
   at(t, function(){ $('qz').className = 'on'; });
-  [0,1,2].forEach(function(i){ at(t + 2600 + i * 900, function(){ $('c' + i).className = 'c on'; }); });
-  at(t + 5200, function(){ $('abi').className = 'in'; });
-  at(t + 5900, function(){ say('わかるかな？'); });
+  [0,1,2].forEach(function(i){ at(t + 4000 + i * 1300, function(){ $('c' + i).className = 'c on'; }); });
+  at(t + 7700, function(){ $('abi').className = 'in'; });
+  at(t + 8400, function(){ say('わかるかな？'); });
   t += TIME.READ;
   at(t, function(){ var b = $('bar'); b.className = 'on'; b.firstChild.style.transitionDuration = (TIME.THINK - 300) + 'ms'; void b.offsetWidth; b.className = 'on run'; });
-  at(t + TIME.THINK - 1600, function(){ say('正解は…'); });
+  at(t + TIME.THINK - 2000, function(){ say('正解は…'); });
   t += TIME.THINK;
   at(t, function(){
     [0,1,2].forEach(function(i){ $('c' + i).className = 'c on ' + (i === q.ok ? 'ok' : 'ng'); });
     $('bar').className = ''; $('burst').style.top = (366 + q.ok * 112) + 'px'; $('burst').setAttribute('class', 'pop');
     say(L[q.ok] + ' だワン！'); $('abi').className = 'in jump';
   });
-  at(t + 1400, function(){ $('note').className = 'on'; });
+  at(t + 1800, function(){ $('note').className = 'on'; });
   t += TIME.ANS;
   at(t, function(){ plays++; if (SLOT){ kvPost({kv:'done'}); return; } play(); });
   if (SLOT) kvPost({kv:'plan', sec: t/1000});
