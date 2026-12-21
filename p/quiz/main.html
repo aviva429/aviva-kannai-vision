@@ -9,7 +9,7 @@
 <style>
 /* 神奈川クイズ（2026-12-22〜・仮。はじめの名前は「関内クイズ」）。メイン枠（1280×720）専用。神奈川・横浜・関内の三択クイズを1回に1問。
    進め方（約27秒）：問題 → 選択肢が1つずつ出る → アビわん「わかるかな？」＋考える時間のバー → 正解が光る → ひとこと解説
-   問題は同じフォルダの data.js。10分ごとに次の問題へ進む（確認用：URL末尾に ?n=3 で3問目を表示）
+   問題は同じフォルダの data.js（2026-12-22〜 74問。のせない内容の決まりも data.js の先頭に）。10分ごとに次の問題へ進む（確認用：URL末尾に ?n=3 で3問目を表示）
    動きは transform / opacity だけ。まとめ再生の持ち時間（slot）に入るときは、最後まで見せたら「done」を送る */
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 *{box-sizing:border-box}
@@ -107,7 +107,7 @@ function play(){
   var lines = q.q.split('\n'), mx = 0; lines.forEach(function(x){ if (x.length > mx) mx = x.length; });
   $('qt').style.fontSize = mx > 19 ? '46px' : mx > 16 ? '52px' : '58px';
   $('ch').innerHTML = q.a.map(function(x, i){ return '<div class="c" id="c' + i + '"><i>' + L[i] + '</i><b>' + esc(x) + '</b></div>'; }).join('');
-  $('note').textContent = q.note || '';
+  var nt = q.note || ''; $('note').textContent = nt; $('note').style.fontSize = nt.length > 22 ? '32px' : nt.length > 20 ? '35px' : '38px';
   var t = 60;
   at(t, function(){ $('qz').className = 'on'; });
   [0,1,2].forEach(function(i){ at(t + 4000 + i * 1300, function(){ $('c' + i).className = 'c on'; }); });
