@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン 関内クイズ（メイン枠 1280×720）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
+<style>
+/* 関内クイズ（2026-12-22〜・仮）。メイン枠（1280×720）専用。関内・横浜の三択クイズを1回に1問。
+   進め方（約26秒）：問題 → 選択肢が1つずつ出る → アビわん「わかるかな？」＋考える時間のバー → 正解が光る → ひとこと解説
+   問題は同じフォルダの data.js。10分ごとに次の問題へ進む（確認用：URL末尾に ?n=3 で3問目を表示）
+   動きは transform / opacity だけ。まとめ再生の持ち時間（slot）に入るときは、最後まで見せたら「done」を送る */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29;--c:#6A45C9;--cs:#EEE9FA}
+#hd{position:absolute;left:40px;right:40px;top:22px;height:70px;display:flex;align-items:center}
+h1{margin:0;font-size:56px;font-weight:900;line-height:1;letter-spacing:2px;white-space:nowrap}
+h1 span{color:var(--c)}
+#rule{position:absolute;left:40px;right:40px;top:104px;height:6px;border-radius:3px;background:var(--c);overflow:hidden}
+#rule::after{content:"";position:absolute;top:0;bottom:0;left:0;width:160px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));
+  transform:translateX(-200px);animation:shine 5s cubic-bezier(.5,0,.5,1) 1.2s infinite}
+@keyframes shine{0%{transform:translateX(-200px)}30%,100%{transform:translateX(1400px)}}
+
+#qz{position:absolute;left:40px;right:40px;top:128px;height:176px;display:flex;align-items:center;gap:26px;opacity:0;transform:translateY(24px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+#qz.on{opacity:1;transform:none}
+#qz .Q{flex:none;width:120px;height:120px;border-radius:28px;background:var(--c);color:#fff;font-family:'Montserrat','KV Title',sans-serif;font-weight:900;font-size:84px;display:flex;align-items:center;justify-content:center}
+#qz .t{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:56px;line-height:1.3;letter-spacing:1px;white-space:pre-line}
+#ch{position:absolute;left:40px;top:318px;width:860px}
+.c{position:relative;height:96px;margin-bottom:16px;border-radius:22px;background:var(--cs);display:flex;align-items:center;padding:0 28px;gap:24px;opacity:0;transform:translateX(-50px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),background-color .4s}
+.c.on{opacity:1;transform:none}
+.c i{font-style:normal;flex:none;width:64px;height:64px;border-radius:50%;background:#fff;color:var(--c);font-family:'Montserrat','KV Title',sans-serif;font-weight:900;font-size:40px;display:flex;align-items:center;justify-content:center}
+.c b{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:52px;white-space:nowrap}
+.c.ng{opacity:.28;transform:scale(.97)}
+.c.ok{background:var(--c);color:#fff;animation:okpop .7s cubic-bezier(.3,1.7,.5,1) both}
+.c.ok::after{content:"正解";position:absolute;right:24px;top:50%;margin-top:-28px;height:56px;padding:0 22px;border-radius:999px;background:#FFC21A;color:#1A1D29;font-weight:900;font-size:32px;display:flex;align-items:center}
+@keyframes okpop{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1.02)}}
+#bar{position:absolute;left:40px;width:860px;bottom:26px;height:14px;border-radius:7px;background:var(--cs);overflow:hidden;opacity:0;transition:opacity .4s}
+#bar.on{opacity:1}
+#bar span{display:block;height:100%;background:var(--c);transform-origin:0 50%;transform:scaleX(1)}
+#bar.run span{transition:transform linear;transform:scaleX(0)}
+#note{position:absolute;left:40px;width:860px;bottom:6px;height:60px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;white-space:nowrap;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .6s}
+#note.on{opacity:1;transform:none}
+#abi{position:absolute;right:40px;bottom:-30px;width:270px;height:350px;transform:translateY(400px);transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+#abi img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.25))}
+#abi.in{transform:none}
+#abi.in.jump{animation:jump .5s cubic-bezier(.3,0,.5,1) 2 alternate}
+@keyframes jump{from{transform:none}to{transform:translateY(-46px) rotate(-4deg)}}
+#bb{position:absolute;right:40px;bottom:326px;width:270px;text-align:center;background:#1A1D29;color:#fff;border-radius:22px;padding:16px 10px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:36px;white-space:nowrap;
+  opacity:0;transform:translateY(16px) scale(.8);transform-origin:50% 100%;transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+#bb::after{content:"";position:absolute;left:50%;margin-left:-12px;bottom:-20px;border:12px solid transparent;border-top:22px solid #1A1D29;border-bottom:0}
+#bb.on{opacity:1;transform:none}
+#burst{position:absolute;left:470px;top:400px;width:900px;height:900px;margin:-450px 0 0 -450px;opacity:0;transform:scale(.3);pointer-events:none}
+#burst.pop{animation:burst 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes burst{0%{opacity:0;transform:scale(.3)}15%{opacity:.9}100%{opacity:0;transform:scale(1.2) rotate(12deg)}}
+html.night #stage{background:#0D0F16;color:#EEF0F5;--c:#8B6BE8;--cs:#211B38}
+html.night .c i{background:#0D0F16}
+html.night #bb{background:#2E3346}html.night #bb::after{border-top-color:#2E3346}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h1 *{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif!important}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="hd"><h1>関内<span>クイズ</span></h1></div>
+ <div id="rule"></div>
+ <svg id="burst" viewBox="-100 -100 200 200"><g id="rays"></g></svg>
+ <div id="qz"><div class="Q">Q</div><div class="t" id="qt"></div></div>
+ <div id="ch"></div>
+ <div id="bar"><span></span></div>
+ <div id="note"></div>
+ <div id="bb"></div>
+ <div id="abi"><img src="../../abiwan.png" alt=""></div>
+</div></div>
+<script src="../../opening.js?v=20261218a" data-title="関内クイズ" data-en="QUIZ" data-color="#6A45C9"></script>
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+(function(){
+var QZ = window.KV_QUIZ || [];
+/* 秒数（ミリ秒）。READ＝問題と選択肢が出そろうまで、THINK＝考える時間、ANS＝正解と解説を見せる時間 */
+var TIME = { READ: 6500, THINK: 6000, ANS: 9000 };
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+var QS = location.search, SLOT = +((QS.match(/[?&]slot=(\d+)/)||[])[1]||0);
+window.KV_DONE_SIGNAL = !!SLOT;
+window.KV_PAGE_SEC = (TIME.READ + TIME.THINK + TIME.ANS)/1000 + 1;
+function kvPost(m){ try{ if (parent !== window) parent.postMessage(m, '*'); }catch(e){} }
+var timers = [], plays = 0;
+function at(ms, f){ timers.push(setTimeout(f, ms)); }
+function say(t){ var b = $('bb'); b.className = ''; if (!t) return; void b.offsetWidth; b.textContent = t; b.className = 'on'; }
+(function(){ var g = '', i; for (i = 0; i < 16; i++) g += '<rect x="-3" y="-98" width="6" height="34" rx="3" fill="' + (i % 2 ? '#FFC21A' : '#6A45C9') + '" transform="rotate(' + (i * 22.5) + ')"/>'; $('rays').innerHTML = g; })();
+
+/* どの問題を出すか：10分ごとに次へ。単体で流しっぱなしのときは1回ごとに次へ */
+function pick(){
+  var m = QS.match(/[?&]n=(\d+)/); if (m) return (+m[1] - 1 + plays) % QZ.length;
+  return (Math.floor(Date.now() / 600000) + plays) % QZ.length;
+}
+function play(){
+  timers.forEach(clearTimeout); timers = [];
+  if (!QZ.length) return;
+  var q = QZ[pick()], L = ['A','B','C'];
+  $('qz').className = ''; $('note').className = ''; $('abi').className = ''; $('bar').className = ''; $('burst').setAttribute('class', ''); say('');
+  $('bar').firstChild.style.transitionDuration = '0s';
+  $('qt').textContent = q.q;
+  var lines = q.q.split('\n'), mx = 0; lines.forEach(function(x){ if (x.length > mx) mx = x.length; });
+  $('qt').style.fontSize = mx > 19 ? '46px' : mx > 16 ? '52px' : '58px';
+  $('ch').innerHTML = q.a.map(function(x, i){ return '<div class="c" id="c' + i + '"><i>' + L[i] + '</i><b>' + esc(x) + '</b></div>'; }).join('');
+  $('note').textContent = q.note || '';
+  var t = 60;
+  at(t, function(){ $('qz').className = 'on'; });
+  [0,1,2].forEach(function(i){ at(t + 2600 + i * 900, function(){ $('c' + i).className = 'c on'; }); });
+  at(t + 5200, function(){ $('abi').className = 'in'; });
+  at(t + 5900, function(){ say('わかるかな？'); });
+  t += TIME.READ;
+  at(t, function(){ var b = $('bar'); b.className = 'on'; b.firstChild.style.transitionDuration = (TIME.THINK - 300) + 'ms'; void b.offsetWidth; b.className = 'on run'; });
+  at(t + TIME.THINK - 1600, function(){ say('正解は…'); });
+  t += TIME.THINK;
+  at(t, function(){
+    [0,1,2].forEach(function(i){ $('c' + i).className = 'c on ' + (i === q.ok ? 'ok' : 'ng'); });
+    $('bar').className = ''; $('burst').style.top = (366 + q.ok * 112) + 'px'; $('burst').setAttribute('class', 'pop');
+    say(L[q.ok] + ' だワン！'); $('abi').className = 'in jump';
+  });
+  at(t + 1400, function(){ $('note').className = 'on'; });
+  t += TIME.ANS;
+  at(t, function(){ plays++; if (SLOT){ kvPost({kv:'done'}); return; } play(); });
+  if (SLOT) kvPost({kv:'plan', sec: t/1000});
+}
+
+/* 夜用デザイン（各コンテンツと同じ計算：横浜の日の出・日の入り） */
+function sun(){var j=new Date(Date.now()+9*3600e3),y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ var g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ var de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ var ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ var rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode(); setInterval(mode,60000); addEventListener('hashchange',mode);
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/1280,h/720)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+setInterval(function(){ var j=new Date(Date.now()+9*3600e3); if (j.getUTCHours()===5 && j.getUTCMinutes()===0) location.reload(); }, 60000);
+(window.KV_AFTER_OPEN||function(f){f();})(play);
+})();
+</script>
+</body>
+</html>
