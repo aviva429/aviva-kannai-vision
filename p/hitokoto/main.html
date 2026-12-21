@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン アビわんの街のひとこと（メイン枠 1280×720）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
+<style>
+/* アビわんの街のひとこと（2026-12-22〜）。メイン枠（1280×720）専用。街のマナーや季節のあいさつを、アビわんがひとこと。
+   進め方（1回に1つ・約14秒）：アビわん登場 → 吹き出しに大きなひとこと → 下に短い説明
+   ひとことはこのページの ALL（一年じゅう）と SEASON（季節ごと）。5分ごとに次へ進む（確認用：?n=3 で3つ目、?m=7 で7月として表示）
+   動きは transform / opacity だけ。まとめ再生の持ち時間（slot）に入るときは、最後まで見せたら「done」を送る */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29;--c:#E8720C;--cs:#FDEBD9}
+#hd{position:absolute;left:40px;right:40px;top:22px;height:70px;display:flex;align-items:center}
+h1{margin:0;font-size:56px;font-weight:900;line-height:1;letter-spacing:2px;white-space:nowrap}
+h1 span{color:var(--c)}
+#rule{position:absolute;left:40px;right:40px;top:104px;height:6px;border-radius:3px;background:var(--c);overflow:hidden}
+#rule::after{content:"";position:absolute;top:0;bottom:0;left:0;width:160px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));
+  transform:translateX(-200px);animation:shine 5s cubic-bezier(.5,0,.5,1) 1.2s infinite}
+@keyframes shine{0%{transform:translateX(-200px)}30%,100%{transform:translateX(1400px)}}
+
+#abi{position:absolute;left:60px;bottom:-30px;width:430px;height:560px;transform:translateY(620px);transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+#abi img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.22))}
+#abi.in{transform:none}
+#abi.in.bob{animation:bob 1.8s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+#bub{position:absolute;left:530px;right:40px;top:170px;height:300px;border-radius:36px;background:var(--c);color:#fff;display:flex;align-items:center;padding:0 44px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:74px;line-height:1.3;letter-spacing:0;white-space:pre;
+  opacity:0;transform:scale(.7);transform-origin:0 60%;transition:opacity .4s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+#bub::before{content:"";position:absolute;left:-46px;top:150px;border:26px solid transparent;border-right:48px solid var(--c);border-left:0}
+#bub.on{opacity:1;transform:none}
+#sub{position:absolute;left:530px;right:40px;top:500px;height:110px;border-radius:24px;background:var(--cs);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700;white-space:nowrap;opacity:0;transform:translateY(20px);transition:opacity .6s,transform .7s}
+#sub.on{opacity:1;transform:none}
+html.night #stage{background:#0D0F16;color:#EEF0F5;--cs:#2B1D10}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h1 *{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif!important}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="hd"><h1>アビわんの<span>街のひとこと</span></h1></div>
+ <div id="rule"></div>
+ <div id="bub"></div>
+ <div id="sub"></div>
+ <div id="abi"><img src="../../abiwan.png" alt=""></div>
+</div></div>
+<script src="../../opening.js?v=20261218a" data-title="アビわんの街のひとこと" data-en="ABIWAN" data-color="#E8720C"></script>
+<script>
+(function(){
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+var QS = location.search, SLOT = +((QS.match(/[?&]slot=(\d+)/)||[])[1]||0);
+window.KV_DONE_SIGNAL = !!SLOT;
+function kvPost(m){ try{ if (parent !== window) parent.postMessage(m, '*'); }catch(e){} }
+var timers = [], plays = 0;
+function at(ms, f){ timers.push(setTimeout(f, ms)); }
+function finish(t){ at(t, function(){ plays++; if (SLOT){ kvPost({kv:'done'}); return; } play(); }); if (SLOT) kvPost({kv:'plan', sec: t/1000}); }
+/* 日本時間のきょう（確認用：URL末尾に ?at=2027-02-03 でその日として表示） */
+function today(){ var m = QS.match(/[?&]at=(\d{4})-(\d{2})-(\d{2})/); if (m) return Date.UTC(+m[1], +m[2]-1, +m[3]);
+  var j = new Date(Date.now() + 9*3600e3); return Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate()); }
+window.KV_PAGE_SEC = 15;
+/* ひとことの一覧。big＝吹き出し（2行まで・1行11文字まで。改行は \n）、sub＝下のひとこと（19文字まで）
+   ALL＝一年じゅう、月ごとの組＝その季節だけ。1回に1つ、5分ごとに次へ進む。足すときは同じ形で1行足すだけ
+   決まり：命令口調にしない／だれかを責めない／出玉を連想させる言葉を使わない */
+var ALL = [
+  ['歩きスマホに\n気をつけてワン！', '前を見て、安全に歩きましょう'],
+  ['自転車は\n決められた場所へ', '歩道を、みんなで気持ちよく'],
+  ['ポイ捨てゼロで\nきれいな関内に', 'ごみは、ごみ箱か持ち帰りで'],
+  ['ゆずり合いで\n笑顔の街だワン！', '歩道も階段も、おたがいさま'],
+  ['横断歩道は\n青になってから', 'あわてず、ゆっくり渡りましょう'],
+  ['きょうも一日\nおつかれさまワン', '気をつけて、お帰りください']
+];
+var SEASON = {
+  winter: [['あったかくして\nお出かけだワン！', '朝晩は、ぐっと冷えこみます'], ['手洗い・うがいで\n元気な冬にワン', '帰ったら、まず手洗いを'], ['足もとに\n気をつけてワン！', '雨や雪の日は、すべりやすくなります']],
+  spring: [['新しい季節、\n応援してるワン！', '新生活のみなさん、ようこそ関内へ'], ['春の交通安全、\nよろしくワン！', '新一年生が、街を歩きはじめます']],
+  summer: [['こまめな水分補給を\n忘れずにワン！', 'のどがかわく前に、ひとくち'], ['傘のしずくは\n入口で落としてね', '雨の日も、足もとを気持ちよく'], ['日かげで\nひと休みワン！', '暑い日は、むりをしないで']],
+  autumn: [['日が短くなったワン\n明るい服で安全に', '夕方は、早めのライト点灯を'], ['食欲の秋、\n読書の秋だワン！', 'すごしやすい季節になりました']]
+};
+var TIME = { HOLD: 14000 };
+function list(){ var m = new Date(today()).getUTCMonth() + 1, mm = QS.match(/[?&]m=(\d+)/); if (mm) m = +mm[1];
+  var s = m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn', a = SEASON[s], out = [], i;
+  for (i = 0; i < ALL.length; i++){ out.push(ALL[i]); if (a[i]) out.push(a[i]); } return out; }
+function play(){
+  timers.forEach(clearTimeout); timers = [];
+  var L = list(), n = QS.match(/[?&]n=(\d+)/), x = L[((n ? +n[1] - 1 : Math.floor(Date.now()/300000)) + plays) % L.length];
+  $('bub').className = ''; $('sub').className = ''; $('abi').className = '';
+  $('bub').textContent = x[0]; $('sub').textContent = x[1];
+  var mx = 0; x[0].split('\n').forEach(function(l){ if (l.length > mx) mx = l.length; }); $('bub').style.fontSize = mx > 10 ? '54px' : mx > 9 ? '60px' : mx > 8 ? '66px' : mx > 7 ? '72px' : '78px';
+  at(60, function(){ $('abi').className = 'in'; });
+  at(1100, function(){ $('bub').className = 'on'; $('abi').className = 'in bob'; });
+  at(3600, function(){ $('sub').className = 'on'; });
+  finish(TIME.HOLD);
+}
+
+/* 夜用デザイン（各コンテンツと同じ計算：横浜の日の出・日の入り） */
+
+function sun(){var j=new Date(Date.now()+9*3600e3),y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ var g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ var de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ var ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ var rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode(); setInterval(mode,60000); addEventListener('hashchange',mode);
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/1280,h/720)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+setInterval(function(){ var j=new Date(Date.now()+9*3600e3); if (j.getUTCHours()===5 && j.getUTCMinutes()===0) location.reload(); }, 60000);
+(window.KV_AFTER_OPEN||function(f){f();})(play);
+})();
+</script>
+</body>
+</html>

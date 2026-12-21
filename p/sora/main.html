@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン 今夜の月と空（メイン枠 1280×720）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
+<style>
+/* 今夜の月と空（2026-12-22〜）。メイン枠（1280×720）専用。空を見上げるきっかけになる「つなぎ」用のコンテンツ。いつも夜空の色。
+   進め方（約21秒）：① 今夜の月の形と名前・次の満月（新月）まであと何日 → ② きょうの日の入り・あすの日の出・昼の長さ（きのうとの差）
+   月の形と日の出・日の入りは、その日の日付からページの中で計算する（入力は不要。場所は横浜）
+   動きは transform / opacity だけ。まとめ再生の持ち時間（slot）に入るときは、最後まで見せたら「done」を送る */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29;--c:#2F4AA8;--cs:#18224D}
+#hd{position:absolute;left:40px;right:40px;top:22px;height:70px;display:flex;align-items:center}
+h1{margin:0;font-size:56px;font-weight:900;line-height:1;letter-spacing:2px;white-space:nowrap}
+h1 span{color:var(--c)}
+#rule{position:absolute;left:40px;right:40px;top:104px;height:6px;border-radius:3px;background:var(--c);overflow:hidden}
+#rule::after{content:"";position:absolute;top:0;bottom:0;left:0;width:160px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));
+  transform:translateX(-200px);animation:shine 5s cubic-bezier(.5,0,.5,1) 1.2s infinite}
+@keyframes shine{0%{transform:translateX(-200px)}30%,100%{transform:translateX(1400px)}}
+
+#stage{background:#0C1330!important;color:#F2F4FA!important}
+h1 span{color:#FFD76A!important}
+#rule{background:#3B4C8F!important}
+.star{position:absolute;border-radius:50%;background:#fff;opacity:.7}
+.sc{position:absolute;left:40px;right:40px;top:132px;bottom:34px;opacity:0;transform:translateY(24px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.sc.on{opacity:1;transform:none}.sc.off{opacity:0;transform:translateY(-24px)}
+.it{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.on .it{opacity:1;transform:none}.on .d1{transition-delay:.5s}.on .d2{transition-delay:1.3s}.on .d3{transition-delay:2.2s}.on .d4{transition-delay:3.1s}
+#moon{position:absolute;left:70px;top:60px;width:400px;height:400px;transform:scale(.7);opacity:0;transition:opacity 1s,transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.on #moon{opacity:1;transform:none}
+#mi{position:absolute;left:540px;right:0;top:70px}
+#mi .k{font-size:38px;font-weight:900;color:#9FB2F0;letter-spacing:4px}
+#mi .n{margin-top:10px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:112px;line-height:1.1;letter-spacing:4px;color:#FFE9A8;white-space:nowrap}
+#mi .s{margin-top:8px;font-size:38px;font-weight:700;color:#C9D2EE}
+#mi .c{margin-top:30px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:56px;white-space:nowrap}
+#mi .c b{font-family:'Montserrat','KV Title',sans-serif;font-size:130px;color:#FFD76A;margin:0 12px;line-height:1}
+.tile{position:absolute;top:10px;width:420px;height:270px;border-radius:26px;background:#18224D;border-top:12px solid #FFD76A;padding:26px 36px}
+.tile .k{font-size:36px;font-weight:900;color:#9FB2F0;letter-spacing:2px}
+.tile .v{margin-top:6px;font-family:'Montserrat','KV Title',sans-serif;font-weight:900;font-size:108px;line-height:1.25;letter-spacing:1px;white-space:nowrap}
+.tile .v small{font-family:'KV Noto','Noto Sans JP',sans-serif;font-size:34px;font-weight:700;margin-left:8px;color:#C9D2EE}
+#t2{border-top-color:#FF9E5E}
+#dl{position:absolute;left:0;width:860px;top:312px;height:220px;border-radius:26px;background:#18224D;display:flex;flex-direction:column;justify-content:center;padding:0 40px}
+#dl .a{font-size:38px;font-weight:700;color:#C9D2EE}
+#dl .a b{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:60px;color:#fff;margin:0 10px}
+#dl .b{margin-top:10px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:50px;color:#FFD76A;white-space:nowrap}
+#abi{position:absolute;right:0;bottom:-40px;width:250px;height:330px;transform:translateY(380px);transition:transform .8s cubic-bezier(.3,1.4,.5,1) 3.4s}
+.on #abi{transform:none}
+#abi img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
+#bb{position:absolute;right:-10px;bottom:300px;width:340px;text-align:center;background:#fff;color:#0C1330;border-radius:22px;padding:14px 8px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:28px;white-space:nowrap;opacity:0;transform:scale(.8);transform-origin:60% 100%;transition:opacity .4s 4.3s,transform .5s cubic-bezier(.3,1.6,.5,1) 4.3s}
+#bb::after{content:"";position:absolute;right:130px;bottom:-20px;border:12px solid transparent;border-top:22px solid #fff;border-bottom:0}
+.on #bb{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h1 *{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif!important}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="stars"></div>
+ <div id="hd"><h1>今夜の<span>月と空</span></h1></div>
+ <div id="rule"></div>
+ <div class="sc" id="s1">
+  <svg id="moon" viewBox="-200 -200 400 400"><circle r="188" fill="#FFE9A8" opacity=".10"/><circle r="160" fill="#27325E"/><path id="lit" fill="#FFE9A8"/><g fill="#E9CF86" opacity=".55" id="crater"><circle cx="-50" cy="-40" r="26"/><circle cx="40" cy="50" r="34"/><circle cx="60" cy="-70" r="16"/><circle cx="-70" cy="60" r="14"/></g></svg>
+  <div id="mi"><div class="k it">今夜の月</div><div class="n it d1" id="mn"></div><div class="s it d2" id="ms"></div><div class="c it d3" id="mc"></div></div>
+ </div>
+ <div class="sc" id="s2">
+  <div class="tile it" id="t1" style="left:0"><div class="k">きょうの日の入り</div><div class="v" id="v1"></div></div>
+  <div class="tile it d1" id="t2" style="left:440px"><div class="k">あすの日の出</div><div class="v" id="v2"></div></div>
+  <div id="dl" class="it d2"><div class="a" id="da"></div><div class="b" id="db"></div></div>
+  <div id="bb">空を見上げてみるワン！</div>
+  <div id="abi"><img src="../../abiwan.png" alt=""></div>
+ </div>
+</div></div>
+<script src="../../opening.js?v=20261218a" data-title="今夜の月と空" data-en="SKY" data-color="#2F4AA8"></script>
+<script>
+(function(){
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+var QS = location.search, SLOT = +((QS.match(/[?&]slot=(\d+)/)||[])[1]||0);
+window.KV_DONE_SIGNAL = !!SLOT;
+function kvPost(m){ try{ if (parent !== window) parent.postMessage(m, '*'); }catch(e){} }
+var timers = [], plays = 0;
+function at(ms, f){ timers.push(setTimeout(f, ms)); }
+function finish(t){ at(t, function(){ plays++; if (SLOT){ kvPost({kv:'done'}); return; } play(); }); if (SLOT) kvPost({kv:'plan', sec: t/1000}); }
+/* 日本時間のきょう（確認用：URL末尾に ?at=2027-02-03 でその日として表示） */
+function today(){ var m = QS.match(/[?&]at=(\d{4})-(\d{2})-(\d{2})/); if (m) return Date.UTC(+m[1], +m[2]-1, +m[3]);
+  var j = new Date(Date.now() + 9*3600e3); return Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate()); }
+window.KV_PAGE_SEC = 22;
+/* 秒数（ミリ秒）。S1＝今夜の月、S2＝日の入り・日の出・昼の長さ */
+var TIME = { S1: 10000, S2: 11000 };
+var R = Math.PI/180;
+function jT(ms){ return (ms/864e5 + 2440587.5 - 2451545.0 + 69/86400)/36525; }
+/* 太陽の黄経（度） */
+function sunLon(ms){ var T = jT(ms), L0 = 280.46646 + 36000.76983*T + 0.0003032*T*T, M = (357.52911 + 35999.05029*T - 0.0001537*T*T)*R;
+  var C = (1.914602 - 0.004817*T - 0.000014*T*T)*Math.sin(M) + (0.019993 - 0.000101*T)*Math.sin(2*M) + 0.000289*Math.sin(3*M);
+  return L0 + C - 0.00569 - 0.00478*Math.sin((125.04 - 1934.136*T)*R); }
+/* 月の黄経（度）。おもな項だけ（誤差は月の動きで1時間ぶんほど。満ち欠けの表示には十分） */
+function moonLon(ms){ var T = jT(ms), D = (297.8501921 + 445267.1114034*T)*R, M = (357.5291092 + 35999.0502909*T)*R, m = (134.9633964 + 477198.8675055*T)*R, F = (93.272095 + 483202.0175233*T)*R;
+  return 218.3164477 + 481267.88123421*T + 6.288774*Math.sin(m) + 1.274027*Math.sin(2*D - m) + 0.658314*Math.sin(2*D) + 0.213618*Math.sin(2*m) - 0.185116*Math.sin(M)
+    - 0.114332*Math.sin(2*F) + 0.058793*Math.sin(2*D - 2*m) + 0.057066*Math.sin(2*D - M - m) + 0.053322*Math.sin(2*D + m) + 0.045758*Math.sin(2*D - M); }
+/* 太陽と月の離れぐあい（0＝新月、90＝上弦、180＝満月、270＝下弦） */
+function elong(ms){ var e = (moonLon(ms) - sunLon(ms)) % 360; return e < 0 ? e + 360 : e; }
+/* 次の満月・新月まで、日本時間のカレンダーで何日か */
+function daysTo(from, target){ var prev = elong(from), t, e;
+  for (t = from + 3600e3; t < from + 31*864e5; t += 3600e3){ e = elong(t);
+    if (target === 180 ? (prev < 180 && e >= 180) : (prev > 300 && e < 60)) return Math.round((Math.floor((t + 9*3600e3)/864e5)*864e5 - Math.floor((from + 9*3600e3)/864e5)*864e5)/864e5);
+    prev = e; } return null; }
+function moonName(e){
+  if (e < 8 || e >= 352) return ['新月', '月が見えない夜。星がよく見えます'];
+  if (e < 60) return ['三日月', '夕方、西の空に細い月'];
+  if (e < 78) return ['もうすぐ半月', '夕方、南西の空に見えます'];
+  if (e < 102) return ['上弦の月', '夕方、南の空に半月'];
+  if (e < 168) return ['ふくらむ月', '満月に向けて、まるくなっていきます'];
+  if (e < 192) return ['満月', '夕方、東の空からのぼります'];
+  if (e < 258) return ['欠けはじめの月', '夜おそく、東の空からのぼります'];
+  if (e < 282) return ['下弦の月', '真夜中にのぼり、朝まで見えます'];
+  return ['明け方の細い月', '夜明け前、東の空に見えます'];
+}
+/* 月の形を描く（r=160）。右側が光るのが満月まで、左側が光るのが満月のあと */
+function drawMoon(e){ var r = 160, k = Math.cos(e*R), rx = Math.max(0.5, Math.abs(k)*r), wax = e < 180;
+  var d = 'M0 ' + (-r) + ' A' + r + ' ' + r + ' 0 0 1 0 ' + r + ' A' + rx + ' ' + r + ' 0 0 ' + (k > 0 ? 0 : 1) + ' 0 ' + (-r) + ' Z';
+  $('lit').setAttribute('d', d); $('lit').setAttribute('transform', wax ? '' : 'scale(-1,1)');
+  $('lit').style.display = (e < 4 || e > 356) ? 'none' : ''; $('crater').style.display = (e > 150 && e < 210) ? '' : 'none'; }
+/* 横浜の日の出・日の入り（日本時間の分）。誤差は1〜2分ほどなので「ごろ」を付けて出す */
+function sunTimes(day){ var d = new Date(day), y = d.getUTCFullYear(), n = Math.floor((day - Date.UTC(y,0,1))/864e5) + 1;
+  var g = 2*Math.PI/365*(n-1), lat = 35.44, lng = 139.64;
+  var eq = 229.18*(0.000075 + 0.001868*Math.cos(g) - 0.032077*Math.sin(g) - 0.014615*Math.cos(2*g) - 0.040849*Math.sin(2*g));
+  var de = 0.006918 - 0.399912*Math.cos(g) + 0.070257*Math.sin(g) - 0.006758*Math.cos(2*g) + 0.000907*Math.sin(2*g) - 0.002697*Math.cos(3*g) + 0.00148*Math.sin(3*g);
+  var ha = Math.acos(Math.cos(90.833*R)/(Math.cos(lat*R)*Math.cos(de)) - Math.tan(lat*R)*Math.tan(de))/R;
+  return { rise: 720 - 4*(lng + ha) - eq + 540, set: 720 - 4*(lng - ha) - eq + 540 }; }
+function hm(m){ m = Math.round(m); return Math.floor(m/60) + ':' + ('0' + (m % 60)).slice(-2); }
+function fill(){
+  var day = today(), tonight = day - 9*3600e3 + 21*3600e3, e = elong(tonight), nm = moonName(e);
+  drawMoon(e); $('mn').textContent = nm[0]; $('mn').style.fontSize = nm[0].length > 6 ? '84px' : nm[0].length > 4 ? '98px' : '112px'; $('ms').textContent = nm[1];
+  var full = e < 180, dd = daysTo(tonight, full ? 180 : 0), lab = full ? '満月' : '新月';
+  $('mc').innerHTML = (nm[0] === lab || dd === 0) ? '' : dd == null ? '' : '次の' + lab + 'まで あと<b>' + dd + '</b>日';
+  var a = sunTimes(day), b = sunTimes(day + 864e5), y = sunTimes(day - 864e5);
+  $('v1').innerHTML = hm(a.set) + '<small>ごろ</small>'; $('v2').innerHTML = hm(b.rise) + '<small>ごろ</small>';
+  var len = a.set - a.rise, df = Math.round(len - (y.set - y.rise)), L = Math.round(len);
+  $('da').innerHTML = 'きょうの昼の長さ<b>' + Math.floor(L/60) + '時間' + (L % 60) + '分</b>';
+  $('db').textContent = df === 0 ? 'きのうと、ほぼ同じ長さです' : 'きのうより ' + Math.abs(df) + '分 ' + (df > 0 ? '長くなりました' : '短くなりました');
+}
+function play(){
+  timers.forEach(clearTimeout); timers = [];
+  $('s1').className = 'sc'; $('s2').className = 'sc'; fill();
+  var t = 60; at(t, function(){ $('s1').className = 'sc on'; });
+  t += TIME.S1; at(t, function(){ $('s1').className = 'sc off'; $('s2').className = 'sc on'; });
+  t += TIME.S2; finish(t);
+}
+(function(){ var h = '', i, s = 7; function rnd(){ s = (s*9301 + 49297) % 233280; return s/233280; }
+  for (i = 0; i < 26; i++){ var z = 2 + Math.floor(rnd()*4); h += '<div class="star" style="left:' + Math.floor(rnd()*1270) + 'px;top:' + Math.floor(120 + rnd()*590) + 'px;width:' + z + 'px;height:' + z + 'px;opacity:' + (0.25 + rnd()*0.5).toFixed(2) + '"></div>'; }
+  $('stars').innerHTML = h; })();
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/1280,h/720)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+setInterval(function(){ var j=new Date(Date.now()+9*3600e3); if (j.getUTCHours()===5 && j.getUTCMinutes()===0) location.reload(); }, 60000);
+(window.KV_AFTER_OPEN||function(f){f();})(play);
+})();
+</script>
+</body>
+</html>

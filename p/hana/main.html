@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関内アビバビジョン 神奈川 花ごよみ（メイン枠 1280×720）</title>
+<link rel="stylesheet" href="../../fonts.css">
+<script src="../../lite.js"></script>
+<style>
+/* 神奈川 花ごよみ（2026-12-22〜）。メイン枠（1280×720）専用。その月に見ごろの花と、県内の見られる場所を紹介する。
+   進め方（約24秒）：花のイラスト → 「◯月の花」と名前 → 見られる場所を1つずつ → ひとこと。月が変わると自動で切り替わる
+   花と場所はこのページの HANA（確認用：URL末尾に ?m=6 で6月を表示）。絵は写真の代わりのかんたんなイラスト
+   動きは transform / opacity だけ。まとめ再生の持ち時間（slot）に入るときは、最後まで見せたら「done」を送る */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+*{box-sizing:border-box}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;background:#fff;transform-origin:center center;
+  font-family:'KV Noto','Noto Sans JP',sans-serif;color:#1A1D29;--c:#D6457A;--cs:#FCE6EE}
+#hd{position:absolute;left:40px;right:40px;top:22px;height:70px;display:flex;align-items:center}
+h1{margin:0;font-size:56px;font-weight:900;line-height:1;letter-spacing:2px;white-space:nowrap}
+h1 span{color:var(--c)}
+#rule{position:absolute;left:40px;right:40px;top:104px;height:6px;border-radius:3px;background:var(--c);overflow:hidden}
+#rule::after{content:"";position:absolute;top:0;bottom:0;left:0;width:160px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));
+  transform:translateX(-200px);animation:shine 5s cubic-bezier(.5,0,.5,1) 1.2s infinite}
+@keyframes shine{0%{transform:translateX(-200px)}30%,100%{transform:translateX(1400px)}}
+
+#pic{position:absolute;left:40px;top:140px;width:520px;height:546px;border-radius:30px;background:var(--cs);overflow:hidden;opacity:0;transform:scale(.92);transition:opacity .8s,transform 1s cubic-bezier(.2,.8,.2,1)}
+#pic.on{opacity:1;transform:none}
+#pic svg{position:absolute;left:0;top:0;width:520px;height:546px}
+#fl{transform-origin:260px 273px;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg) scale(1)}to{transform:rotate(4deg) scale(1.04)}}
+.pt{position:absolute;top:-40px;width:26px;height:18px;border-radius:60% 40% 60% 40%;opacity:.85;animation:fall linear infinite}
+@keyframes fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(-90px,640px) rotate(300deg)}}
+#inf{position:absolute;left:600px;right:40px;top:140px;bottom:34px}
+.it{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.it.on{opacity:1;transform:none}
+#tg{display:inline-block;background:var(--c);color:#fff;border-radius:999px;padding:6px 28px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:34px;letter-spacing:4px}
+#nm{margin-top:10px;font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:96px;line-height:1.1;letter-spacing:4px;white-space:nowrap}
+#lb{margin-top:12px;font-size:30px;font-weight:900;color:var(--c);letter-spacing:3px}
+.sp{margin-top:10px;height:70px;border-radius:20px;background:var(--cs);display:flex;align-items:center;padding:0 26px;gap:16px}
+.sp b{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif;font-weight:900;font-size:42px;white-space:nowrap}
+.sp span{font-size:30px;font-weight:700;color:#5A5F6E;white-space:nowrap}
+#nt{margin-top:16px;font-size:32px;font-weight:700;line-height:1.4;white-space:nowrap}
+html.night #stage{background:#0D0F16;color:#EEF0F5;--cs:#2A1622}
+html.night .sp span{color:#B9BECB}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h1 *{font-family:'KV Title','KV Title Full','KV Noto','Noto Sans JP',sans-serif!important}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="hd"><h1>神奈川 <span>花ごよみ</span></h1></div>
+ <div id="rule"></div>
+ <div id="pic"><svg viewBox="0 0 520 546"><g id="fl"></g></svg><div id="pts"></div></div>
+ <div id="inf"><div id="tg" class="it"></div><div id="nm" class="it"></div><div id="lb" class="it">見られる場所</div><div id="sps"></div><div id="nt" class="it"></div></div>
+</div></div>
+<script src="../../opening.js?v=20261218a" data-title="神奈川 花ごよみ" data-en="FLOWER" data-color="#D6457A"></script>
+<script>
+(function(){
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+var QS = location.search, SLOT = +((QS.match(/[?&]slot=(\d+)/)||[])[1]||0);
+window.KV_DONE_SIGNAL = !!SLOT;
+function kvPost(m){ try{ if (parent !== window) parent.postMessage(m, '*'); }catch(e){} }
+var timers = [], plays = 0;
+function at(ms, f){ timers.push(setTimeout(f, ms)); }
+function finish(t){ at(t, function(){ plays++; if (SLOT){ kvPost({kv:'done'}); return; } play(); }); if (SLOT) kvPost({kv:'plan', sec: t/1000}); }
+/* 日本時間のきょう（確認用：URL末尾に ?at=2027-02-03 でその日として表示） */
+function today(){ var m = QS.match(/[?&]at=(\d{4})-(\d{2})-(\d{2})/); if (m) return Date.UTC(+m[1], +m[2]-1, +m[3]);
+  var j = new Date(Date.now() + 9*3600e3); return Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate()); }
+window.KV_PAGE_SEC = 25;
+/* 月ごとの花。name＝花の名前（6文字まで）、kind＝絵の種類（下の draw を参照）、col＝花の色、spots＝見られる場所 [名前（8文字まで）, 市町村]（3つまで）、note＝ひとこと（20文字まで）
+   見ごろは年によって前後するので、日付は書かず「◯月の花」とだけ出す。場所や見ごろは、のせる前に確認する */
+var HANA = {
+  1: { name: 'スイセン', kind: 'six', col: '#FFFFFF', c2: '#F6C21C', spots: [['城ヶ島', '三浦市'], ['寄ロウバイ園', '松田町・ロウバイ']], note: '冬の海辺に、白い花が咲きます' },
+  2: { name: '梅', kind: 'five', col: '#F8B7CB', c2: '#E8597F', spots: [['曽我梅林', '小田原市'], ['大倉山公園', '横浜市'], ['三溪園', '横浜市']], note: '春を知らせる、やさしい香り' },
+  3: { name: '河津桜', kind: 'sakura', col: '#F58FB0', c2: '#C93B6B', spots: [['三浦海岸', '三浦市'], ['西平畑公園', '松田町']], note: 'ひと足早く咲く、濃いピンクの桜' },
+  4: { name: '桜', kind: 'sakura', col: '#F7B3C8', c2: '#D9577F', spots: [['大岡川', '横浜市'], ['小田原城址公園', '小田原市'], ['三ツ池公園', '横浜市']], note: '関内からも歩ける、大岡川の桜並木' },
+  5: { name: 'バラ', kind: 'rose', col: '#E63E5C', c2: '#B81F3E', spots: [['山下公園', '横浜市'], ['港の見える丘公園', '横浜市'], ['生田緑地ばら苑', '川崎市']], note: 'バラは、横浜市の「市の花」です' },
+  6: { name: 'あじさい', kind: 'ajisai', col: '#7C8CE8', c2: '#B08BE0', spots: [['箱根登山電車', '箱根町'], ['長谷・北鎌倉', '鎌倉市'], ['あじさいの里', '開成町']], note: '雨の日こそ、色あざやかに' },
+  7: { name: 'ハス', kind: 'lotus', col: '#F7A9C4', c2: '#F6C21C', spots: [['鶴岡八幡宮', '鎌倉市'], ['三溪園', '横浜市']], note: '朝早くに、大きな花がひらきます' },
+  8: { name: 'ヒマワリ', kind: 'sun', col: '#FFC21A', c2: '#7A4A1C', spots: [['座間のひまわり畑', '座間市'], ['ソレイユの丘', '横須賀市']], note: '夏の空に向かって、元気に咲きます' },
+  9: { name: 'ヒガンバナ', kind: 'higan', col: '#E0322B', c2: '#E0322B', spots: [['日向薬師のまわり', '伊勢原市'], ['小出川', '茅ヶ崎市ほか']], note: '秋のお彼岸のころ、いっせいに咲きます' },
+  10: { name: 'コスモス', kind: 'eight', col: '#F28BB3', c2: '#F6C21C', spots: [['くりはま花の国', '横須賀市'], ['山下公園の秋バラ', '横浜市']], note: '秋風にゆれる、やさしい花' },
+  11: { name: 'イチョウ', kind: 'ichou', col: '#F5C211', c2: '#C99A00', spots: [['日本大通り', '横浜市'], ['山下公園通り', '横浜市'], ['箱根', '箱根町・紅葉']], note: 'イチョウは、神奈川県の「県の木」' },
+  12: { name: 'ツバキ', kind: 'rose', col: '#E23A55', c2: '#B81F3E', spots: [['氷室椿庭園', '茅ヶ崎市'], ['お近くの公園でも', 'サザンカも']], note: '冬の街に、赤い花がいろどりを' }
+};
+var TIME = { HOLD: 24000 };
+function petals(n, rx, ry, dist, col, extra){ var s = '', i; for (i = 0; i < n; i++) s += '<ellipse cx="0" cy="' + (-dist) + '" rx="' + rx + '" ry="' + ry + '" fill="' + col + '" transform="rotate(' + (i*360/n) + ')"' + (extra || '') + '/>'; return s; }
+/* 花の絵（中心が 0,0・大きさは半径160ほど）。写真の代わりの、かんたんなイラスト */
+function draw(h){ var k = h.kind, c = h.col, c2 = h.c2, s = '', i;
+  var st = ' stroke="rgba(0,0,0,.08)" stroke-width="2"';
+  if (k === 'five') s = petals(5, 58, 62, 70, c, st) + '<circle r="26" fill="' + c2 + '"/>' + petals(10, 2.5, 22, 22, '#fff');
+  else if (k === 'six') s = petals(6, 46, 74, 78, c, st) + '<circle r="44" fill="' + c2 + '"/><circle r="26" fill="#E9A100"/>';
+  else if (k === 'eight') s = petals(8, 40, 76, 84, c, st) + '<circle r="30" fill="' + c2 + '"/>';
+  else if (k === 'sakura'){ for (i = 0; i < 5; i++) s += '<path d="M0 -18 C-62 -70 -56 -150 -14 -158 L0 -140 L14 -158 C56 -150 62 -70 0 -18Z" fill="' + c + '"' + st + ' transform="rotate(' + (i*72) + ')"/>'; s += petals(5, 3, 26, 22, c2) + '<circle r="12" fill="' + c2 + '"/>'; }
+  else if (k === 'rose'){ s = petals(6, 78, 70, 78, c2) + petals(6, 66, 62, 56, c, ' transform-origin="0 0"') ; s = petals(6, 78, 70, 82, c2) + '<g transform="rotate(30)">' + petals(6, 64, 60, 52, c) + '</g><g transform="rotate(10)">' + petals(5, 40, 40, 26, c2) + '</g><circle r="24" fill="' + (h.name === 'ツバキ' ? '#F6C21C' : c) + '"/>'; }
+  else if (k === 'ajisai'){ var P = [[0,0],[-86,-40],[86,-40],[-50,70],[50,70],[0,-100],[-110,50],[110,50],[0,110]]; for (i = 0; i < P.length; i++) s += '<g transform="translate(' + P[i][0] + ',' + P[i][1] + ') rotate(' + (i*23) + ')">' + petals(4, 24, 26, 26, i % 2 ? c2 : c, st) + '<circle r="7" fill="#fff"/></g>'; }
+  else if (k === 'lotus') s = '<g transform="rotate(18)">' + petals(10, 38, 92, 80, '#FBD0DF', st) + '</g>' + petals(10, 36, 84, 70, c, st) + '<circle r="38" fill="' + c2 + '"/>';
+  else if (k === 'sun') s = '<g transform="rotate(11)">' + petals(16, 22, 62, 106, '#FFA800') + '</g>' + petals(16, 24, 64, 102, c) + '<circle r="70" fill="' + c2 + '"/><circle r="52" fill="#5C3512"/>';
+  else if (k === 'higan'){ for (i = 0; i < 12; i++) s += '<path d="M0 0 C-40 -60 -30 -130 10 -160" fill="none" stroke="' + c + '" stroke-width="' + (i % 2 ? 6 : 14) + '" stroke-linecap="round" transform="rotate(' + (i*30) + ')"/>'; s += '<circle r="16" fill="' + c + '"/>'; }
+  else if (k === 'ichou'){ var leaf = '<path d="M0 150 C-6 90 -10 60 -12 30 C-70 40 -150 -10 -150 -70 C-110 -110 -60 -124 -14 -110 L0 -60 L14 -110 C60 -124 110 -110 150 -70 C150 -10 70 40 12 30 C10 60 6 90 0 150Z"'; s = leaf + ' fill="' + c2 + '" transform="translate(-70,30) rotate(-28) scale(.72)"/>' + leaf + ' fill="' + c + '" transform="translate(40,-10) rotate(16) scale(.95)"/>'; }
+  return '<g transform="translate(260,273)">' + s + '</g>';
+}
+function play(){
+  timers.forEach(clearTimeout); timers = [];
+  var m = new Date(today()).getUTCMonth() + 1, mm = QS.match(/[?&]m=(\d+)/); if (mm) m = +mm[1];
+  var h = HANA[m], i;
+  $('pic').className = ''; ['tg','nm','lb','nt'].forEach(function(id){ $(id).className = 'it'; });
+  $('fl').innerHTML = draw(h);
+  var p = ''; for (i = 0; i < 6; i++) p += '<div class="pt" style="left:' + (90 + i*80) + 'px;background:' + (h.kind === 'ichou' || h.kind === 'sun' ? h.col : h.kind === 'six' ? '#fff' : h.col) + ';animation-duration:' + (7 + (i*3) % 5) + 's;animation-delay:' + (-i*1.7) + 's"></div>';
+  $('pts').innerHTML = p;
+  $('tg').textContent = m + '月の花'; $('nm').textContent = h.name; $('nm').style.fontSize = h.name.length > 4 ? '84px' : '96px';
+  $('sps').innerHTML = h.spots.map(function(s, i){ return '<div class="sp it" id="sp' + i + '"><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>'; }).join('');
+  $('nt').textContent = h.note;
+  at(60, function(){ $('pic').className = 'on'; });
+  at(900, function(){ $('tg').className = 'it on'; });
+  at(1700, function(){ $('nm').className = 'it on'; });
+  at(4500, function(){ $('lb').className = 'it on'; });
+  h.spots.forEach(function(s, i){ at(5500 + i*1800, function(){ $('sp' + i).className = 'sp it on'; }); });
+  at(5500 + h.spots.length*1800 + 800, function(){ $('nt').className = 'it on'; });
+  finish(TIME.HOLD);
+}
+
+/* 夜用デザイン（各コンテンツと同じ計算：横浜の日の出・日の入り） */
+
+function sun(){var j=new Date(Date.now()+9*3600e3),y=j.getUTCFullYear(),n=Math.floor((Date.UTC(y,j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,0,1))/864e5)+1;
+ var g=2*Math.PI/365*(n-1),r=Math.PI/180,lat=35.44,lng=139.64;
+ var eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+ var de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+ var ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de))/r;
+ var rise=720-4*(lng+ha)-eq+540, set=720-4*(lng-ha)-eq+540, m=j.getUTCHours()*60+j.getUTCMinutes();
+ return m<rise||m>=set+10;}
+function mode(){var h=location.hash;var night=/night/.test(h)?true:/day/.test(h)?false:sun();document.documentElement.classList.toggle('night',night);}
+mode(); setInterval(mode,60000); addEventListener('hashchange',mode);
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth, h=document.documentElement.clientHeight||innerHeight; if(!w||!h) return; $('stage').style.transform='scale('+Math.min(w/1280,h/720)+')'; }
+addEventListener('resize', fit); addEventListener('load', fit); setInterval(fit, 1000); fit();
+setInterval(function(){ var j=new Date(Date.now()+9*3600e3); if (j.getUTCHours()===5 && j.getUTCMinutes()===0) location.reload(); }, 60000);
+(window.KV_AFTER_OPEN||function(f){f();})(play);
+})();
+</script>
+</body>
+</html>
