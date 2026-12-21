@@ -17,6 +17,8 @@ html,body{margin:0;height:100%;background:#16171c;overflow:hidden}
 }
 /* 右上枠（小さい枠）で表示するときだけ、メイン枠との境目に黒い区切り線を入れる */
 html.framed #stage{border-left:6px solid #16171c;border-bottom:3px solid #16171c}
+/* 夜は背景が黒基調になり黒い線が見えなくなるため、区切り線をアビバ赤に（上帯・文字放送の赤い線とそろえる） */
+html.night.framed #stage{border-color:#E60012}
 #hd{position:absolute;left:20px;right:18px;top:12px;height:46px;display:flex;align-items:center;justify-content:space-between}
 #hd h1{margin:0;font-size:34px;font-weight:900;line-height:1;letter-spacing:1px;white-space:nowrap}
 #hd h1 span{color:#E60012}
