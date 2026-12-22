@@ -11,7 +11,7 @@ window.KV_WEATHER = {
   updated: "2026-12-22 17:48",
   issued: "12/22 17時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "あしたは雨の可能性があります。折りたたみ傘があると安心です。週末は雨の心配が少なめです。",
+  comment: "あしたは晴れのち夕方からくもり、夜遅くは所により雨。イブとクリスマスは一時雨の予報なので傘があると安心です。",
   days: [
     { date: "2026-12-22", weather: "晴れ 夜遅くくもり", icon: "sun", sub: "cloud", high: 11, low: 2, pop: [null, null, null, 0], wind: "東の風 後 北の風" },
     { date: "2026-12-23", weather: "晴れ 夕方からくもり 所により 夜遅く雨", icon: "sun", sub: "cloud", high: 13, low: 4, pop: [0, 0, 0, 40], wind: "北の風 日中 東の風" },
