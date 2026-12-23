@@ -11,7 +11,7 @@ window.KV_WEATHER = {
   updated: "2026-12-24 05:45",
   issued: "12/24 5時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "きょうは晴れて過ごしやすい一日になりそうです。週末は雨の心配が少なめです。",
+  comment: "きょうは晴れて日中15℃と穏やかです。あしたは朝から雨で冷え込むので、傘と暖かい上着をお忘れなく。",
   days: [
     { date: "2026-12-24", weather: "晴れ 時々 くもり明け方まで雨", icon: "sun", sub: "cloud", high: 15, low: 6, pop: [null, 10, 0, 0], wind: "北の風" },
     { date: "2026-12-25", weather: "くもり 朝から夕方雨", icon: "cloud", sub: "rain", high: 7, low: 6, pop: [20, 90, 90, 20], wind: "北の風" },
