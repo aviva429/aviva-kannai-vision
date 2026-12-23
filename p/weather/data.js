@@ -11,7 +11,7 @@ window.KV_WEATHER = {
   updated: "2026-12-23 17:48",
   issued: "12/23 17時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "あしたは明け方から雨の予報です。傘をお持ちください。週末は雨の心配が少なめです。",
+  comment: "今夜遅くから明け方は雨。あしたは朝のうちに上がって晴れ、日中16℃と暖かめです。25日はまた雨、週末は晴れて冷え込みます。",
   days: [
     { date: "2026-12-23", weather: "くもり 夜遅く雨", icon: "cloud", sub: "rain", high: 13, low: 4, pop: [null, null, null, 60], wind: "北東の風 後 北の風" },
     { date: "2026-12-24", weather: "くもり 後 晴れ明け方まで雨", icon: "sun", sub: "cloud", high: 16, low: 6, pop: [80, 10, 0, 0], wind: "北の風" },
