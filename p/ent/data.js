@@ -3,7 +3,7 @@
    items：name（作品・番組・イベント名。個人名は入れない）/ value（棒の長さ用の数値）/ disp（表示する文字。例 "50万+"）/ sub（小さな補足）
    used：過去に使ったお題（重複防止用。ページには表示しない） */
 window.KV_RANK = {
-  updated: "2026-12-24",
+  updated: "2026-12-28",
   titleHead: "エンタメ", titleRed: "トレンド",
   subtitle: "いま話題の映画・ドラマ・音楽・番組をチェック！",
   highlight: [], hlLabel: "",
