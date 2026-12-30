@@ -11,6 +11,8 @@
    流れ：ティザー動画（25秒）→ カウントダウン画面（35秒）→ くり返し
    数える先：2027年1月1日 9:00（元旦の開店）。過ぎたら「元旦営業中」表示に変わる
    切替：赤・黒（AVIVAロゴ）・黄の斜めの帯が駆け抜け、その陰で入れ替える。カウントダウン→動画の前は帯を閉じて退場（2026-12-18）
+   2027-01-01 9:00 になると「00秒」を2秒見せたあと、帯の切替でアビバーン登場（p/abibaan/）をこのページの中に表示する。URLは変わらない
+   （直前70秒はカウントダウン画面のまま。9:00過ぎに開いたときはすぐアビバーン。?scene=count のときは「営業中」表示のまま）
    確認用：URL末尾に ?now=2026-12-31T23:59:30 で、その時刻として表示 / ?scene=count でカウントダウン画面だけ
    軽量版：?lite=1 … 光のスイープ・秒の拡大・背景グラデーションを止める（動画と登場の動きはそのまま）
    動画は 5.8Mbps・19MB → 2.5Mbps以下・4.4MB（音声なし）に再圧縮。見た目の差なし（2026-12-18） */
@@ -54,6 +56,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 #count.after .open{display:block}
 .catch{position:absolute;top:878px;left:50%;width:1400px;transform:translateX(-50%)}
 
+#ab{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;visibility:hidden;z-index:9;background:#000}
 /* 切替：赤・黒・黄の斜めの帯が左から右へ駆け抜け、その陰で画面が入れ替わる（transformだけで動かす） */
 #wipe{position:absolute;inset:0;pointer-events:none;z-index:10}
 #wipe i{position:absolute;top:-10%;left:0;width:3072px;height:120%;transform:translateX(-3400px) skewX(-15deg)}
@@ -142,7 +145,12 @@ html.lite .n.sec{animation:none!important}
   function pad(v){ return v < 10 ? '0' + v : '' + v; }
   function tick(){
     var t = Math.ceil((TARGET - (Date.now() + offset)) / 1000);
-    if (t <= 0){ box.className = 'after'; return; }
+    if (t <= 0){
+      if (!countOnly) gantan(t);
+      if (countOnly || t < -3){ box.className = 'after'; return; }
+      t = 0;    // 9:00 から切替までは「00時間 00分 00秒」を見せたまま
+    }
+    if (!countOnly && t <= 120) prepAb();   // 2分前から、アビバーンのページを裏で読み込んでおく
     box.className = '';
     document.getElementById('du').style.display = t < 86400 ? 'none' : '';
     var v = {d:Math.floor(t/86400), h:Math.floor(t/3600)%24, m:Math.floor(t/60)%60, s:t%60};
@@ -154,7 +162,42 @@ html.lite .n.sec{animation:none!important}
       }
     }
   }
-  (function loop(){ tick(); setTimeout(loop, 1000 - ((Date.now() + offset) % 1000) + 5); })();
+  function loop(){ tick(); setTimeout(loop, 1000 - ((Date.now() + offset) % 1000) + 5); }
+
+  // 2027-01-01 9:00 になったら、このページの中でアビバーン登場（p/abibaan/）に切り替える（URLは変わらない）
+  var abFrame = null, handed = false, firstTick = true;
+  function jstNow(){ return new Date(Date.now() + offset + 9*3600*1000).toISOString().slice(0, 19); }
+  function prepAb(){
+    if (abFrame) return;
+    var pass = (q.match(/[?&](lite|sound)=[^&]*/g) || []).map(function(x){ return x.slice(1); });
+    if (nowM) pass.push('now=' + jstNow());
+    pass.push('wait=1');
+    abFrame = document.createElement('iframe');
+    abFrame.id = 'ab'; abFrame.setAttribute('allow', 'autoplay');
+    abFrame.src = '../abibaan/index.html?' + pass.join('&');
+    stage.appendChild(abFrame);
+  }
+  function startAb(){
+    try { abFrame.contentWindow.KV_AB.start(); }
+    catch(e){ abFrame.onload = function(){ try { abFrame.contentWindow.KV_AB.start(); } catch(e2){} }; }
+  }
+  function handOver(withWipe){
+    handed = true; clearTimeout(timer); prepAb();
+    function swap(){
+      abFrame.style.visibility = 'visible';
+      startAb();
+      stage.classList.remove('show-count', 'leaving');
+      try { video.pause(); video.removeAttribute('src'); video.load(); } catch(e){}   // ティザー動画を止めてメモリを空ける
+    }
+    if (withWipe) runWipe(swap); else swap();
+  }
+  function gantan(t){
+    if (handed) { firstTick = false; return; }
+    if (firstTick && t < -3){ handOver(false); }                 // 9:00 を過ぎてから開いたときは、すぐアビバーンへ
+    else if (t <= -2){ handOver(true); }                          // 9:00 の「00秒」を2秒見せてから、帯で切り替え
+    else if (!stage.classList.contains('show-count') && !busy){ toCount(); }
+    firstTick = false;
+  }
 
   // 動画 → 切替 → カウントダウン → 切替 → くり返し
   var video = document.getElementById('movie');
@@ -173,13 +216,15 @@ html.lite .n.sec{animation:none!important}
     try { video.pause(); } catch(e){}
   }
   function toCount(){
-    if (busy || stage.classList.contains('show-count')) return;
+    if (handed || busy || stage.classList.contains('show-count')) return;
     clearTimeout(timer);
     runWipe(showCountNow);
     if (!countOnly) timer = setTimeout(toVideo, COUNT_SEC * 1000);
   }
   function toVideo(){
     clearTimeout(timer);
+    if (handed) return;
+    if (TARGET - (Date.now() + offset) < 70000){ return; }   // 9:00 の直前70秒はカウントダウン画面のまま
     stage.classList.add('leaving');
     setTimeout(function(){
       runWipe(function(){
@@ -189,6 +234,7 @@ html.lite .n.sec{animation:none!important}
     }, 650);
   }
   function startMovie(){
+    if (handed) return;
     try { video.currentTime = 0; } catch(e){}
     var p = video.play();
     if (p && p.catch) p.catch(function(){ toCount(); });     // 再生できないときはカウントダウンへ
@@ -201,7 +247,8 @@ html.lite .n.sec{animation:none!important}
   video.addEventListener('ended', toCount);
   video.addEventListener('error', toCount);
   window.KV_CD = {toCount:toCount, toVideo:toVideo};   // 確認用
-  if (countOnly){ showCountNow(); } else startMovie();
+  if (countOnly){ showCountNow(); } else if (TARGET - (Date.now() + offset) > 0) startMovie();
+  loop();   // 時計は、ほかの準備がすべて済んでから動かす
 })();
 </script>
 </body>
