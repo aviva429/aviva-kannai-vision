@@ -6,16 +6,15 @@
    pop：降水確率。短期予報の日は [0-6時, 6-12時, 12-18時, 18-24時]（過ぎた時間帯は null）、週間の日は数字1つ。
    high / low：横浜の最高・最低気温（不明なら null）
    fmt: 2（夜も今日から）
-   jma: 2027-01-01T17:00:00+09:00 / 2027-01-01T17:00:00+09:00 */
+   jma: 2027-01-02T05:00:00+09:00 / 2027-01-01T17:00:00+09:00 */
 window.KV_WEATHER = {
-  updated: "2027-01-01 17:48",
-  issued: "1/1 17時 横浜地方気象台発表",
+  updated: "2027-01-02 05:42",
+  issued: "1/2 5時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "あした2日は晴れて雨の心配なし。朝は2℃と冷え込み、日中は西風がやや強めなので暖かくしてお出かけを。3日も晴れ間が広がります。",
+  comment: "きょうは晴れて過ごしやすい一日になりそうです。週末は晴れてお出かけ日和の見込みです。",
   days: [
-    { date: "2027-01-01", weather: "晴れ", icon: "sun", sub: "", high: 15, low: 5, pop: [null, null, null, 0], wind: "北の風 やや強く" },
-    { date: "2027-01-02", weather: "晴れ", icon: "sun", sub: "", high: 10, low: 2, pop: [0, 0, 0, 0], wind: "西の風 日中 やや強く" },
-    { date: "2027-01-03", weather: "晴れ 時々 くもり", icon: "sun", sub: "cloud", high: 9, low: 1, pop: 10 },
+    { date: "2027-01-02", weather: "晴れ", icon: "sun", sub: "", high: 10, low: 2, pop: [null, 0, 0, 0], wind: "西の風 後 やや強く" },
+    { date: "2027-01-03", weather: "晴れ", icon: "sun", sub: "", high: 9, low: 2, pop: [0, 0, 0, 0], wind: "西の風 後 北の風" },
     { date: "2027-01-04", weather: "晴れ 時々 くもり", icon: "sun", sub: "cloud", high: 10, low: 2, pop: 20 },
     { date: "2027-01-05", weather: "晴れ 時々 くもり", icon: "sun", sub: "cloud", high: 11, low: 4, pop: 20 },
     { date: "2027-01-06", weather: "晴れ 時々 くもり", icon: "sun", sub: "cloud", high: 10, low: 3, pop: 20 },
