@@ -11,7 +11,7 @@ window.KV_WEATHER = {
   updated: "2027-01-02 05:42",
   issued: "1/2 5時 横浜地方気象台発表",
   area: "横浜（関内）",
-  comment: "きょうは晴れて過ごしやすい一日になりそうです。週末は晴れてお出かけ日和の見込みです。",
+  comment: "きょうは晴れますが、西風がやや強まり空気が冷たく感じそうです。あすも晴れ。暖かい上着でお出かけください。",
   days: [
     { date: "2027-01-02", weather: "晴れ", icon: "sun", sub: "", high: 10, low: 2, pop: [null, 0, 0, 0], wind: "西の風 後 やや強く" },
     { date: "2027-01-03", weather: "晴れ", icon: "sun", sub: "", high: 9, low: 2, pop: [0, 0, 0, 0], wind: "西の風 後 北の風" },
