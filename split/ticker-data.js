@@ -1,5 +1,5 @@
 /* 文字放送のお知らせ（tools/update_ticker.py が番組表から自動で作成。手で直さない）
-   更新 2026-12-20 21:00（日本時間） */
+   更新 2027-01-01 18:43（日本時間） */
 window.KV_TICKER_DATA = /*DATA*/{
  "source": "番組表「文字放送」タブ",
  "items": [
@@ -16,12 +16,14 @@ window.KV_TICKER_DATA = /*DATA*/{
    "seconds": 9.0
   },
   {
-   "text": "おかげさまで１４周年",
+   "text": "謹賀新年　２０２７年もアビバ関内店を宜しくお願いします",
    "row": 7,
    "heading": "ご案内",
    "seconds": 9.0
   }
  ],
- "warnings": []
+ "warnings": [
+  "7行目：本文が長め（約27文字）。1行に収まらない場合は文字が小さくなります"
+ ]
 }/*END*/;
-window.KV_TICKER_DATA.updated = "2026-12-20 21:00";
+window.KV_TICKER_DATA.updated = "2027-01-01 18:43";
